@@ -1,0 +1,48 @@
+[
+  {
+    "trial": 2,
+    "direction": "+y",
+    "outcome": "reported done",
+    "seconds": 756.4,
+    "llm_calls": 47,
+    "tokens": 2550583,
+    "lamp_before_px": [
+      199.52009456264776,
+      233.89361702127658
+    ],
+    "lamp_after_px": [
+      203.70170454545453,
+      249.10795454545453
+    ],
+    "lamp_delta_px": [
+      4.181609982806776,
+      15.21433752417795
+    ],
+    "safety_mode": 1,
+    "controller_stops": 5,
+    "auto_unlocks": 5
+  },
+  {
+    "trial": 3,
+    "direction": "-y",
+    "outcome": "gave up",
+    "seconds": 1670.9,
+    "llm_calls": 64,
+    "tokens": 5962371,
+    "lamp_before_px": [
+      203.70170454545453,
+      249.10795454545453
+    ],
+    "lamp_after_px": [
+      203.60128617363344,
+      263.475884244373
+    ],
+    "lamp_delta_px": [
+      -0.10041837182109248,
+      14.36792969891846
+    ],
+    "safety_mode": 3,
+    "controller_stops": 13,
+    "auto_unlocks": 12
+  }
+]

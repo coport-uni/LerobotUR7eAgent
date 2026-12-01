@@ -26,10 +26,29 @@ starts with `lerobot_robot_`.
 
 The TCP pose is not observed; use `robot.get_tcp_pose()`.
 
+## One owner at a time
+
+Only one follower may drive the robot (spec 2.2): a second RTDE
+control client would cut the first one off mid-motion. `connect()`
+therefore takes an exclusive lock,
+`<lock_dir>/ur7e_follower_<ip>.lock` (`lock_dir` defaults to `/tmp`),
+before it opens any connection, and `disconnect()` releases it. A
+`lerobot-*` tool or the LLM agent started while another holds the
+robot fails at once with `RobotBusyError` naming the holder's pid; the
+running one is not touched. The kernel drops the lock when a process
+exits, so a crashed run never leaves the robot locked. The lock covers
+processes on this host only.
+
 ## Safety checks in `send_action`
 
-1. Protective stop: nothing is sent, the measured pose is returned
-   (`auto_recover=True` unlocks it first).
+1. Controller stop: nothing is sent, the measured pose is returned.
+   The Dashboard safety status is read and kept in
+   `robot.stop_report` (`active`, `status`, `stops`, `recoveries`,
+   `note`). With `--robot.auto_recover=true` a `PROTECTIVE_STOP` (never
+   an emergency or safeguard stop) is unlocked, retried at most once
+   per second, without a limit by default (`max_recoveries=0`, each
+   unlock counted; a positive value caps them per connection); the
+   step clip then restarts from the measured pose.
 2. First action after `connect()` must be within `max_start_error`
    (5 deg) of the robot, otherwise `StartPoseError`.
 3. Clip to `joint_limits_lower/upper` (defaults are only the +/-360 deg

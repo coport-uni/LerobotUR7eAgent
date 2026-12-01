@@ -4,8 +4,8 @@ policy:      agent
 embodiment:  ur7e
 run status:  completed
 outcome:     reported done
-created:     2026-12-01T05:07:52.723898+00:00
-git:         ede90dc0361ae984101447c0079c8920787ffd67-dirty
+created:     2026-12-01T06:46:32.148379+00:00
+git:         898a945a9f528e2bd9aff21a16fe3ddb86ed00a1-dirty
 scenes:      1   trials: 1
 metrics:
   operator: 1
@@ -25,12 +25,18 @@ Gripper: 0 = closed, 100 = fully open (about 50 mm stroke).
 Home pose: 27.3, -92.3, -72.0, -81.8, 91.2, 2.8. Each joint may move +/-45 deg from home.
 Workspace: the tool tip must stay inside x 0.30..0.85,
 y -0.15..0.45, z 0.10..0.70 m in
-the base frame (z = 0 is the table surface); moves that leave it are
-refused before they start. At home the tool tip is near x 0.59,
+the base frame (z = 0 is the table surface); elbow and wrists stay
+above z 0.10 m. Moves that leave it are refused before
+they start. At home the tool tip is near x 0.59,
 y 0.16, z 0.48 m.
 Cameras: top_left, top_right and top_mid are fixed ceiling cameras
 looking down at the table; none is on the wrist. In top_left, a
 positive joint1 move swings the arm towards the top of the image.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. A `controller:` line under the
+state reports it and whether it was released. After a release the arm
+holds where it stopped until your next call, then moves at the normal
+speed.
 Tracking: the readback trails the setpoint by about 0.15 s (about
 1.3 deg right after a full-speed move); sleep 1 s before judging
 whether a move arrived instead of commanding it again.
@@ -45,31 +51,31 @@ You have 600 environment steps for the trial. Every move tool result reports its
 Instruction: joint 1을 +10 degree 돌려라
 Step budget: step 0/600 (600 env steps remaining).
 Wall clock: 3 s since the trial began.
-state[joint_pos]: joint1=27.3009 joint2=-92.2697 joint3=-72.0303 joint4=-81.8293 joint5=91.2086 joint6=2.8408 gripper=3.6585
+state[joint_pos]: joint1=27.3002 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
 setpoint: none yet; the first move starts from the readback.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
     assistant:
-      -> move_joints({"targets": {"joint1": 37.3}, "note": "Joint1 is at 27.3; rotating +10 deg to 37.3, other joints unchanged."})
+      -> move_joints({"targets": {"joint1": 37.3}, "note": "Joint1 is at 27.3 (home). Rotating +10 deg to 37.3, other joints unchanged."})
         tool: executing move_joints over 25 steps (1.2s)
     user: Current observation.
 Step budget: step 25/600 (575 env steps remaining).
-Wall clock: 8 s since the trial began.
-state[joint_pos]: joint1=35.6809 joint2=-92.2697 joint3=-72.0307 joint4=-81.8293 joint5=91.2097 joint6=2.8394 gripper=3.6585
-setpoint: joint1=37.3 joint2=-92.2697 joint3=-72.0303 joint4=-81.8293 joint5=91.2086 joint6=2.8408 gripper=3.6585
-readback minus setpoint: joint1=-1.6191
-The motion finished playing (25 of 25 steps). Largest remaining offset from the requested target is 1.619 on joint1.
+Wall clock: 11 s since the trial began.
+state[joint_pos]: joint1=35.6789 joint2=-92.27 joint3=-72.0314 joint4=-81.83 joint5=91.2104 joint6=2.8403 gripper=100.0
+setpoint: joint1=37.3 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
+readback minus setpoint: joint1=-1.6211
+The motion finished playing (25 of 25 steps). Largest remaining offset from the requested target is 1.621 on joint1.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
-    assistant:
-      -> sleep({"seconds": 1, "note": "Let the readback settle to the 37.3 setpoint."})
+    assistant: Readback is still trailing the setpoint, so I'll wait a second and check again.
+      -> sleep({"seconds": 1, "note": "Letting joint1 settle to the 37.3 setpoint."})
         tool: sleeping 1 s (20 steps) holding the current setpoint
     user: Current observation.
 Step budget: step 45/600 (555 env steps remaining).
-Wall clock: 11 s since the trial began.
-state[joint_pos]: joint1=37.3001 joint2=-92.2708 joint3=-72.0285 joint4=-81.8293 joint5=91.209 joint6=2.841 gripper=3.6585
-setpoint: joint1=37.3 joint2=-92.2697 joint3=-72.0303 joint4=-81.8293 joint5=91.2086 joint6=2.8408 gripper=3.6585
+Wall clock: 17 s since the trial began.
+state[joint_pos]: joint1=37.2992 joint2=-92.2718 joint3=-72.0303 joint4=-81.8291 joint5=91.2107 joint6=2.8412 gripper=100.0
+setpoint: joint1=37.3 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
 readback minus setpoint: none over 0.005.
 Slept 1 s holding the setpoint.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
     assistant:
-      -> done({"summary": "Joint1\uc744 27.3\uc5d0\uc11c 37.3\uc73c\ub85c +10\ub3c4 \ud68c\uc804\ud588\ub2e4. 1\ucd08 \ub300\uae30 \ud6c4 readback\uc774 37.3001\ub85c setpoint\uc640 \uc77c\uce58\ud588\uace0, \ub2e4\ub978 \uad00\uc808\uc740 \ubcc0\ud558\uc9c0 \uc54a\uc558\ub2e4.", "hindsight": "none"})
-        tool: done: Joint1을 27.3에서 37.3으로 +10도 회전했다. 1초 대기 후 readback이 37.3001로 setpoint와 일치했고, 다른 관절은 변하지 않았다.
+      -> done({"summary": "Joint1 moved from 27.30 to 37.30 degrees, which is +10. After a 1 s settle the readback matched the setpoint. The other joints did not change.", "hindsight": "The readback trails the setpoint, so right after a move it showed 35.68 against a 37.3 target. Sleeping 1 s closed the gap. A joint1 move of +10 deg took 25 steps. Joint1 limits are -17.7 to 72.3, so the move was well inside them. I didn't take any camera images because the task only needed joint readback."})
+        tool: done: Joint1 moved from 27.30 to 37.30 degrees, which is +10. After a 1 s settle the readback matched the setpoint. The other joints did not change.

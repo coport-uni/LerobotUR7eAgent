@@ -1,0 +1,29 @@
+policy: ur7e_agent (--policy)
+embodiment: ur7e (--embodiment)
+guardrails: clamp + delta-limit + ur7e-workspace
+[36moperator console:[0m type a message + Enter to send it to the policy; Esc (or /stop [note]) ends the episode; /y /n /p [note] ends it with a verdict
+UR7e: clear the cell, keep the e-stop in reach, then press Enter to move home and start: 
+[K> WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+[Knote: this trial ended early ('done')
+did the robot succeed? [y/n/partial/skip] (partial scores as failure) skip
+grader notes (Enter for none): 
+[36mrun status:[0m [32mcompleted[0m
+[36moutcome:[0m reported done
+[36mscenes:[0m 1  trials: 1
+  operator: [1m0[0m
+[36mlog:[0m [2m/tmp/ur7e_agent_logs/trial02_055820/adhoc_ff832294.json[0m
+[2mhint: inspect it with: inspect-robots inspect /tmp/ur7e_agent_logs/trial02_055820/adhoc_ff832294.json[0m
+[2mhint: HTML viewer: inspect-robots view /tmp/ur7e_agent_logs/trial02_055820/adhoc_ff832294.json[0m
+[2mhint: agent conversation: inspect-robots inspect /tmp/ur7e_agent_logs/trial02_055820/adhoc_ff832294.json --transcript[0m
+[2mhint: browse all logs: inspect-robots view /tmp/ur7e_agent_logs/trial02_055820[0m

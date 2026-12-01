@@ -1,0 +1,7 @@
+policy: ur7e_agent (--policy)
+embodiment: ur7e (--embodiment)
+guardrails: clamp + delta-limit + ur7e-workspace
+[36moperator console:[0m type a message + Enter to send it to the policy; Esc (or /stop [note]) ends the episode; /y /n /p [note] ends it with a verdict
+UR7e: clear the cell, keep the e-stop in reach, then press Enter to move home and start: 
+[K> [Kcancelled: partial log written to /tmp/ur7e_agent_logs/trial03_060752/adhoc_fe2133d1.json
+[2mhint: inspect it with: inspect-robots inspect /tmp/ur7e_agent_logs/trial03_060752/adhoc_fe2133d1.json[0m

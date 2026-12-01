@@ -1,0 +1,25 @@
+[
+  {
+    "trial": 1,
+    "direction": "-y",
+    "outcome": "gave up",
+    "seconds": 1437.9,
+    "llm_calls": 56,
+    "tokens": 4640406,
+    "lamp_before_px": [
+      197.75401069518716,
+      234.13636363636363
+    ],
+    "lamp_after_px": [
+      198.0952380952381,
+      243.0952380952381
+    ],
+    "lamp_delta_px": [
+      0.3412274000509399,
+      8.958874458874476
+    ],
+    "safety_mode": 3,
+    "controller_stops": 4,
+    "auto_unlocks": 3
+  }
+]

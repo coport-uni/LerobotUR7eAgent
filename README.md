@@ -263,9 +263,14 @@ flowchart LR
 | B06 | Hold 30 s+ between moves, then resume | PASS: 42 s still, frames unchanged, resume 7.83 deg/s |
 | B07 | `give_up`, and operator `/stop` mid-move | PASS: at rest 0.38 s after `/stop`, logs saved |
 | B08 | What the LLM saw vs independent capture | PASS: state within 0.005 deg, images identical |
-| B10 | Every move has a `note` | PASS: 15 of 15 (B09 pending) |
+| B09 | Pick the yellow lamp, move it 30 mm right / left | Recorded (no pass criterion), three series of three (user decision): Sonnet 5.5 at 40 calls 0/3, Sonnet 5.5 at 80 calls with stop recovery 1/3 (+y, 47 calls, $0.92), Haiku 5.5 at 80 calls 0/3; 1 pass, 8 fail. Tables in [`docs/verification/2026-12-01_B09_comparison/`](docs/verification/2026-12-01_B09_comparison/README.md) |
+| B10 | Every move has a `note` | FAIL (final rerun with B09; `take_pic` counts, user decision): all 328 moves noted, 3 of 265 `take_pic` calls without a note (B09 attempt 1) |
+| C01 | `lerobot-replay`, then at once the agent (B02) | PASS: replay +10.0042 deg, agent connected 5.5 s later, +10.0001 deg; no error line, no stop |
+| C02 | Start one path while the other runs (both orders) | PASS: refused at start with `RobotBusyError`; running side moved 0.0031 / 0.0051 deg |
+| C03 | Same out-of-limit target (J1 home+25, limit home+15) from both | PASS: stops 42.2989 / 42.2994 deg, all joints within 0.0027 deg |
+| C04 | Observation of both paths at the same pose | PASS: same 7 state names and order, values within 0.0018 deg, frames 0.00-0.10 % |
 
-B items use real `claude-sonnet-5-5` calls through the Inspect Robots
+B and C items use real `claude-sonnet-5-5` calls through the Inspect Robots
 CLI. A10 and A11 type real key presses into a pseudo-terminal, the same
 condition as an SSH session; only the joint 1 keys were exercised on
 the robot. The verification scripts are in [claude_test/](claude_test/).

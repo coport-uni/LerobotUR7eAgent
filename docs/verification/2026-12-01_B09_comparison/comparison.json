@@ -1,0 +1,478 @@
+[
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt2_calls40",
+    "trial": "trial01",
+    "llm_calls": 40,
+    "tokens": 1547484,
+    "usage": {
+      "input_tokens": 160,
+      "cache_creation_input_tokens": 56911,
+      "cache_read_input_tokens": 1464330,
+      "output_tokens": 26083
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.5498605,
+    "cost_low": 0.5498605,
+    "cost_high": 0.5498605,
+    "obs": {
+      "min_xy_m": 0.05129554810715752,
+      "z_at_min_xy_m": 0.030674777436928674,
+      "min_3d_to_stem_top_m": 0.08137208884550265,
+      "low_and_near": false,
+      "near": false
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      -1.624318650015283,
+      6.378283540161448
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": false,
+    "seconds": 510.2,
+    "stages": {
+      "1 approached (<5 cm)": false,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 0
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt2_calls40",
+    "trial": "trial02",
+    "llm_calls": 23,
+    "tokens": 1018746,
+    "usage": {
+      "input_tokens": 92,
+      "cache_creation_input_tokens": 68319,
+      "cache_read_input_tokens": 908194,
+      "output_tokens": 42141
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.6832109,
+    "cost_low": 0.6832109,
+    "cost_high": 0.6832109,
+    "obs": {
+      "min_xy_m": 0.00865200044957679,
+      "z_at_min_xy_m": 0.09770855577872622,
+      "min_3d_to_stem_top_m": 0.020260891396243923,
+      "low_and_near": true,
+      "near": true
+    },
+    "grasped": true,
+    "outcome": "reported done",
+    "direction": "+y",
+    "lamp_delta_px": [
+      4.014827150338078,
+      -0.7869826046828905
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 572.2,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": true,
+      "3 closed on the lamp": true,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": true
+    },
+    "stage_reached": 3
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt2_calls40",
+    "trial": "trial03",
+    "llm_calls": 2,
+    "tokens": 9489,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 1952,
+      "cache_read_input_tokens": 6011,
+      "output_tokens": 1518
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0206771,
+    "cost_low": 0.0206771,
+    "cost_high": 0.0206771,
+    "obs": {
+      "min_xy_m": 0.2201948658495565,
+      "z_at_min_xy_m": 0.4777863461456454,
+      "min_3d_to_stem_top_m": 0.3948793077207478,
+      "low_and_near": false,
+      "near": false
+    },
+    "grasped": false,
+    "outcome": "interrupted",
+    "direction": "-y",
+    "lamp_delta_px": [
+      -0.007837972611838495,
+      0.04126123591913711
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 52.5,
+    "stages": {
+      "1 approached (<5 cm)": false,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 0
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt3_calls80",
+    "trial": "trial01",
+    "llm_calls": 34,
+    "tokens": 2017384,
+    "usage": {
+      "input_tokens": 132,
+      "cache_creation_input_tokens": 97313,
+      "cache_read_input_tokens": 1869036,
+      "output_tokens": 50903
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.9394801,
+    "cost_low": 0.9394801,
+    "cost_high": 0.9394801,
+    "obs": {
+      "min_xy_m": 0.022225524077599205,
+      "z_at_min_xy_m": 0.15049105067186083,
+      "min_3d_to_stem_top_m": 0.022230948051900012,
+      "low_and_near": true,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.011543396380615224,
+      "z_at_min_xy_m": 0.1267,
+      "min_3d_to_stem_top_m": 0.02112084278621473,
+      "low_and_near": true,
+      "near": true,
+      "seconds_low_and_near": 320.5341
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      1.2302203490091586,
+      6.936643497978906
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": false,
+    "seconds": 863.2,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": true,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 2
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt4_calls80_recover",
+    "trial": "trial01",
+    "llm_calls": 56,
+    "tokens": 4640406,
+    "usage": {
+      "input_tokens": 208,
+      "cache_creation_input_tokens": 155849,
+      "cache_read_input_tokens": 4401825,
+      "output_tokens": 82524
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 1.6554609999999998,
+    "cost_low": 1.6554609999999998,
+    "cost_high": 1.6554609999999998,
+    "obs": {
+      "min_xy_m": 0.005969191375220763,
+      "z_at_min_xy_m": 0.08974394331160948,
+      "min_3d_to_stem_top_m": 0.016310422291267803,
+      "low_and_near": true,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.0006324555320336589,
+      "z_at_min_xy_m": 0.2468,
+      "min_3d_to_stem_top_m": 0.004850773134254026,
+      "low_and_near": true,
+      "near": true,
+      "seconds_low_and_near": 295.68079999999986
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      0.3412274000509399,
+      8.958874458874476
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": false,
+    "seconds": 1437.9,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": true,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 2
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont",
+    "trial": "trial02",
+    "llm_calls": 47,
+    "tokens": 2550583,
+    "usage": {
+      "input_tokens": 182,
+      "cache_creation_input_tokens": 97913,
+      "cache_read_input_tokens": 2409470,
+      "output_tokens": 43018
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.9162735,
+    "cost_low": 0.9162735,
+    "cost_high": 0.9162735,
+    "obs": {
+      "min_xy_m": 0.0006584321239147655,
+      "z_at_min_xy_m": 0.0989977178928784,
+      "min_3d_to_stem_top_m": 0.018372168543657294,
+      "low_and_near": true,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.00022360679774995434,
+      "z_at_min_xy_m": 0.0917,
+      "min_3d_to_stem_top_m": 0.017511710367636858,
+      "low_and_near": true,
+      "near": true,
+      "seconds_low_and_near": 375.53779999999995
+    },
+    "grasped": true,
+    "outcome": "reported done",
+    "direction": "+y",
+    "lamp_delta_px": [
+      4.181609982806776,
+      15.21433752417795
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": true,
+    "seconds": 756.4,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": true,
+      "3 closed on the lamp": true,
+      "4 lamp moved": true,
+      "5 moved the right way": true,
+      "6 reported done": true
+    },
+    "stage_reached": 6
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont",
+    "trial": "trial03",
+    "llm_calls": 64,
+    "tokens": 5962371,
+    "usage": {
+      "input_tokens": 256,
+      "cache_creation_input_tokens": 162807,
+      "cache_read_input_tokens": 5723289,
+      "output_tokens": 76019
+    },
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 1.7400484,
+    "cost_low": 1.7400484,
+    "cost_high": 1.7400484,
+    "obs": {
+      "min_xy_m": 0.019489667858151403,
+      "z_at_min_xy_m": 0.09130830876659754,
+      "min_3d_to_stem_top_m": 0.027911251821604734,
+      "low_and_near": true,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.015642570121306765,
+      "z_at_min_xy_m": 0.2526,
+      "min_3d_to_stem_top_m": 0.023647621444872587,
+      "low_and_near": true,
+      "near": true,
+      "seconds_low_and_near": 419.8763000000001
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      -0.10041837182109248,
+      14.36792969891846
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": false,
+    "seconds": 1670.9,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": true,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 2
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial08",
+    "llm_calls": 38,
+    "tokens": 874117,
+    "usage": {
+      "input_tokens": 146,
+      "cache_creation_input_tokens": 40556,
+      "cache_read_input_tokens": 818020,
+      "output_tokens": 15395
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.0209618,
+    "cost_low": 0.0209618,
+    "cost_high": 0.104809,
+    "obs": {
+      "min_xy_m": 0.13043064884007824,
+      "z_at_min_xy_m": 0.4779991615980632,
+      "min_3d_to_stem_top_m": 0.29076454204790375,
+      "low_and_near": false,
+      "near": false
+    },
+    "rtde": {
+      "min_xy_m": 0.11373240523263367,
+      "z_at_min_xy_m": 0.4789,
+      "min_3d_to_stem_top_m": 0.29047817473951465,
+      "low_and_near": false,
+      "near": false,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "+y",
+    "lamp_delta_px": [
+      0.085808109651623,
+      0.23094877461329588
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 286.8,
+    "stages": {
+      "1 approached (<5 cm)": false,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 0
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial09",
+    "llm_calls": 37,
+    "tokens": 775698,
+    "usage": {
+      "input_tokens": 140,
+      "cache_creation_input_tokens": 33831,
+      "cache_read_input_tokens": 727848,
+      "output_tokens": 13879
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.018460855,
+    "cost_low": 0.018460855,
+    "cost_high": 0.09230427499999999,
+    "obs": {
+      "min_xy_m": 0.04081680858051619,
+      "z_at_min_xy_m": 0.3722695190029511,
+      "min_3d_to_stem_top_m": 0.062400196527591316,
+      "low_and_near": false,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.02637821070504976,
+      "z_at_min_xy_m": 0.3729,
+      "min_3d_to_stem_top_m": 0.0627975317986304,
+      "low_and_near": false,
+      "near": true,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      -0.016070345664047636,
+      -0.16636564980092317
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 268.0,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 1
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial10",
+    "llm_calls": 22,
+    "tokens": 831723,
+    "usage": {
+      "input_tokens": 86,
+      "cache_creation_input_tokens": 60839,
+      "cache_read_input_tokens": 743025,
+      "output_tokens": 27773
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.028930225,
+    "cost_low": 0.028930225,
+    "cost_high": 0.144651125,
+    "obs": {
+      "min_xy_m": 0.05281215819522327,
+      "z_at_min_xy_m": 0.1633304740502349,
+      "min_3d_to_stem_top_m": 0.05446857434926377,
+      "low_and_near": false,
+      "near": false
+    },
+    "rtde": {
+      "min_xy_m": 0.04544370143375207,
+      "z_at_min_xy_m": 0.0696,
+      "min_3d_to_stem_top_m": 0.048203526841923104,
+      "low_and_near": false,
+      "near": true,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "+y",
+    "lamp_delta_px": [
+      -26.86383161512026,
+      30.421084928816867
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": true,
+    "seconds": 308.8,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": true,
+      "6 reported done": false
+    },
+    "stage_reached": 1
+  }
+]

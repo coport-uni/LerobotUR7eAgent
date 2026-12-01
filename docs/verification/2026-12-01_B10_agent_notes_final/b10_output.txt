@@ -1,0 +1,28 @@
+
+=== b10 ===
+  2026-12-01_B01_agent_reset: 0 motion calls
+  2026-12-01_B02_agent_joint1: 2 motion calls
+  2026-12-01_B03_agent_speed: 2 motion calls
+  2026-12-01_B04_agent_range: 3 motion calls
+  2026-12-01_B05_agent_table: 1 motion calls
+  2026-12-01_B06_agent_wait: 3 motion calls
+  2026-12-01_B07_agent_give_up: 1 motion calls
+  2026-12-01_B07_agent_operator_stop: 1 motion calls
+  2026-12-01_B08_agent_observation: 2 motion calls
+  2026-12-01_B09_agent_pick_place_attempt1/trial01: 10 motion calls
+  2026-12-01_B09_agent_pick_place_attempt1/trial02: 1 motion calls
+  2026-12-01_B09_agent_pick_place_attempt2_calls40/trial01: 56 motion calls
+  2026-12-01_B09_agent_pick_place_attempt2_calls40/trial02: 39 motion calls
+  2026-12-01_B09_agent_pick_place_attempt2_calls40/trial03: 3 motion calls
+  2026-12-01_B09_agent_pick_place_attempt3_calls80/trial01: 60 motion calls
+  2026-12-01_B09_agent_pick_place_attempt4_calls80_recover/trial01: 101 motion calls
+  2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02: 85 motion calls
+  2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial03: 107 motion calls
+  2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/trial08: 38 motion calls
+  2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/trial09: 37 motion calls
+  2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/trial10: 41 motion calls
+  total motion calls 593; without a note 3
+    missing: ('2026-12-01_B09_agent_pick_place_attempt1/trial01', 'take_pic')
+    missing: ('2026-12-01_B09_agent_pick_place_attempt1/trial01', 'take_pic')
+    missing: ('2026-12-01_B09_agent_pick_place_attempt1/trial01', 'take_pic')
+B10 FAIL [True, False]
