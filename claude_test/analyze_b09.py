@@ -31,15 +31,55 @@ gripper_empty_max = 10.0  # closed on nothing reads about 3.7
 gripper_open_min = 90.0
 gripper_steady_delta = 2.0
 lamp_moved_px = 5.0
-# claude-sonnet-5-5 list prices, USD per million tokens (claude-api skill
-# table cached 2026-11-03). The agent caches with a bare
-# {"type": "ephemeral"}, i.e. the 5-minute TTL, written at 1.25x input.
-price_per_mtok = {
-    "input_tokens": 2.00,
-    "output_tokens": 10.00,
-    "cache_creation_input_tokens": 2.50,
-    "cache_read_input_tokens": 0.10,
+# List prices, USD per million tokens (claude-api skill, cached
+# 2026-11-03). The agent caches with a bare {"type": "ephemeral"}, the
+# 5-minute TTL: writes 1.25x input, reads 0.1x (0.05x on Sonnet 5.5).
+usage_keys = (
+    "input_tokens",
+    "cache_creation_input_tokens",
+    "cache_read_input_tokens",
+    "output_tokens",
+)
+price_cards = {
+    "claude-sonnet-5-5": [(None, (2.00, 2.50, 0.10, 10.00))],
+    # Two rate cards chosen per request by prompt length.
+    "claude-haiku-5-5": [
+        (100_000, (0.10, 0.125, 0.01, 0.50)),
+        (None, (0.50, 0.625, 0.05, 2.50)),
+    ],
 }
+# The log keeps only trial totals, so the per-request prompt length for
+# a two-card model is estimated: prompts grow linearly from the first
+# request (system prompt, tools, first observation, about this many
+# tokens, B02) to the last.
+first_prompt_tokens = 3_500
+
+
+def trial_cost(model, usage):
+    """Return (estimate, low, high) USD for one trial's token totals."""
+    cards = price_cards[model]
+    totals = [usage.get(k, 0) for k in usage_keys]
+
+    def priced(card):
+        return sum(n * price / 1e6 for n, price in zip(totals, card))
+
+    if len(cards) == 1:
+        cost = priced(cards[0][1])
+        return cost, cost, cost
+    low, high = priced(cards[0][1]), priced(cards[-1][1])
+    calls = max(usage.get("llm_calls", 1), 1)
+    prompt_total = sum(totals[:3])
+    growth = (
+        2
+        * max(prompt_total - calls * first_prompt_tokens, 0)
+        / max(calls * (calls - 1), 1)
+    )
+    prompts = [first_prompt_tokens + growth * k for k in range(calls)]
+    limit = cards[0][0]
+    share_high = sum(p for p in prompts if p > limit) / sum(prompts)
+    return low + share_high * (high - low), low, high
+
+
 # top_right: +y moves the image point down (+v), -y up (probe moves).
 image_v_sign = {"+y": 1.0, "-y": -1.0}
 
@@ -99,11 +139,17 @@ def analyze(trial_dir, series):
         "trial": trial_dir.name,
         "llm_calls": usage.get("llm_calls", len(observations)),
         "tokens": sum(v for k, v in usage.items() if k.endswith("tokens")),
-        "usage": {k: usage.get(k, 0) for k in price_per_mtok},
-        "cost_usd": sum(
-            usage.get(k, 0) * price / 1e6 for k, price in price_per_mtok.items()
-        ),
+        "usage": {k: usage.get(k, 0) for k in usage_keys},
     }
+    log_path = trial_dir / "inspect_log.json"
+    model = "claude-sonnet-5-5"
+    if log_path.exists():
+        log = json.loads(log_path.read_text())
+        model = log.get("eval", {}).get("policy_config", {}).get("model", model)
+    result["model"] = model
+    result["cost_usd"], result["cost_low"], result["cost_high"] = trial_cost(
+        model, usage
+    )
     if len(obs_xyz):
         result["obs"] = proximity(obs_xyz)
     csv_path = trial_dir / "tcp.csv"
@@ -168,6 +214,14 @@ def analyze(trial_dir, series):
     return result
 
 
+def cost_text(r):
+    if r["cost_low"] == r["cost_high"]:
+        return f"{r['cost_usd']:.2f}"
+    return (
+        f"{r['cost_usd']:.3f} (est.; {r['cost_low']:.3f}-{r['cost_high']:.3f})"
+    )
+
+
 def moved_text(delta):
     return "-" if delta is None else f"{delta[0]:.1f}, {delta[1]:.1f}"
 
@@ -187,6 +241,7 @@ def main():
             rows.append((series_dir.name, analyze(trial_dir, series)))
     header = (
         "Series",
+        "Model",
         "Trial",
         "Dir",
         "Outcome",
@@ -209,12 +264,13 @@ def main():
         source = "RTDE 50 Hz" if "rtde" in r else "per LLM call"
         u = r["usage"]
         lines.append(
-            f"| {series_name} | {r['trial']} | {r['direction']} | "
+            f"| {series_name} | {r['model'].removeprefix('claude-')} | "
+            f"{r['trial']} | {r['direction']} | "
             f"{r['outcome']} | "
             f"{r['llm_calls']} | {r['seconds']} | "
             f"{u['input_tokens']:,} / {u['cache_creation_input_tokens']:,} / "
             f"{u['cache_read_input_tokens']:,} / {u['output_tokens']:,} | "
-            f"{r['cost_usd']:.2f} | "
+            f"{cost_text(r)} | "
             f"{best.get('min_xy_m', float('nan')):.3f} ({source}) | "
             f"{best.get('z_at_min_xy_m', float('nan')):.3f} | "
             f"{best.get('min_3d_to_stem_top_m', float('nan')):.3f} | "

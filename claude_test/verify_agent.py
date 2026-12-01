@@ -33,7 +33,9 @@ from verify_keyboard_teleop import (
 )
 
 bin_dir = repo_dir / ".venv" / "bin"
-model = "anthropic/claude-sonnet-5-5"
+# AGENT_MODEL switches the model for a series (B09 trials 8-10 on
+# claude-haiku-5-5, user decision); B01-B10 were measured on Sonnet 5.5.
+model = os.environ.get("AGENT_MODEL", "anthropic/claude-sonnet-5-5")
 home_deg = [27.30, -92.27, -72.03, -81.83, 91.21, 2.84]
 max_llm_calls = 20
 run_timeout_s = 900.0

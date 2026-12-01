@@ -281,3 +281,13 @@ gave up after ~4 min; the operator released it on the pendant.
 - [x] Evidence review: no secrets; the operator is visible in two B09
       clips and one frame, kept by user decision ("operator 보여도
       괜찮을 것 같아"), noted in `docs/verification/README.md`
+
+### Task 6e — B09 trials 8-10 on Haiku (2026-12-01, branch feature/agent-b09, issue #13)
+User decision: run the remaining 3 B09 trials with `claude-haiku-5-5`,
+80 calls, same setup (auto_recover without a limit).
+- [x] `AGENT_MODEL` env in `verify_agent.py` (default Sonnet 5.5)
+- [ ] B09 trials 8 (+y), 9 (-y), 10 (+y) on Haiku 5.5
+- [x] Per-model pricing in `analyze_b09.py` (model read from the Inspect
+      log); Haiku 5.5 cost as an estimate with a low-high range, since
+      the log keeps only trial totals (prompt growth assumed linear)
+- [ ] Add the Haiku trials to the comparison; PR #22
