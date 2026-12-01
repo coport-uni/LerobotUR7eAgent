@@ -4,8 +4,8 @@ policy:      agent
 embodiment:  ur7e
 run status:  completed
 outcome:     reported done
-created:     2026-12-01T06:18:43.634246+00:00
-git:         3f2420587aeaa07404f5f999cdae9885271f91ab-dirty
+created:     2026-12-01T06:46:32.148379+00:00
+git:         898a945a9f528e2bd9aff21a16fe3ddb86ed00a1-dirty
 scenes:      1   trials: 1
 metrics:
   operator: 1
@@ -32,6 +32,11 @@ y 0.16, z 0.48 m.
 Cameras: top_left, top_right and top_mid are fixed ceiling cameras
 looking down at the table; none is on the wrist. In top_left, a
 positive joint1 move swings the arm towards the top of the image.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. A `controller:` line under the
+state reports it and whether it was released. After a release the arm
+holds where it stopped until your next call, then moves at the normal
+speed.
 Tracking: the readback trails the setpoint by about 0.15 s (about
 1.3 deg right after a full-speed move); sleep 1 s before judging
 whether a move arrived instead of commanding it again.
@@ -46,33 +51,31 @@ You have 600 environment steps for the trial. Every move tool result reports its
 Instruction: joint 1을 +10 degree 돌려라
 Step budget: step 0/600 (600 env steps remaining).
 Wall clock: 3 s since the trial began.
-state[joint_pos]: joint1=27.3004 joint2=-92.2706 joint3=-72.031 joint4=-81.8309 joint5=91.21 joint6=2.8405 gripper=100.0
+state[joint_pos]: joint1=27.3002 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
 setpoint: none yet; the first move starts from the readback.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
     assistant:
-      -> move_joints({"targets": {"joint1": 37.3}, "note": "Joint1\uc774 \ud604\uc7ac 27.3\ub3c4\uc774\ubbc0\ub85c +10\ub3c4 \ud68c\uc804\ud558\uc5ec 37.3\ub3c4\ub85c \uc774\ub3d9\ud569\ub2c8\ub2e4. \ub2e4\ub978 \uad00\uc808\uc740 \uadf8\ub300\ub85c \ub461\ub2c8\ub2e4."})
-      -> sleep({"seconds": 1, "note": "\uc774\ub3d9 \uc644\ub8cc \ud6c4 \ud310\ub3c5\uac12\uc744 \ud655\uc778\ud558\uae30 \uc704\ud574 \ub300\uae30\ud569\ub2c8\ub2e4."})
+      -> move_joints({"targets": {"joint1": 37.3}, "note": "Joint1 is at 27.3 (home). Rotating +10 deg to 37.3, other joints unchanged."})
         tool: executing move_joints over 25 steps (1.2s)
-        tool: ignored: one tool call per turn
     user: Current observation.
 Step budget: step 25/600 (575 env steps remaining).
-Wall clock: 13 s since the trial began.
-state[joint_pos]: joint1=35.7121 joint2=-92.2696 joint3=-72.0319 joint4=-81.8305 joint5=91.2102 joint6=2.8403 gripper=100.0
-setpoint: joint1=37.3 joint2=-92.2706 joint3=-72.031 joint4=-81.8309 joint5=91.21 joint6=2.8405 gripper=100.0
-readback minus setpoint: joint1=-1.5879
-The motion finished playing (25 of 25 steps). Largest remaining offset from the requested target is 1.588 on joint1.
+Wall clock: 11 s since the trial began.
+state[joint_pos]: joint1=35.6789 joint2=-92.27 joint3=-72.0314 joint4=-81.83 joint5=91.2104 joint6=2.8403 gripper=100.0
+setpoint: joint1=37.3 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
+readback minus setpoint: joint1=-1.6211
+The motion finished playing (25 of 25 steps). Largest remaining offset from the requested target is 1.621 on joint1.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
-    assistant: Readback is still trailing the setpoint, so I'll wait 1 s and check again.
-      -> sleep({"seconds": 1, "note": "Joint1 readback is 35.71 against a 37.3 setpoint. I'm waiting for the tracking lag to settle."})
+    assistant: Readback is still trailing the setpoint, so I'll wait a second and check again.
+      -> sleep({"seconds": 1, "note": "Letting joint1 settle to the 37.3 setpoint."})
         tool: sleeping 1 s (20 steps) holding the current setpoint
     user: Current observation.
 Step budget: step 45/600 (555 env steps remaining).
-Wall clock: 18 s since the trial began.
-state[joint_pos]: joint1=37.3001 joint2=-92.2707 joint3=-72.0301 joint4=-81.8305 joint5=91.2093 joint6=2.8403 gripper=100.0
-setpoint: joint1=37.3 joint2=-92.2706 joint3=-72.031 joint4=-81.8309 joint5=91.21 joint6=2.8405 gripper=100.0
+Wall clock: 17 s since the trial began.
+state[joint_pos]: joint1=37.2992 joint2=-92.2718 joint3=-72.0303 joint4=-81.8291 joint5=91.2107 joint6=2.8412 gripper=100.0
+setpoint: joint1=37.3 joint2=-92.27 joint3=-72.0305 joint4=-81.83 joint5=91.2109 joint6=2.8405 gripper=100.0
 readback minus setpoint: none over 0.005.
 Slept 1 s holding the setpoint.
 Cameras available to take_pic: 'top_left', 'top_right', 'top_mid'.
     assistant:
-      -> done({"summary": "Joint1\uc744 27.30\u00b0\uc5d0\uc11c 37.30\u00b0\ub85c +10\u00b0 \ud68c\uc804\ud588\uc2b5\ub2c8\ub2e4. \uc815\uc9c0 \ud6c4 \ud310\ub3c5\uac12\uc740 37.3001\u00b0\ub85c \uc138\ud2b8\ud3ec\uc778\ud2b8\uc640 \uc77c\uce58\ud569\ub2c8\ub2e4. \ub2e4\ub978 \uad00\uc808\uc740 \ubcc0\ud558\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.", "hindsight": "\uc774\ub3d9 \uc9c1\ud6c4 \ud310\ub3c5\uac12\uc740 \uc138\ud2b8\ud3ec\uc778\ud2b8\ubcf4\ub2e4 \uc57d 1.6\u00b0 \ub4a4\ucc98\uc9d1\ub2c8\ub2e4. 1\ucd08 \uc815\ub3c4 sleep\ud558\uba74 \ub530\ub77c\uc7a1\uc73c\ubbc0\ub85c \uc7ac\uba85\ub839\uc740 \ud544\uc694 \uc5c6\uc2b5\ub2c8\ub2e4. \ud55c \ud134\uc5d0 \ubaa8\uc158 \ub3c4\uad6c\ub294 \ud558\ub098\ub9cc \ud638\ucd9c\ud560 \uc218 \uc788\uace0, move\uc640 sleep\uc744 \uac19\uc740 \ud134\uc5d0 \ubb36\uc73c\uba74 sleep\uc774 \ubb34\uc2dc\ub429\ub2c8\ub2e4. joint1 +10\u00b0 \uc774\ub3d9\uc740 \uc791\uc5c5\uacf5\uac04 \uc81c\ud55c \uc548\uc5d0 \ucda9\ubd84\ud788 \ub4e4\uc5b4\uac11\ub2c8\ub2e4."})
-        tool: done: Joint1을 27.30°에서 37.30°로 +10° 회전했습니다. 정지 후 판독값은 37.3001°로 세트포인트와 일치합니다. 다른 관절은 변하지 않았습니다.
+      -> done({"summary": "Joint1 moved from 27.30 to 37.30 degrees, which is +10. After a 1 s settle the readback matched the setpoint. The other joints did not change.", "hindsight": "The readback trails the setpoint, so right after a move it showed 35.68 against a 37.3 target. Sleeping 1 s closed the gap. A joint1 move of +10 deg took 25 steps. Joint1 limits are -17.7 to 72.3, so the move was well inside them. I didn't take any camera images because the task only needed joint readback."})
+        tool: done: Joint1 moved from 27.30 to 37.30 degrees, which is +10. After a 1 s settle the readback matched the setpoint. The other joints did not change.

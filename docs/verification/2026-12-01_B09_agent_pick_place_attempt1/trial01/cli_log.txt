@@ -1,0 +1,16 @@
+policy: ur7e_agent (--policy)
+embodiment: ur7e (--embodiment)
+guardrails: clamp + delta-limit + ur7e-workspace
+[36moperator console:[0m type a message + Enter to send it to the policy; Esc (or /stop [note]) ends the episode; /y /n /p [note] ends it with a verdict
+UR7e: clear the cell, keep the e-stop in reach, then press Enter to move home and start: 
+[K> WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+[K[36mrun status:[0m [31merror[0m
+[36moutcome:[0m no reason recorded
+[36merror:[0m [31mall 1 trial(s) errored; nothing was scored[0m
+  [[31merror[0m] scene-0: PolicyError: LLM request rejected — HTTP 400: {"type":"error","error":{"type":"invalid_request_error","message":"messages.5.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content before this block was rewritten since it was created."},"request_id":"req_011ChaUhreBm2655GAJ8HMrG"}
+[36mscenes:[0m 1  trials: 1 (1 errored)
+[36mlog:[0m [2m/tmp/ur7e_agent_logs/trial01_054624/adhoc_8ea7febe.json[0m
+[2mhint: inspect it with: inspect-robots inspect /tmp/ur7e_agent_logs/trial01_054624/adhoc_8ea7febe.json[0m
+[2mhint: HTML viewer: inspect-robots view /tmp/ur7e_agent_logs/trial01_054624/adhoc_8ea7febe.json[0m
+[2mhint: agent conversation: inspect-robots inspect /tmp/ur7e_agent_logs/trial01_054624/adhoc_8ea7febe.json --transcript[0m
+[2mhint: browse all logs: inspect-robots view /tmp/ur7e_agent_logs/trial01_054624[0m

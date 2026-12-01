@@ -31,6 +31,15 @@ gripper_empty_max = 10.0  # closed on nothing reads about 3.7
 gripper_open_min = 90.0
 gripper_steady_delta = 2.0
 lamp_moved_px = 5.0
+# claude-sonnet-5-5 list prices, USD per million tokens (claude-api skill
+# table cached 2026-11-03). The agent caches with a bare
+# {"type": "ephemeral"}, i.e. the 5-minute TTL, written at 1.25x input.
+price_per_mtok = {
+    "input_tokens": 2.00,
+    "output_tokens": 10.00,
+    "cache_creation_input_tokens": 2.50,
+    "cache_read_input_tokens": 0.10,
+}
 # top_right: +y moves the image point down (+v), -y up (probe moves).
 image_v_sign = {"+y": 1.0, "-y": -1.0}
 
@@ -90,6 +99,10 @@ def analyze(trial_dir, series):
         "trial": trial_dir.name,
         "llm_calls": usage.get("llm_calls", len(observations)),
         "tokens": sum(v for k, v in usage.items() if k.endswith("tokens")),
+        "usage": {k: usage.get(k, 0) for k in price_per_mtok},
+        "cost_usd": sum(
+            usage.get(k, 0) * price / 1e6 for k, price in price_per_mtok.items()
+        ),
     }
     if len(obs_xyz):
         result["obs"] = proximity(obs_xyz)
@@ -179,6 +192,8 @@ def main():
         "Outcome",
         "LLM calls",
         "s",
+        "Input / cache write / cache read / output tokens",
+        "API cost (USD)",
         "Closest xy to lamp (m)",
         "z there (m)",
         "Closest to stem top (m)",
@@ -192,10 +207,14 @@ def main():
     for series_name, r in rows:
         best = r.get("rtde") or r.get("obs") or {}
         source = "RTDE 50 Hz" if "rtde" in r else "per LLM call"
+        u = r["usage"]
         lines.append(
             f"| {series_name} | {r['trial']} | {r['direction']} | "
             f"{r['outcome']} | "
             f"{r['llm_calls']} | {r['seconds']} | "
+            f"{u['input_tokens']:,} / {u['cache_creation_input_tokens']:,} / "
+            f"{u['cache_read_input_tokens']:,} / {u['output_tokens']:,} | "
+            f"{r['cost_usd']:.2f} | "
             f"{best.get('min_xy_m', float('nan')):.3f} ({source}) | "
             f"{best.get('z_at_min_xy_m', float('nan')):.3f} | "
             f"{best.get('min_3d_to_stem_top_m', float('nan')):.3f} | "

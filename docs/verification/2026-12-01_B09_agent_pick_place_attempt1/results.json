@@ -1,0 +1,44 @@
+[
+  {
+    "trial": 1,
+    "direction": "-y",
+    "outcome": null,
+    "seconds": 57.3,
+    "llm_calls": 6,
+    "tokens": 39955,
+    "lamp_before_px": [
+      195.0525,
+      230.2675
+    ],
+    "lamp_after_px": [
+      195.0878048780488,
+      230.25121951219512
+    ],
+    "lamp_delta_px": [
+      0.0353048780487768,
+      -0.016280487804891663
+    ],
+    "safety_mode": 1
+  },
+  {
+    "trial": 2,
+    "direction": "+y",
+    "outcome": null,
+    "seconds": 37.1,
+    "llm_calls": 1,
+    "tokens": 3353,
+    "lamp_before_px": [
+      195.0878048780488,
+      230.25121951219512
+    ],
+    "lamp_after_px": [
+      194.7217847769029,
+      230.0
+    ],
+    "lamp_delta_px": [
+      -0.36602010114589234,
+      -0.25121951219512084
+    ],
+    "safety_mode": 1
+  }
+]

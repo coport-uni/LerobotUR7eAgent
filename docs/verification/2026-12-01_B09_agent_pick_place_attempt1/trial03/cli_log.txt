@@ -1,0 +1,95 @@
+policy: ur7e_agent (--policy)
+embodiment: ur7e (--embodiment)
+guardrails: clamp + delta-limit + ur7e-workspace
+[36moperator console:[0m type a message + Enter to send it to the policy; Esc (or /stop [note]) ends the episode; /y /n /p [note] ends it with a verdict
+UR7e: clear the cell, keep the e-stop in reach, then press Enter to move home and start: 
+[K> WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video20): OpenCVCamera(/dev/video20) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video19): OpenCVCamera(/dev/video19) read failed (status=False).
+WARNING:lerobot.cameras.opencv.camera_opencv:Error reading frame in background thread for OpenCVCamera(/dev/video18): OpenCVCamera(/dev/video18) read failed (status=False).
+Exception in thread OpenCVCamera(/dev/video20)_read_loop:
+Traceback (most recent call last):
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 478, in _read_loop
+    raw_frame = self._read_from_hardware()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 378, in _read_from_hardware
+    raise RuntimeError(f"{self} read failed (status={ret}).")
+RuntimeError: OpenCVCamera(/dev/video20) read failed (status=False).
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 495, in _read_loop
+    raise RuntimeError(f"{self} exceeded maximum consecutive read failures.") from e
+RuntimeError: OpenCVCamera(/dev/video20) exceeded maximum consecutive read failures.
+Exception in thread OpenCVCamera(/dev/video18)_read_loop:
+Traceback (most recent call last):
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 478, in _read_loop
+    raw_frame = self._read_from_hardware()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 378, in _read_from_hardware
+    raise RuntimeError(f"{self} read failed (status={ret}).")
+RuntimeError: OpenCVCamera(/dev/video18) read failed (status=False).
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 495, in _read_loop
+    raise RuntimeError(f"{self} exceeded maximum consecutive read failures.") from e
+RuntimeError: OpenCVCamera(/dev/video18) exceeded maximum consecutive read failures.
+Exception in thread OpenCVCamera(/dev/video19)_read_loop:
+Traceback (most recent call last):
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 478, in _read_loop
+    raw_frame = self._read_from_hardware()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 378, in _read_from_hardware
+    raise RuntimeError(f"{self} read failed (status={ret}).")
+RuntimeError: OpenCVCamera(/dev/video19) read failed (status=False).
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/cameras/opencv/camera_opencv.py", line 495, in _read_loop
+    raise RuntimeError(f"{self} exceeded maximum consecutive read failures.") from e
+RuntimeError: OpenCVCamera(/dev/video19) exceeded maximum consecutive read failures.

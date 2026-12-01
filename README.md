@@ -260,6 +260,7 @@ flowchart LR
 | B06 | Hold 30 s+ between moves, then resume | PASS: 42 s still, frames unchanged, resume 7.83 deg/s |
 | B07 | `give_up`, and operator `/stop` mid-move | PASS: at rest 0.38 s after `/stop`, logs saved |
 | B08 | What the LLM saw vs independent capture | PASS: state within 0.005 deg, images identical |
+| B09 | Pick the yellow lamp, move it 30 mm right / left | In progress (no pass criterion): 7 trials, 1 full pick-and-place (+y, 47 calls, $0.92); 40 vs 80 calls in [`docs/verification/2026-12-01_B09_comparison/`](docs/verification/2026-12-01_B09_comparison/README.md) |
 | B10 | Every move has a `note` | PASS: 15 of 15 (B09 pending) |
 
 B items use real `claude-sonnet-5-5` calls through the Inspect Robots
