@@ -770,7 +770,8 @@ def b10(receive, cams):
     """B10: every motion call in every B transcript carries a note."""
     calls, missing = 0, []
     root = repo_dir / "docs" / "verification"
-    for transcript in sorted(root.glob(f"{today}_B*/transcript.txt")):
+    # B09 keeps one transcript per trial in trialNN/ subfolders.
+    for transcript in sorted(root.glob(f"{today}_B*/**/transcript.txt")):
         found = re.findall(
             r"-> (move_joints|sleep|take_pic)\((\{.*\})\)",
             transcript.read_text(),
@@ -779,8 +780,9 @@ def b10(receive, cams):
             calls += 1
             note = json.loads(args).get("note", "")
             if not str(note).strip():
-                missing.append((transcript.parent.name, tool))
-        print(f"  {transcript.parent.name}: {len(found)} motion calls")
+                missing.append((str(transcript.parent.relative_to(root)), tool))
+        where = transcript.parent.relative_to(root)
+        print(f"  {where}: {len(found)} motion calls")
     print(f"  total motion calls {calls}; without a note {len(missing)}")
     for item in missing:
         print(f"    missing: {item}")

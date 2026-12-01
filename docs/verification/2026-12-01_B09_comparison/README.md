@@ -110,9 +110,11 @@ the instructed way, 6 reported done.
 
 6. Haiku 5.5 never grasped the lamp. It gave up after 22-38 calls with
    most of the budget left. In trials 8 and 9 it gave as the reason
-   that the workspace box (x >= 0.30 m, y <= 0.45 m) blocked joint 1
-   from turning toward the lamp. The lamp at (0.52, 0.37) m is well
-   inside the box, so those moves were swinging the wrong way. In
+   that the workspace box (x >= 0.30 m, y <= 0.45 m) blocked it. The
+   lamp at (0.52, 0.37) m is well inside the box: its own joint choices
+   drew the tool in to x 0.30 near the base (trial 8) and turned it
+   past the lamp to y 0.45 (trial 9). Table of the three trials:
+   [`../2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/README.md`](../2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/README.md). In
    trial 8 it also misreported its budget ("about 60 of the 80 calls"
    after 38).
 7. In trial 10 (+y) it lowered the open gripper over the lamp

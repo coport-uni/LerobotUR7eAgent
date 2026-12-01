@@ -211,7 +211,7 @@ submodules; user chose the inspect-robots family.
 - [x] B10: note audit over all B transcripts (B01-B05: 8 motion
       calls, all with notes; rerun after B06-B09)
 - [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
-- [ ] B10 final rerun after B09
+- [x] B10 final rerun after B09: FAIL, 3 `take_pic` calls without a note in B09 attempt 1 trial 1 (all 328 moves noted)
 
 ### Task 6c — B09 pick-and-place (2026-12-01, branch feature/agent-b09, issue #13)
 User decisions: object = the yellow lamp on the table; move it 30 mm
@@ -291,3 +291,10 @@ User decision: run the remaining 3 B09 trials with `claude-haiku-5-5`,
       log); Haiku 5.5 cost as an estimate with a low-high range, since
       the log keeps only trial totals (prompt growth assumed linear)
 - [x] Add the Haiku trials to the comparison; PR #22
+
+### Task 6f — B09 Haiku summary and B10 final rerun (2026-12-01, branch feature/agent-b09, issue #13)
+User request: record B09 trial 10 (lamp knocked over) as a failure,
+summarize the three Haiku trials in a table, leave the lamp lying.
+- [x] `README.md` in the Haiku series folder: 3-trial table, all FAIL
+- [x] B10 audit also reads the B09 `trialNN/` transcripts; final rerun
+      recorded as FAIL (3 `take_pic` without a note)
