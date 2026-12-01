@@ -210,3 +210,5 @@ submodules; user chose the inspect-robots family.
 - [ ] B09: pick-and-place x10 (waits for the user's object setup)
 - [x] B10: note audit over all B transcripts (B01-B05: 8 motion
       calls, all with notes; rerun after B06-B09)
+- [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
+- [ ] B10 final rerun after B09
