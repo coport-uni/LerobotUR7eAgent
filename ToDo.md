@@ -350,3 +350,14 @@ visually, fix it, and check the other visual material too.
 - [x] Check the other images in the docs (A10, A11 photo strips: fine)
 - [x] Evidence in `docs/verification/2026-12-01_mermaid_labels/`
 - [x] PR #24, merged with main (all diagrams re-rendered: 0 clipped)
+
+## Task 11 — Results section in the root README (2026-12-01, branch docs/readme-results)
+
+User request: add a Results section to the root README and summarize
+the outcomes there.
+- [x] `## Results` before the verification table: per-phase outcome,
+      B09 three series of three, cost, main findings with links
+- [x] Roadmap diagram: mark B09, B10 and C01-C04 with their real state
+- [x] Every number checked against the verification docs; diagrams
+      re-rendered (`claude_test/render_mermaid.py`, 0 clipped)
+- [ ] PR, merge to main

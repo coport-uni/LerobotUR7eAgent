@@ -215,6 +215,66 @@ display.
 
 ---
 
+## Results
+
+All runs on the real UR7e, 2026-12-01. Details and evidence for every
+item are under [Verification status](#verification-status).
+
+| Phase | Items | Outcome |
+|---|---|---|
+| 1. LeRobot integration | A01-A11 | 11 of 11 PASS: observation, servoJ hold and moves, limits, start-pose check, gripper, watchdog, protective stop, keyboard over a terminal, record and replay |
+| 2. LLM agent | B01-B08 | 8 of 8 PASS: reset, a single-joint move, speed cap, range and workspace refusal, table refusal, long waits, `give_up` and operator `/stop`, what the LLM sees |
+| | B09 | Recorded, no pass criterion: 1 of 9 trials picked and placed the lamp (table below) |
+| | B10 | FAIL: every one of 328 moves has a `note`, but 3 of 265 `take_pic` calls do not |
+| 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
+
+### B09: pick the lamp and move it 30 mm
+
+Three series of three trials, odd trials to the robot's right (-y),
+even to the left (+y). Pass = the lamp picked up, set down 30 mm the
+instructed way, and `done` reported.
+
+| Series | Pass | Best progress (of 6 stages) | Closest to the lamp axis | Mean LLM calls | Mean time | API cost per trial |
+|---|---|---|---|---|---|---|
+| Sonnet 5.5, 40 calls | 0 / 3 | 3: grasped and lifted | 0.9 cm | 21.7 | 378 s | $0.42 |
+| Sonnet 5.5, 80 calls, stop recovery | **1 / 3** | 6: placed, `done` | 0.0 cm | 55.7 | 1288 s | $1.44 |
+| Haiku 5.5, 80 calls, stop recovery | 0 / 3 | 1: approached | 2.6 cm | 32.3 | 288 s | about $0.023 |
+
+![B09 pass: the lamp before, and after the agent moved it toward +y](docs/verification/2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02/strip_top_right.jpg)
+
+*The one pass (Sonnet 5.5, 80 calls, +y): the agent grasped the lamp's
+neck, lifted it 3-5 cm, turned joint 1 +2.2 deg and set it down
+upright, about 23 mm away (19 mm along +y), after 47 LLM calls
+($0.92).*
+
+All trials, stages and costs:
+[B09 comparison](docs/verification/2026-12-01_B09_comparison/README.md).
+
+### What we learned
+
+- **More calls bought closeness, not success.** At 80 calls Sonnet got
+  within 1.6 cm of the lamp axis in every trial but finished once; it
+  spent its budget re-measuring the lamp from the oblique ceiling
+  cameras. Every -y trial failed in every series.
+- **The agent must be told about protective stops.** Contacts with the
+  lamp stopped the arm up to 13 times in a trial. Without a report the
+  agent read the frozen readback as a thermal hold and gave up; the
+  follower now reads the safety status, can unlock a protective stop
+  (`auto_recover`) and the agent sees a `controller:` line.
+- **Haiku 5.5 is about 60 times cheaper per trial than Sonnet 5.5 and
+  more than four times faster, but never grasped the lamp**; in one trial it
+  knocked it over.
+- **The oblique ceiling cameras mislead position estimates**: the lamp
+  located by hovering over it was 6 cm off its real place (parallax).
+- **Only one process may drive the robot.** A second RTDE control
+  client would cut the first off mid-motion, so the follower takes a
+  lock in `connect()` and a second `lerobot-*` tool or agent run fails
+  at once with `RobotBusyError` (C02).
+- **Cost:** all ten recorded B09 trials, $6.58 in API calls; B01-B08
+  and C01-C04 used 1-7 LLM calls per run.
+
+---
+
 ## Verification status
 
 Every item runs on the real UR7e and is judged by RTDE readback and by
@@ -228,18 +288,20 @@ flowchart LR
         A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
     end
     subgraph P2["Phase 2: LLM agent"]
-        B1["B01-B08, B10<br/>reset, move, speed, range,<br/>table, wait, stop, record, notes"] --> B["B09<br/>pick-and-place x10"]
+        B1["B01-B08<br/>reset, move, speed, range,<br/>table, wait, stop, record"] --> B["B09<br/>pick-and-place 3 x 3<br/>1 pass"] --> B10["B10<br/>notes: FAIL"]
     end
     subgraph P3["Phase 3: Integration"]
-        C["C01-C04"]
+        C["C01-C04<br/>4 PASS"]
     end
     A3 == "gate: A11 passed" ==> B1
     B == "gate: B09 baseline" ==> C
 
     classDef done fill:#bbf7d0,stroke:#15803d,color:#000
-    classDef todo fill:#e5e7eb,stroke:#6b7280,color:#000
-    class A1,A2,A3,B1 done
-    class B,C todo
+    classDef measured fill:#fef08a,stroke:#a16207,color:#000
+    classDef fail fill:#fecaca,stroke:#b91c1c,color:#000
+    class A1,A2,A3,B1,C done
+    class B measured
+    class B10 fail
 ```
 
 | Test | What | Result (2026-12-01) |
