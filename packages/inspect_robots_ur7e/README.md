@@ -32,8 +32,9 @@ inspect-robots run --instruction "joint 1을 +10 degree 돌려라" \
 ## How an agent move reaches the robot
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "padding": 16, "wrappingWidth": 400}}}%%
 flowchart TB
-    LLM["LLM: move_joints(targets, note)"] --> T{"Target inside<br/>declared range?"}
+    LLM["LLM: move_joints<br/>(targets, note)"] --> T{"Target inside<br/>declared range?"}
     T -- no --> X1["Tool error to the LLM<br/>(robot at rest)"]
     T -- yes --> W["Linear waypoints,<br/>0.0045 x range per tick"]
     W --> P{"ur7e_agent pre-check:<br/>every waypoint in the<br/>workspace box (FK)?"}

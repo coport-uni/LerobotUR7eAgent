@@ -212,3 +212,18 @@ submodules; user chose the inspect-robots family.
       calls, all with notes; rerun after B06-B09)
 - [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
 - [ ] B10 final rerun after B09
+
+## Task 9 — Mermaid diagram labels clipped (2026-12-01, branch docs/mermaid-labels, issue #23)
+
+User request: the README diagram text is cut off; check the rendering
+visually, fix it, and check the other visual material too.
+
+- [x] Render every Mermaid block (README, `inspect_robots_ur7e` README)
+      in headless Chromium and reproduce the clipping
+      (`claude_test/render_mermaid.py`)
+- [x] Switch the flowcharts to SVG-text labels with more padding and
+      shorter lines; `->` in labels to `→`
+- [x] Re-render: 0 clipped labels with mermaid's font and a wider font;
+      view every PNG
+- [x] Check the other images in the docs (A10, A11 photo strips: fine)
+- [x] Evidence in `docs/verification/2026-12-01_mermaid_labels/`
