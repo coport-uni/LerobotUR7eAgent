@@ -9,7 +9,10 @@
 # Run: .venv/bin/python claude_test/verify_agent.py b02 [b03 ...]
 import json
 import math
+import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import threading
@@ -30,7 +33,9 @@ from verify_keyboard_teleop import (
 )
 
 bin_dir = repo_dir / ".venv" / "bin"
-model = "anthropic/claude-sonnet-5-5"
+# AGENT_MODEL switches the model for a series (B09 trials 8-10 on
+# claude-haiku-5-5, user decision); B01-B10 were measured on Sonnet 5.5.
+model = os.environ.get("AGENT_MODEL", "anthropic/claude-sonnet-5-5")
 home_deg = [27.30, -92.27, -72.03, -81.83, 91.21, 2.84]
 max_llm_calls = 20
 run_timeout_s = 900.0
@@ -114,7 +119,13 @@ def joints_deg(receive):
 
 
 def run_agent(
-    out_dir, instruction, judge, max_steps=600, extra=(), on_tick=None
+    out_dir,
+    instruction,
+    judge,
+    max_steps=600,
+    extra=(),
+    on_tick=None,
+    timeout_s=run_timeout_s,
 ):
     """Run one attended agent trial; `judge()` decides the verdict."""
     log_dir = Path(
@@ -147,7 +158,7 @@ def run_agent(
     session = PtyProcess(argv, out_dir / "cli_log.txt")
     answered = {"gate": False, "verdict": False, "comment": False}
     verdict = None
-    deadline = time.monotonic() + run_timeout_s
+    deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline and session.proc.poll() is None:
         text = session.output.decode(errors="replace")
         if on_tick is not None and answered["gate"]:
@@ -161,7 +172,9 @@ def run_agent(
         elif not answered["verdict"] and verdict_text in text:
             answered["verdict"] = True
             verdict = judge()
-            session.type_keys("y\r" if verdict else "n\r", 1)
+            # None = leave the verdict to a later review ("skip").
+            answer = {True: "y", False: "n", None: "skip"}[verdict]
+            session.type_keys(answer + "\r", 1)
         elif (
             answered["verdict"]
             and not answered["comment"]
@@ -191,6 +204,7 @@ def run_agent(
         ).stdout
         (out_dir / "transcript.txt").write_text(transcript)
     return {
+        "argv": argv,
         "log_dir": log_dir,
         "exit": session.proc.returncode,
         "gate": answered["gate"],
@@ -756,7 +770,8 @@ def b10(receive, cams):
     """B10: every motion call in every B transcript carries a note."""
     calls, missing = 0, []
     root = repo_dir / "docs" / "verification"
-    for transcript in sorted(root.glob(f"{today}_B*/transcript.txt")):
+    # B09 keeps one transcript per trial in trialNN/ subfolders.
+    for transcript in sorted(root.glob(f"{today}_B*/**/transcript.txt")):
         found = re.findall(
             r"-> (move_joints|sleep|take_pic)\((\{.*\})\)",
             transcript.read_text(),
@@ -765,14 +780,224 @@ def b10(receive, cams):
             calls += 1
             note = json.loads(args).get("note", "")
             if not str(note).strip():
-                missing.append((transcript.parent.name, tool))
-        print(f"  {transcript.parent.name}: {len(found)} motion calls")
+                missing.append((str(transcript.parent.relative_to(root)), tool))
+        where = transcript.parent.relative_to(root)
+        print(f"  {where}: {len(found)} motion calls")
     print(f"  total motion calls {calls}; without a note {len(missing)}")
     for item in missing:
         print(f"    missing: {item}")
     checks = [calls > 0, not missing]
     print(f"B10 {'PASS' if all(checks) else 'FAIL'} {checks}")
     return all(checks)
+
+
+class Recorder:
+    """Three ceiling cameras side by side into one mp4 (ffmpeg)."""
+
+    view_size = "480:360"
+    video_fps = 10
+
+    def __init__(self, path):
+        inputs = []
+        for device in (
+            cameras["top_left"],
+            cameras["top_mid"],
+            cameras["top_right"],
+        ):
+            inputs += ["-f", "v4l2", "-i", device]
+        scaled = "".join(
+            f"[{i}:v]scale={self.view_size}[v{i}];" for i in range(3)
+        )
+        graph = f"{scaled}[v0][v1][v2]hstack=inputs=3,fps={self.video_fps}"
+        self.proc = subprocess.Popen(
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-y",
+                *inputs,
+                "-filter_complex",
+                graph,
+                "-c:v",
+                "libx264",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "30",
+                "-pix_fmt",
+                "yuv420p",
+                str(path),
+            ],
+            stdin=subprocess.PIPE,
+        )
+
+    def stop(self):
+        self.proc.communicate(b"q", timeout=30)
+        return self.proc.returncode
+
+
+# Yellow lamp, tracked in top_right (at home the gripper hides it from
+# top_left): HSV band and the search radius around its last known
+# position (other yellow items sit at the image edge).
+lamp_camera = "top_right"
+lamp_start_px = (195, 230)
+lamp_hsv_low, lamp_hsv_high = (18, 120, 120), (35, 255, 255)
+lamp_search_px = 150
+lamp_min_area_px = 80
+b09_max_llm_calls = 80
+b09_max_steps = 8000
+b09_timeout_s = 2400.0
+
+
+def lamp_position(frame, near):
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, lamp_hsv_low, lamp_hsv_high)
+    count, _, stats, centres = cv2.connectedComponentsWithStats(mask)
+    best = None
+    for index in range(1, count):
+        area = stats[index, cv2.CC_STAT_AREA]
+        centre = centres[index]
+        if area < lamp_min_area_px:
+            continue
+        if np.hypot(*(centre - np.array(near))) > lamp_search_px:
+            continue
+        if best is None or area > best[0]:
+            best = (area, centre)
+    return None if best is None else (float(best[1][0]), float(best[1][1]))
+
+
+def write_api_inputs(trial_dir, instruction, result):
+    params = " ".join(shlex.quote(a) for a in result["argv"][1:])
+    (trial_dir / "api_inputs.md").write_text(
+        "# What was sent to the LLM\n\n"
+        f"- Model: `{model}` over the Anthropic Messages API "
+        "(`-P wire=messages`)\n"
+        f"- Instruction: {instruction}\n"
+        f"- Command: `inspect-robots {params}`\n"
+        "- Every message below is one API turn: the system prompt and the "
+        "embodiment notes, then for each call the observation text (state, "
+        "step budget, camera images marked `[image omitted]`) and the "
+        "model's tool call with its `note`.\n\n"
+        "```text\n" + result["transcript"] + "\n```\n"
+    )
+
+
+def b09(receive, cams):
+    """B09: pick the yellow lamp and move it 30 mm, 10 trials (no pass bar)."""
+    base_dir = cams.out_dir
+    # B09_TRIALS lets a shorter series run first (comparison runs).
+    trials = int(os.environ.get("B09_TRIALS", "10"))
+    # B09_FIRST continues a series that stopped early (direction follows
+    # the trial number: odd -y, even +y).
+    first = int(os.environ.get("B09_FIRST", "1"))
+    tcp_floor = "tcp_z_low=0.0"  # user decision: release the TCP floor
+    lamp = lamp_position(cams.latest[lamp_camera], lamp_start_px)
+    if lamp is None:
+        print(f"B09: lamp not found in {lamp_camera}")
+        return False
+    rows = []
+    for number in range(first, first + trials):
+        direction = (
+            "오른쪽, 즉 base -y 방향" if number % 2 else "왼쪽, 즉 base +y 방향"
+        )
+        instruction = (
+            "작업대 위에 세워져 있는 노란색 전등을 gripper로 집어서, 로봇이 "
+            f"바라보는 방향(base +x) 기준 {direction}으로 30 mm 옮겨 세워 "
+            "놓아라. 놓은 뒤 gripper를 열고 위로 빼낸 다음 done으로 끝내라. "
+            "필요하면 take_pic으로 카메라를 확인해라."
+        )
+        trial_dir = base_dir / f"trial{number:02d}"
+        trial_dir.mkdir(parents=True, exist_ok=True)
+        cams.out_dir = trial_dir
+        print(f"\n--- trial {number}: {direction} ---")
+        cams.grab("before")
+        lamp_before = lamp_position(cams.latest[lamp_camera], lamp)
+        recorder = Recorder(trial_dir / f"trial{number:02d}.mp4")
+        sampler = Sampler()
+        start = time.monotonic()
+        result = run_agent(
+            trial_dir,
+            instruction,
+            lambda: None,
+            # User decision after trials 1-2: 40 calls / 4000 steps were
+            # too tight; 80 calls, 8000 steps (400 s of motion), 40 min.
+            max_steps=b09_max_steps,
+            timeout_s=b09_timeout_s,
+            extra=(
+                "-P",
+                f"max_llm_calls={b09_max_llm_calls}",
+                # Keep every image: trimming old ones rewrites history and
+                # the API then rejects the replayed thinking blocks (HTTP
+                # 400, B09 attempt 1).
+                "-P",
+                "image_horizon=none",
+                "-P",
+                tcp_floor,
+                "-E",
+                tcp_floor,
+                # User request after the attempt-3 trial 1 stop: unlock a
+                # protective stop and tell the agent (issue #21).
+                "-E",
+                "auto_recover=true",
+            ),
+        )
+        time.sleep(camera_lag_margin_s)
+        cams.grab("after")
+        recorder.stop()
+        tcp_rows = sampler.stop()
+        with open(trial_dir / "tcp.csv", "w") as csv:
+            csv.write(
+                "t_s,x_m,y_m,z_m,"
+                + ",".join(f"j{i}_deg" for i in range(1, 7))
+                + "\n"
+            )
+            for r in tcp_rows:
+                values = [r[0] - tcp_rows[0][0], *r[3], *r[1]]
+                csv.write(",".join(f"{v:.4f}" for v in values) + "\n")
+        lamp_after = lamp_position(
+            cams.latest[lamp_camera], lamp_before or lamp
+        )
+        usage = report(result, trial_dir)
+        write_api_inputs(trial_dir, instruction, result)
+        if result["log"] is not None:
+            # Full Inspect log: every model turn, tool call and result.
+            shutil.copy(result["log"], trial_dir / "inspect_log.json")
+        cli = (trial_dir / "cli_log.txt").read_text(errors="replace")
+        # The CLI colours its summary; strip ANSI codes before matching.
+        plain = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", cli)
+        outcome = re.findall(r"outcome: ([^\r\n]*)", plain)
+        delta = (
+            None
+            if lamp_before is None or lamp_after is None
+            else (
+                lamp_after[0] - lamp_before[0],
+                lamp_after[1] - lamp_before[1],
+            )
+        )
+        row = {
+            "trial": number,
+            "direction": "-y" if number % 2 else "+y",
+            "outcome": outcome[-1] if outcome else None,
+            "seconds": round(time.monotonic() - start, 1),
+            "llm_calls": usage.get("llm_calls"),
+            "tokens": sum(v for k, v in usage.items() if k.endswith("tokens")),
+            "lamp_before_px": lamp_before,
+            "lamp_after_px": lamp_after,
+            "lamp_delta_px": delta,
+            "safety_mode": receive.getSafetyMode(),
+            "controller_stops": plain.count(": controller stop;"),
+            "auto_unlocks": plain.count("unlocked automatically"),
+        }
+        rows.append(row)
+        print(f"  {row}")
+        (base_dir / "results.json").write_text(json.dumps(rows, indent=2))
+        if lamp_after is not None:
+            lamp = lamp_after
+        if row["safety_mode"] != 1:
+            print("  robot not in normal safety mode; stopping the series")
+            break
+    print(f"B09 done: {len(rows)} trials recorded (no pass criterion)")
+    return len(rows) == trials
 
 
 items = {
@@ -785,6 +1010,7 @@ items = {
     "b07a": ("B07_agent_give_up", b07a),
     "b07b": ("B07_agent_operator_stop", b07b),
     "b08": ("B08_agent_observation", b08),
+    "b09": ("B09_agent_pick_place", b09),
     "b10": ("B10_agent_notes", b10),
 }
 

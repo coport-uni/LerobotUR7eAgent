@@ -207,8 +207,108 @@ submodules; user chose the inspect-robots family.
 - [x] B07b: operator `/stop` mid-move; at rest within 1 s, log saved
 - [x] B08: `images=always --store-frames`; delivered frames and state
       vs independent capture and RTDE at the same still pose
-- [ ] B09: pick-and-place x10 (waits for the user's object setup)
+- [x] B09: pick-and-place x10 (waits for the user's object setup)
 - [x] B10: note audit over all B transcripts (B01-B05: 8 motion
       calls, all with notes; rerun after B06-B09)
 - [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
-- [ ] B10 final rerun after B09
+- [x] B10 final rerun after B09: FAIL, 3 `take_pic` calls without a note in B09 attempt 1 trial 1 (all 328 moves noted)
+
+### Task 6c — B09 pick-and-place (2026-12-01, branch feature/agent-b09, issue #13)
+User decisions: object = the yellow lamp on the table; move it 30 mm
+to the robot's right (base -y), 10 trials alternating right / left;
+release the TCP floor (`tcp_z_low=0.0`, tip may reach the table
+surface; x/y box and 0.10 m arm clearance kept); record the API inputs
+and an mp4 of the robot; failure is acceptable.
+- [x] Configurable TCP floor: `-E tcp_z_low` / `-P tcp_z_low`,
+      separate `arm_z_low`; default 0.10 unchanged (B05 re-verified)
+- [ ] B09 x10 with per-trial mp4 (3 cameras), `api_inputs.md`,
+      transcript, before/after frames, lamp displacement (top_right)
+- [x] Review videos and frames (people, screens) before committing
+- [x] B09 attempt 1 (aborted after 2 trials, kept in
+      `2026-12-01_B09_agent_pick_place_attempt1/`): the agent's image
+      trimming (`image_horizon=2`) rewrote history and the Messages API
+      rejected the replayed thinking blocks (HTTP 400); a full gripper
+      opening also broke the 10 s per-call cap. Fixes: `-P
+      image_horizon=none` for B09, declared gripper `max_step` 5 per
+      tick (joints unchanged); B02 re-run with the new declaration
+
+### Task 6d — Protective-stop recovery (2026-12-01, branch feature/agent-b09)
+Request: "lerobot 상에서도 stop이 발생하면 상태를 읽고 enable 할 수 있으면
+좋을 것 같아". Trigger: B09 80-call trial 1 hit a protective stop at
+about 594 s (TCP (0.507, 0.388, 0.136) m, 6.4 cm from the lamp axis,
+descending); the agent never learned of it, guessed "motors hot" and
+gave up after ~4 min; the operator released it on the pendant.
+- [x] Follower: on a stop read the Dashboard safety status; with
+      `auto_recover` unlock only a PROTECTIVE_STOP (never an e-stop),
+      retry at most once per second, cap unlocks with `max_recoveries`
+      (default 3), expose a stop report (active, status, stops,
+      recoveries)
+- [x] Embodiment: `-E auto_recover=true -E max_recoveries=N`, report
+      the stop to the agent through `extra["motion_report"]` lines
+- [x] Verify on the robot: trigger a protective stop while streaming,
+      check the unlock, resumed motion and the agent-facing line;
+      check an e-stop-like refusal path is not unlocked
+- [x] Docs: package READMEs, spec note, claude_test README
+- [x] Found during verification: hold the interrupted move and slew at
+      agent speed after a release (the agent's unnamed joints keep the
+      pre-stop setpoint); `MotionError` racing the stop flag; Dashboard
+      status lag; pendant release needs `release_motion()`
+- [x] B09 rerun with `-E auto_recover=true` (80 calls x3)
+- [x] verify_agent.py b09: pass `-E auto_recover=true`, strip ANSI
+      codes before reading the outcome (trial 1 recorded None), record
+      `controller_stops` / `auto_unlocks` per trial
+- [x] Compare 40-call vs 80-call series (proximity, stages) with
+      `analyze_b09.py`; docs, PR (Refs #13, #21)
+- [x] User decision during the B09 rerun: no limit on automatic
+      unlocks, count only (`max_recoveries` default 0 = no limit, a
+      positive value still caps); re-verified 6/6 on the robot
+- [x] B09 attempt 4 trial 1 (80 calls, auto_recover, cap 3 then):
+      4 stops, 3 unlocks, the 4th left for the operator; series stopped.
+      Cleared with `locate_lamp.py unstick` (unlock, lift 10 cm, home)
+- [x] Re-measure the lamp position (stops and agent camera estimates
+      suggest it is nearer the base than (0.57, 0.40)), then B09 trials
+      2-3 at 80 calls, auto_recover without a limit
+- [x] verify_agent.py b09: `B09_FIRST` env to continue a stopped
+      series (direction follows the trial number); trials 2-3 started
+- [x] Lamp position corrected to (0.52, 0.37) m in `analyze_b09.py`
+      from the attempt-4 trial 2 grasp (the locate_lamp.py hover estimate
+      (0.57, 0.40) was 6 cm off from camera parallax)
+- [x] API cost per trial (user request): tokens x `claude-sonnet-5-5`
+      list prices in `analyze_b09.py`; all seven recorded trials $6.51
+- [x] Comparison written: `docs/verification/2026-12-01_B09_comparison/`
+- [ ] B09 x10 (spec) not reached: 7 trials recorded over 4 series; decide
+      with the user whether to continue
+- [x] Evidence review: no secrets; the operator is visible in two B09
+      clips and one frame, kept by user decision ("operator 보여도
+      괜찮을 것 같아"), noted in `docs/verification/README.md`
+
+### Task 6e — B09 trials 8-10 on Haiku (2026-12-01, branch feature/agent-b09, issue #13)
+User decision: run the remaining 3 B09 trials with `claude-haiku-5-5`,
+80 calls, same setup (auto_recover without a limit).
+- [x] `AGENT_MODEL` env in `verify_agent.py` (default Sonnet 5.5)
+- [x] B09 trials 8 (+y), 9 (-y), 10 (+y) on Haiku 5.5
+- [x] Per-model pricing in `analyze_b09.py` (model read from the Inspect
+      log); Haiku 5.5 cost as an estimate with a low-high range, since
+      the log keeps only trial totals (prompt growth assumed linear)
+- [x] Add the Haiku trials to the comparison; PR #22
+
+### Task 6f — B09 Haiku summary and B10 final rerun (2026-12-01, branch feature/agent-b09, issue #13)
+User request: record B09 trial 10 (lamp knocked over) as a failure,
+summarize the three Haiku trials in a table, leave the lamp lying.
+- [x] `README.md` in the Haiku series folder: 3-trial table, all FAIL
+- [x] B10 audit also reads the B09 `trialNN/` transcripts; final rerun
+      recorded as FAIL (3 `take_pic` without a note)
+
+### Task 6g — table of all ten B09 trials (2026-12-01, branch feature/agent-b09, issue #13)
+User request: record the ten B09 trials (7 Sonnet + 3 Haiku) in one table.
+- [x] "All ten B09 trials" table in the B09 comparison README: result,
+      how it ended, calls, time, proximity, stage, stops, cost
+
+### Task 6h — B09 as three series of three, B10 confirmed (2026-12-01, branch feature/agent-b09, issue #13)
+User decisions: `take_pic` without a note counts, so B10 is FAIL; the
+interrupted trial 3 counts as a failure (1 pass, 9 fail of ten); drop
+the first Sonnet 80-call trial (no stop recovery) and report three
+series of three: Sonnet 40, Sonnet 80, Haiku 80.
+- [x] Three-by-three table and per-series summary in the B09
+      comparison README; README and verification index updated
+- [ ] Merge PRs #22, #26, #24 into main (user request)

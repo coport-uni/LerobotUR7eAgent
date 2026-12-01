@@ -27,7 +27,19 @@ inspect-robots run --instruction "joint 1을 +10 degree 돌려라" \
 - Embodiment options use `-E key=value`: `ip_address`, `home_deg`
   (`"j1,j2,j3,j4,j5,j6"` in degrees), `range_deg` (default 45),
   `top_left` / `top_right` / `top_mid` (video devices),
-  `operator_gate` (default true).
+  `operator_gate` (default true), `tcp_z_low` (default 0.10 m),
+  `auto_recover` (default false) and `max_recoveries` (default 0 = no
+  limit).
+- Controller stops: the embodiment reports a stop to the agent as a
+  `controller:` line under the state (`extra["motion_report"]`). With
+  `-E auto_recover=true` the follower unlocks a `PROTECTIVE_STOP` (never
+  an emergency or safeguard stop) every time by default and counts the
+  unlocks; a positive `max_recoveries` caps them per trial. After any
+  release the arm holds where it stopped for the rest of the
+  interrupted move, and at the agent's next call (a gap of 1 s or
+  more between steps) slews to the new target no faster than the agent
+  speed (0.405 deg per tick), because joints the agent does not name
+  still hold the pre-stop setpoint.
 
 ## How an agent move reaches the robot
 
@@ -50,7 +62,7 @@ flowchart TB
 | 2 Inspect guard | `clamp`, `delta-limit` | action range, 5 % of the range per step |
 | 3 embodiment guard | `ur7e_agent` pre-check + `ur7e-workspace` guard | TCP inside the box, elbow and wrists above the table clearance |
 | 4 robot class | `ur7e_follower` | joint limits, 1 deg per tick, command-gap watchdog |
-| 5 controller | UR controller | protective stop (no safety plane configured on this cell) |
+| 5 controller | UR controller | protective stop (no safety plane configured on this cell); reported to the agent, optional `auto_recover` unlock, hold then slew after a release |
 | 6 operator | readiness gate in `reset` | Enter before moving home, e-stop in reach |
 
 ## Declaration

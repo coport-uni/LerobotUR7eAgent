@@ -14,6 +14,7 @@ from typing import Any
 
 import cv2
 import numpy as np
+import numpy.typing as npt
 from inspect_robots import (
     Action,
     ActionSemantics,
@@ -51,6 +52,11 @@ default_range_deg = 45.0
 hardware_limit_deg = 360.0
 bound_decimals = 2
 gripper_low, gripper_high = 0.0, 100.0
+# Declared gripper step per tick. Without it the agent paces the gripper
+# like a joint (0.0045 of its range per tick), so a full opening took
+# 214 ticks and broke the 10 s per-call cap (B09 attempt 1). 5 per tick
+# opens it in about a second, close to the Hand-E's own speed.
+gripper_max_step = 5.0
 
 control_hz = 20.0
 camera_height, camera_width = 480, 640
@@ -58,6 +64,15 @@ camera_height, camera_width = 480, 640
 home_speed_rad_s = 0.2
 home_accel_rad_s2 = 0.5
 home_tolerance_deg = 0.5
+# After a stop is released, the rest of the interrupted move is dropped
+# (held) until the agent's next call, recognised by this gap between
+# steps (it thinks for seconds; a move or sleep steps every 50 ms).
+new_call_gap_s = 1.0
+# Then the arm slews to the commanded pose no faster than the agent's
+# own speed (ur7e_agent max_speed_frac 0.09 of the range per second),
+# not at the follower's 20 deg/s catch-up, since the agent's held
+# setpoint for joints it did not name is still the pre-stop target.
+resume_speed_frac = 0.09
 robot_mode_running = 7
 safety_mode_normal = 1
 health_rtde_hz = 125.0
@@ -72,16 +87,29 @@ Gripper: 0 = closed, 100 = fully open (about 50 mm stroke).
 Home pose: {home}. Each joint may move +/-{span:.0f} deg from home.
 Workspace: the tool tip must stay inside x {ws.x_low:.2f}..{ws.x_high:.2f},
 y {ws.y_low:.2f}..{ws.y_high:.2f}, z {ws.z_low:.2f}..{ws.z_high:.2f} m in
-the base frame (z = 0 is the table surface); moves that leave it are
-refused before they start. At home the tool tip is near x 0.59,
+the base frame (z = 0 is the table surface); elbow and wrists stay
+above z {ws.arm_z_low:.2f} m. Moves that leave it are refused before
+they start. At home the tool tip is near x 0.59,
 y 0.16, z 0.48 m.
 Cameras: top_left, top_right and top_mid are fixed ceiling cameras
 looking down at the table; none is on the wrist. In top_left, a
 positive joint1 move swings the arm towards the top of the image.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. A `controller:` line under the
+state reports it and whether it was released. After a release the arm
+holds where it stopped until your next call, then moves at the normal
+speed.
 Tracking: the readback trails the setpoint by about 0.15 s (about
 1.3 deg right after a full-speed move); sleep 1 s before judging
 whether a move arrived instead of commanding it again.
 """
+
+
+def _as_bool(value: bool | str) -> bool:
+    # -E key=value arrives as text; "false" must not read as True.
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    return bool(value)
 
 
 def _parse_home(text: str) -> list[float]:
@@ -108,7 +136,15 @@ class Ur7eEmbodiment(EmbodimentBase):
         top_right: Video device of the top-right camera.
         top_mid: Video device of the top-middle camera.
         operator_gate: Ask the operator to confirm before moving home.
+        tcp_z_low: Lowest TCP height above the table, metres. 0.10 by
+            default; lowered for grasping (B09, user decision). Pass the
+            same value to ``ur7e_agent`` with ``-P tcp_z_low=...``.
         robot_id: LeRobot calibration id of the follower.
+        auto_recover: Unlock a protective stop and continue (the
+            follower's ``auto_recover``); off by default, so a stop
+            waits for the operator.
+        max_recoveries: Most automatic unlocks per trial; 0 (default)
+            means no limit, each unlock is counted and reported.
     """
 
     DEVICE_SLOTS = (
@@ -127,9 +163,12 @@ class Ur7eEmbodiment(EmbodimentBase):
         top_mid: str = "/dev/video20",
         operator_gate: bool = True,
         robot_id: str = "bench",
+        tcp_z_low: float = 0.10,
+        auto_recover: bool = False,
+        max_recoveries: int = 0,
     ) -> None:
         self.home_deg = _parse_home(str(home_deg))
-        self.workspace = Workspace()
+        self.workspace = Workspace(z_low=float(tcp_z_low))
         reason = self.workspace.violation(self.home_deg)
         if reason is not None:
             raise ValueError(f"home pose outside the workspace: {reason}")
@@ -144,6 +183,8 @@ class Ur7eEmbodiment(EmbodimentBase):
             ip_address=ip_address,
             id=robot_id,
             control_hz=control_hz,
+            auto_recover=_as_bool(auto_recover),
+            max_recoveries=int(max_recoveries),
             cameras={
                 name: OpenCVCameraConfig(
                     index_or_path=Path(device),
@@ -158,8 +199,14 @@ class Ur7eEmbodiment(EmbodimentBase):
         self.robot: Ur7eFollower | None = None
         self._session: Any = None
         self._next_tick: float | None = None
+        self._stops_seen = 0
+        self._stop_hold = False
+        self._slewing = False
+        self._last_sent: npt.NDArray[np.float64] | None = None
+        self._last_step_time: float | None = None
 
         span = float(range_deg)
+        self.resume_step_deg = 2.0 * span * resume_speed_frac / control_hz
         # Rounded so a bound the agent reads back (e.g. -137.27) is
         # inside it, not 1e-14 outside (B05 first run).
         low = [
@@ -182,6 +229,7 @@ class Ur7eEmbodiment(EmbodimentBase):
                     gripper="continuous",
                     frame="base",
                     dim_labels=dim_labels,
+                    max_step=(*(None,) * len(joint_labels), gripper_max_step),
                 ),
             ),
             observation_space=ObservationSpace(
@@ -266,6 +314,10 @@ class Ur7eEmbodiment(EmbodimentBase):
         self._confirm_ready()
         self._move_home()
         self._next_tick = None
+        self._stops_seen = self.robot.stop_report.stops
+        self._stop_hold = self._slewing = False
+        self._last_sent = None
+        self._last_step_time = None
         return self._observe(scene.instruction)
 
     def step(self, action: Action) -> StepResult:
@@ -279,13 +331,15 @@ class Ur7eEmbodiment(EmbodimentBase):
             target actually streamed after the follower's clipping.
         """
         assert self.robot is not None, "reset() first"
-        data = np.asarray(action.data, dtype=np.float64)
+        data = self._after_stop(np.asarray(action.data, dtype=np.float64))
         command = {
             f"{label}.pos": float(value)
             for label, value in zip(dim_labels, data, strict=True)
         }
         self._wait_tick()
         sent = self.robot.send_action(command)
+        self._last_sent = data
+        self._last_step_time = time.monotonic()
         streamed = [float(sent[f"{label}.pos"]) for label in dim_labels]
         return StepResult(
             observation=self._observe(None), info={"sent": streamed}
@@ -354,4 +408,68 @@ class Ur7eEmbodiment(EmbodimentBase):
             images={name: raw[name] for name in self.camera_devices},
             state={state_key: state},
             instruction=instruction,
+            extra=self._stop_extra(),
         )
+
+    def _after_stop(
+        self, target: npt.NDArray[np.float64]
+    ) -> npt.NDArray[np.float64]:
+        """Hold, then slew, after a controller stop (see constants)."""
+        assert self.robot is not None
+        report = self.robot.stop_report
+        if report.active or report.stops != self._stops_seen:
+            self._stops_seen = report.stops
+            self._stop_hold, self._slewing = True, False
+        if self._last_sent is None:
+            return target
+        if self._stop_hold:
+            gap = time.monotonic() - (self._last_step_time or 0.0)
+            if report.active or gap < new_call_gap_s:
+                held = self._measured_state()
+                held[-1] = self._last_sent[-1]
+                return held
+            self._stop_hold, self._slewing = False, True
+            self._last_sent = self._measured_state()
+        if self._slewing:
+            joints = slice(0, len(joint_labels))
+            step = target[joints] - self._last_sent[joints]
+            limited = np.clip(step, -self.resume_step_deg, self.resume_step_deg)
+            if np.array_equal(step, limited):
+                self._slewing = False
+            target = target.copy()
+            target[joints] = self._last_sent[joints] + limited
+        return target
+
+    def _measured_state(self) -> npt.NDArray[np.float64]:
+        # Joints only (no camera read); the gripper slot is filled by
+        # the caller from the last command.
+        assert self.robot is not None and self.robot.driver is not None
+        joints = np.degrees(self.robot.driver.joints())
+        gripper = 0.0 if self._last_sent is None else self._last_sent[-1]
+        return np.array([*joints, gripper], dtype=np.float64)
+
+    def _stop_extra(self) -> dict[str, Any]:
+        # The agent renders extra["motion_report"]["lines"] under the
+        # state. Without it a stop only shows as frozen readbacks, which
+        # the B09 agent took for a thermal hold.
+        assert self.robot is not None
+        report = self.robot.stop_report
+        if report.stops == 0:
+            return {}
+        if report.active:
+            line = (
+                "controller: STOPPED; motion commands are not executed "
+                f"until it is released. {report.note}."
+            )
+        else:
+            line = (
+                f"controller: {report.stops} stop(s) this trial, "
+                f"{report.recoveries} unlocked automatically; now "
+                f"running. Last event: {report.note}. The rest of the "
+                "move that was interrupted was dropped. A protective "
+                "stop usually means the arm pushed against something: "
+                "back off, and name all six joints (targets near the "
+                "readback) in the next move_joints, because joints you "
+                "leave out still hold the pre-stop target."
+            )
+        return {"motion_report": {"lines": [line]}}
