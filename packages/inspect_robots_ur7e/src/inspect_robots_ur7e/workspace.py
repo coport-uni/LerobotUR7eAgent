@@ -28,8 +28,10 @@ first_checked_frame = 2
 class Workspace:
     """Axis-aligned TCP box in the robot base frame, metres.
 
-    ``z_low`` is also the lowest height any elbow or wrist frame may
-    reach, measured from the table surface the base stands on.
+    ``z_low`` bounds the TCP (the gripper tip); ``arm_z_low`` is the
+    lowest height any elbow or wrist frame may reach. Both are measured
+    from the table surface the base stands on, so ``z_low = 0`` lets the
+    tip reach the table while the arm keeps its clearance.
     """
 
     x_low: float = 0.30
@@ -38,6 +40,7 @@ class Workspace:
     y_high: float = 0.45
     z_low: float = 0.10
     z_high: float = 0.70
+    arm_z_low: float = 0.10
     tcp_offset_m: tuple[float, float, float] = default_tcp_offset_m
 
     def violation(self, joints_deg: npt.ArrayLike) -> str | None:
@@ -65,10 +68,10 @@ class Workspace:
                     f"[{low:.2f}, {high:.2f}] m"
                 )
         lowest = float(points[first_checked_frame:-1, 2].min())
-        if lowest < self.z_low:
+        if lowest < self.arm_z_low:
             return (
                 f"an arm joint would reach z={lowest:.3f} m, below the "
-                f"{self.z_low:.2f} m table clearance"
+                f"{self.arm_z_low:.2f} m table clearance"
             )
         return None
 

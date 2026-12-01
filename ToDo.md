@@ -212,3 +212,45 @@ submodules; user chose the inspect-robots family.
       calls, all with notes; rerun after B06-B09)
 - [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
 - [ ] B10 final rerun after B09
+
+### Task 6c — B09 pick-and-place (2026-12-01, branch feature/agent-b09, issue #13)
+User decisions: object = the yellow lamp on the table; move it 30 mm
+to the robot's right (base -y), 10 trials alternating right / left;
+release the TCP floor (`tcp_z_low=0.0`, tip may reach the table
+surface; x/y box and 0.10 m arm clearance kept); record the API inputs
+and an mp4 of the robot; failure is acceptable.
+- [x] Configurable TCP floor: `-E tcp_z_low` / `-P tcp_z_low`,
+      separate `arm_z_low`; default 0.10 unchanged (B05 re-verified)
+- [ ] B09 x10 with per-trial mp4 (3 cameras), `api_inputs.md`,
+      transcript, before/after frames, lamp displacement (top_right)
+- [ ] Review videos and frames (people, screens) before committing
+- [x] B09 attempt 1 (aborted after 2 trials, kept in
+      `2026-12-01_B09_agent_pick_place_attempt1/`): the agent's image
+      trimming (`image_horizon=2`) rewrote history and the Messages API
+      rejected the replayed thinking blocks (HTTP 400); a full gripper
+      opening also broke the 10 s per-call cap. Fixes: `-P
+      image_horizon=none` for B09, declared gripper `max_step` 5 per
+      tick (joints unchanged); B02 re-run with the new declaration
+
+### Task 6d — Protective-stop recovery (2026-12-01, branch feature/agent-b09)
+Request: "lerobot 상에서도 stop이 발생하면 상태를 읽고 enable 할 수 있으면
+좋을 것 같아". Trigger: B09 80-call trial 1 hit a protective stop at
+about 594 s (TCP (0.507, 0.388, 0.136) m, 6.4 cm from the lamp axis,
+descending); the agent never learned of it, guessed "motors hot" and
+gave up after ~4 min; the operator released it on the pendant.
+- [x] Follower: on a stop read the Dashboard safety status; with
+      `auto_recover` unlock only a PROTECTIVE_STOP (never an e-stop),
+      retry at most once per second, cap unlocks with `max_recoveries`
+      (default 3), expose a stop report (active, status, stops,
+      recoveries)
+- [x] Embodiment: `-E auto_recover=true -E max_recoveries=N`, report
+      the stop to the agent through `extra["motion_report"]` lines
+- [x] Verify on the robot: trigger a protective stop while streaming,
+      check the unlock, resumed motion and the agent-facing line;
+      check an e-stop-like refusal path is not unlocked
+- [x] Docs: package READMEs, spec note, claude_test README
+- [x] Found during verification: hold the interrupted move and slew at
+      agent speed after a release (the agent's unnamed joints keep the
+      pre-stop setpoint); `MotionError` racing the stop flag; Dashboard
+      status lag; pendant release needs `release_motion()`
+- [ ] B09 rerun with `-E auto_recover=true` (80 calls x3)

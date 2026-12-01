@@ -1,0 +1,61 @@
+at home, safety: Safetystatus: NORMAL
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: controller stop; reading its safety status
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (controller stop; reading its safety status); action not sent
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: protective stop unlocked automatically (1/2)
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: controller stop; reading its safety status
+RTDEControlInterface: RTDE control script is not running!
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (controller stop; reading its safety status); action not sent
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: protective stop unlocked automatically (2/2)
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: controller stop; reading its safety status
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (controller stop; reading its safety status); action not sent
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (Safetystatus: PROTECTIVE_STOP; 2 automatic unlocks used, the operator must release it); action not sent
+[S1/S2 auto] events:
+    (2.0, 'triggered')
+    (2.0, 'active=True: controller stop; reading its safety status')
+    (4.1, 'active=False: protective stop unlocked automatically (1/2)')
+    (5.0, 'triggered')
+    (5.0, 'active=True: controller stop; reading its safety status')
+    (6.07, 'active=False: protective stop unlocked automatically (2/2)')
+    (8.0, 'triggered')
+    (8.0, 'active=True: controller stop; reading its safety status')
+    (10.1, 'active=True: Safetystatus: PROTECTIVE_STOP; 2 automatic unlocks used, the operator must release it')
+[S1/S2 auto] report: active=True stops=3 recoveries=2 status='Safetystatus: PROTECTIVE_STOP' note='Safetystatus: PROTECTIVE_STOP; 2 automatic unlocks used, the operator must release it'
+[S1/S2 auto] largest measured J1 change per tick: 1.080 deg; J1 travel while running after a stop: 11.68 deg
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: controller stop; reading its safety status
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (controller stop; reading its safety status); action not sent
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (Safetystatus: PROTECTIVE_STOP; auto_recover is off, the operator must release it); action not sent
+[S3 off (stopped)] events:
+    (0.0, 'active=True: controller stop; reading its safety status')
+    (1.0, 'active=True: Safetystatus: PROTECTIVE_STOP; auto_recover is off, the operator must release it')
+[S3 off (stopped)] report: active=True stops=1 recoveries=0 status='Safetystatus: PROTECTIVE_STOP' note='Safetystatus: PROTECTIVE_STOP; auto_recover is off, the operator must release it'
+[S3 off (stopped)] largest measured J1 change per tick: 0.003 deg; J1 travel while running after a stop: 0.00 deg
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: the stop was released by the operator
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: target clipped by max_relative_target
+[S3 off (released outside)] events:
+    (0.0, 'active=False: the stop was released by the operator')
+[S3 off (released outside)] report: active=False stops=1 recoveries=0 status='Safetystatus: PROTECTIVE_STOP' note='the stop was released by the operator'
+[S3 off (released outside)] largest measured J1 change per tick: 0.227 deg; J1 travel while running after a stop: 5.97 deg
+[S4] extra before any stop: {}
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: controller stop; reading its safety status
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: stop active (controller stop; reading its safety status); action not sent
+RTDEControlInterface: RTDE control script is not running!
+WARNING:lerobot_robot_ur7e.ur7e_follower:bench Ur7eFollower: protective stop unlocked automatically (1/3)
+[S4] agent sees: controller: STOPPED; motion commands are not executed until it is released. controller stop; reading its safety status.
+[S4] agent sees: controller: 1 stop(s) this trial, 1 unlocked automatically; now running. Last event: protective stop unlocked automatically (1/3). The rest of the move that was interrupted was dropped. A protective stop usually means the arm pushed against something: back off, and name all six joints (targets near the readback) in the next move_joints, because joints you leave out still hold the pre-stop target.
+[S4] unlocked at t=1.55 s; J1 range while targets kept moving: 0.003 deg
+[S4] slew: largest measured J1 change per tick 0.427 deg (limit 0.405 + jitter), final error 0.000 deg
+
+PASS S1 unlocked twice, motion resumed, no jump
+PASS S2 third stop kept for the operator
+PASS S3 not unlocked; outside release resumes motion
+PASS S4 agent told: stopped, then unlocked
+PASS S4 held after unlock while targets moved
+PASS S4 next call slews at agent speed and arrives
+STOP RECOVERY PASS

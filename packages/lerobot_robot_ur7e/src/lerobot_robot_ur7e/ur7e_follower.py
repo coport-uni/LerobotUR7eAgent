@@ -9,6 +9,7 @@ that VLA policies, teleoperation and the LLM agent pass the same checks
 import logging
 import math
 import time
+from dataclasses import dataclass
 from functools import cached_property
 
 from lerobot.cameras import make_cameras_from_configs
@@ -21,6 +22,7 @@ from lerobot.utils.decorators import (
 from URRobotController import (
     ConnectionFailedError,
     ModeConflictError,
+    MotionError,
     ProgramError,
     ProtectiveStopError,
     URRobotController,
@@ -39,6 +41,39 @@ gripper_percent_max = 100.0
 
 # A repeated warning is logged at most this often.
 warning_interval_s = 2.0
+# An unlock the controller refused is retried at most this often; the
+# Dashboard answers each attempt, so retrying every 50 ms tick would
+# flood it while the operator inspects the cell.
+unlock_retry_interval_s = 1.0
+# The only safety status an automatic unlock may release. Emergency and
+# safeguard stops need a person at the cell.
+unlockable_status = "PROTECTIVE_STOP"
+# A stop kills the control script before RTDE raises its stop flag, so
+# a servoJ refused in that gap is checked against the flag this long.
+stop_confirm_timeout_s = 0.5
+stop_confirm_poll_s = 0.02
+
+
+@dataclass
+class StopReport:
+    """What the follower knows about controller stops this connection.
+
+    Attributes:
+        active: A stop blocks motion right now.
+        status: Last safety status read from the Dashboard while
+            stopped, such as ``Safetystatus: PROTECTIVE_STOP``; empty
+            until the first stop.
+        stops: Stops seen since connecting (each counted once).
+        recoveries: Stops this follower unlocked automatically.
+        note: One-line account of the last stop event, for logs and
+            for an LLM policy that only sees readbacks.
+    """
+
+    active: bool = False
+    status: str = ""
+    stops: int = 0
+    recoveries: int = 0
+    note: str = ""
 
 
 class StartPoseError(ValueError):
@@ -70,6 +105,8 @@ class Ur7eFollower(Robot):
         self._last_joints_deg: list[float] | None = None
         self._last_gripper_percent = 0.0
         self._last_warning: dict[str, float] = {}
+        self.stop_report = StopReport()
+        self._last_unlock_attempt = 0.0
 
     # -- features -------------------------------------------------------
 
@@ -159,6 +196,7 @@ class Ur7eFollower(Robot):
         self._last_joints_deg = self._read_joints_deg()
         self._last_command_deg = list(self._last_joints_deg)
         self._first_action = True
+        self.stop_report = StopReport()
         if self.config.gripper_enabled:
             self._last_gripper_percent = self._read_gripper_percent()
         logger.info("%s connected", self)
@@ -255,6 +293,11 @@ class Ur7eFollower(Robot):
             )
         except ProtectiveStopError:
             return self._measured_action()
+        except MotionError:
+            if not self._stop_confirmed():
+                raise
+            self._protective_stop_active()
+            return self._measured_action()
         self._first_action = False
         self._last_command_deg = sent
 
@@ -302,7 +345,9 @@ class Ur7eFollower(Robot):
         return round(gripper_raw_closed - percent / gripper_percent_max * span)
 
     def _measured_action(self) -> RobotAction:
-        joints = self._last_joints_deg or self._read_joints_deg()
+        # Read fresh: a caller that never asks for observations (a
+        # teleoperator) would otherwise get the pose from connect().
+        joints = self._read_joints_deg()
         result: RobotAction = {
             f"{name}.pos": value for name, value in zip(joint_names, joints)
         }
@@ -311,26 +356,110 @@ class Ur7eFollower(Robot):
         return result
 
     def _protective_stop_active(self) -> bool:
-        """Report a stop, unlocking it first when auto_recover is on."""
+        """Report a stop, unlocking it first when auto_recover allows.
+
+        While stopped, the Dashboard safety status is re-read once per
+        ``unlock_retry_interval_s`` (it trails the RTDE flag, so the
+        first read waits one interval). Only ``PROTECTIVE_STOP`` is
+        unlocked, at most ``max_recoveries`` times per connection.
+        """
         assert self.driver is not None
+        report = self.stop_report
         try:
             self.driver.check_protective_stop()
+            if report.active:
+                self._resume_after_outside_release()
             return False
         except ProtectiveStopError:
             pass
         except ConnectionFailedError as exc:
             self._warn("stop-check", f"stop check failed: {exc}")
             return True
-        if self.config.auto_recover:
-            try:
-                self.driver.unlock_protective_stop()
-                self._last_command_deg = self._read_joints_deg()
-                logger.warning("%s: protective stop unlocked", self)
+        now = time.monotonic()
+        if not report.active:
+            report.active = True
+            report.stops += 1
+            report.status = ""
+            report.note = "controller stop; reading its safety status"
+            logger.warning("%s: %s", self, report.note)
+            self._last_unlock_attempt = now
+        if now - self._last_unlock_attempt >= unlock_retry_interval_s:
+            self._last_unlock_attempt = now
+            report.status = self._read_safety_status()
+            if self._unlock(report):
                 return False
-            except ProgramError as exc:
-                self._warn("unlock", f"auto unlock refused: {exc}")
-        self._warn("stop", "protective stop active; action not sent")
+        self._warn("stop", f"stop active ({report.note}); action not sent")
         return True
+
+    def _unlock(self, report: StopReport) -> bool:
+        """Unlock when allowed; otherwise say why in ``report.note``."""
+        assert self.driver is not None
+        cap = self.config.max_recoveries
+        if unlockable_status not in report.status.upper():
+            report.note = f"not unlocked: {report.status} needs the operator"
+            return False
+        if not self.config.auto_recover:
+            report.note = (
+                f"{report.status}; auto_recover is off, the operator must "
+                "release it"
+            )
+            return False
+        if report.recoveries >= cap:
+            report.note = (
+                f"{report.status}; {cap} automatic unlocks used, the "
+                "operator must release it"
+            )
+            return False
+        try:
+            self.driver.unlock_protective_stop()
+        except ProgramError as exc:
+            report.note = f"{report.status}; unlock refused, retrying"
+            self._warn("unlock", f"auto unlock refused: {exc}")
+            return False
+        self._last_command_deg = self._read_joints_deg()
+        report.active = False
+        report.recoveries += 1
+        report.note = (
+            f"protective stop unlocked automatically "
+            f"({report.recoveries}/{cap})"
+        )
+        logger.warning("%s: %s", self, report.note)
+        return True
+
+    def _resume_after_outside_release(self) -> None:
+        # Released elsewhere (the pendant). The stop killed the control
+        # script, so drop the dead interface; the next servoJ takes
+        # control again. Clip from where the arm stopped, not from the
+        # last target before the stop.
+        assert self.driver is not None
+        try:
+            self.driver.release_motion()
+        except WorkCellError as exc:
+            self._warn("release", f"dropping control failed: {exc}")
+        self._last_command_deg = self._read_joints_deg()
+        report = self.stop_report
+        report.active = False
+        report.note = "the stop was released by the operator"
+        logger.warning("%s: %s", self, report.note)
+
+    def _stop_confirmed(self) -> bool:
+        assert self.driver is not None
+        deadline = time.monotonic() + stop_confirm_timeout_s
+        while True:
+            try:
+                self.driver.check_protective_stop()
+            except ProtectiveStopError:
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(stop_confirm_poll_s)
+
+    def _read_safety_status(self) -> str:
+        assert self.driver is not None
+        try:
+            return self.driver.safety_status().strip()
+        except (ConnectionFailedError, ProgramError) as exc:
+            return f"safety status unreadable: {exc}"
 
     def _check_start_pose(self, target: list[float]) -> None:
         measured = self._read_joints_deg()

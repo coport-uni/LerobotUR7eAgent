@@ -11,7 +11,7 @@ from typing import Any
 
 from inspect_robots_agent.policy import LLMAgentPolicy
 
-from .workspace import WorkspacePreCheck
+from .workspace import Workspace, WorkspacePreCheck
 
 # User decision 2026-12-01 after B03: the stock 0.1 (9 deg/s on a 90 deg
 # range) gave 9.14 deg/s instantaneous peaks from servoJ tracking
@@ -25,9 +25,15 @@ def ur7e_agent_policy(**kwargs: Any) -> LLMAgentPolicy:
     Args:
         **kwargs: The ``-P key=value`` options of ``--policy agent``;
             ``max_speed_frac`` defaults to ``default_max_speed_frac``.
+            ``tcp_z_low`` (metres, default 0.10) is taken out and sets
+            the workspace TCP floor; pass the same value to the
+            embodiment with ``-E tcp_z_low=...``.
 
     Returns:
         An ``LLMAgentPolicy`` with the workspace pre-check.
     """
     kwargs.setdefault("max_speed_frac", default_max_speed_frac)
-    return LLMAgentPolicy(pre_check=WorkspacePreCheck(), **kwargs)
+    workspace = Workspace()
+    if "tcp_z_low" in kwargs:
+        workspace = Workspace(z_low=float(kwargs.pop("tcp_z_low")))
+    return LLMAgentPolicy(pre_check=WorkspacePreCheck(workspace), **kwargs)
