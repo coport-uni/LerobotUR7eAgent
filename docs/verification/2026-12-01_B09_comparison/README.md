@@ -1,9 +1,10 @@
-# B09 comparison: 40 vs 80 LLM calls (2026-12-01)
+# B09 comparison: 40 vs 80 LLM calls, Sonnet vs Haiku (2026-12-01)
 
 Task (user): pick up the yellow lamp standing on the table and move it
 30 mm to the robot's right (base -y, odd trials) or left (base +y, even
 trials), release it, lift away, report `done`. Model
-`anthropic/claude-sonnet-5-5`, `ur7e_agent`, `images=on_demand`,
+`anthropic/claude-sonnet-5-5` (trials 1-7) and `anthropic/claude-haiku-5-5`
+(trials 8-10, user decision), `ur7e_agent`, `images=on_demand`,
 `image_horizon=none`, TCP floor released (`tcp_z_low=0.0`).
 
 Produced by `claude_test/analyze_b09.py` (`comparison.md`,
@@ -17,6 +18,7 @@ Produced by `claude_test/analyze_b09.py` (`comparison.md`,
 | `2026-12-01_B09_agent_pick_place_attempt3_calls80/` | 80 / 8000 / 40 min | none (operator released the stop) | 1 complete, 2 interrupted (stopped by the user to add recovery) |
 | `2026-12-01_B09_agent_pick_place_attempt4_calls80_recover/` | 80 / 8000 / 40 min | `auto_recover`, cap 3 | 1 (4th stop over the cap ended the series) |
 | `2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/` | 80 / 8000 / 40 min | `auto_recover`, no limit | 2-3 |
+| `2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80/` | 80 / 8000 / 40 min, **Haiku 5.5** | `auto_recover`, no limit | 8-10 |
 
 ## Results
 
@@ -29,17 +31,29 @@ Produced by `claude_test/analyze_b09.py` (`comparison.md`,
 | attempt4_calls80_recover | trial01 | -y | gave up | 56 | 1437.9 | 208 / 155,849 / 4,401,825 / 82,524 | 1.66 | 0.001 (RTDE 50 Hz) | 0.247 | 0.005 | 2 / 6 | 0.3, 9.0 |
 | attempt4_calls80_recover_cont | trial02 | +y | reported done | 47 | 756.4 | 182 / 97,913 / 2,409,470 / 43,018 | 0.92 | 0.000 (RTDE 50 Hz) | 0.092 | 0.018 | 6 / 6 | 4.2, 15.2 |
 | attempt4_calls80_recover_cont | trial03 | -y | gave up | 64 | 1670.9 | 256 / 162,807 / 5,723,289 / 76,019 | 1.74 | 0.016 (RTDE 50 Hz) | 0.253 | 0.024 | 2 / 6 | -0.1, 14.4 |
+| attempt5_haiku_calls80 | trial08 | +y | gave up | 38 | 286.8 | 146 / 40,556 / 818,020 / 15,395 | 0.021 (est.; 0.021-0.105) | 0.114 (RTDE 50 Hz) | 0.479 | 0.290 | 0 / 6 | 0.1, 0.2 |
+| attempt5_haiku_calls80 | trial09 | -y | gave up | 37 | 268.0 | 140 / 33,831 / 727,848 / 13,879 | 0.018 (est.; 0.018-0.092) | 0.026 (RTDE 50 Hz) | 0.373 | 0.063 | 1 / 6 | -0.0, -0.2 |
+| attempt5_haiku_calls80 | trial10 | +y | gave up (lamp knocked over) | 22 | 308.8 | 86 / 60,839 / 743,025 / 27,773 | 0.029 (est.; 0.029-0.145) | 0.045 (RTDE 50 Hz) | 0.070 | 0.048 | 1 / 6 | -26.9, 30.4 |
 
 Protective stops per trial (controller stops / automatic unlocks): 40
 calls not counted (no counter then); 80 calls trial 1: 1 / 0 (released on the pendant);
 recover trial 1: 4 / 3 (cap 3, the 4th ended the series); cont trial 2:
-5 / 5; cont trial 3: 13 / 12 (the last came after the final step).
+5 / 5; cont trial 3: 13 / 12 (the last came after the final step);
+Haiku trials 8-10: 0 / 0.
 
 API cost: `claude-sonnet-5-5` list prices per million tokens, input
 $2.00, cache write (5-minute TTL) $2.50, cache read $0.10, output
 $10.00. All seven recorded trials together: $6.51. Not included: the
 two aborted attempt-1 trials, 40-call trial 4 and 80-call trial 2
 (interrupted before the CLI wrote usage).
+
+Haiku 5.5 is priced by prompt length: up to 100K tokens input $0.10,
+cache write $0.125, cache read $0.01, output $0.50; above 100K five
+times that. The Inspect log keeps only trial totals, not per-call
+usage, so the cost is an estimate assuming every prompt stayed under
+100K (prompts start near 3.5K tokens and grow linearly). The range runs
+from all calls under 100K to all calls above it. Haiku trials 8-10
+together: about $0.07 (at most $0.34).
 
 Stages are counted consecutively from the first:
 1 TCP within 5 cm of the lamp axis, 2 within 3 cm and below 0.18 m,
@@ -80,6 +94,37 @@ the instructed way, 6 reported done.
 5. Cost scales with calls and with image history: `image_horizon=none`
    keeps every image, so cache reads dominate (1.5-5.7 M tokens per
    trial) while uncached input stays under 300 tokens.
+
+## Sonnet 5.5 vs Haiku 5.5 (80 calls, `auto_recover`)
+
+| | Sonnet 5.5 (4 complete trials) | Haiku 5.5 (3 trials) |
+|---|---|---|
+| Closest horizontal approach to the lamp axis | 1.2, 0.1, 0.0, 1.6 cm | 11.4, 2.6, 4.5 cm |
+| TCP z at that closest point | 0.13, 0.25, 0.09, 0.25 m | 0.48, 0.37, 0.07 m |
+| Best stage | 6 / 6 once | 1 / 6 |
+| Grasps | 1 of 4 | 0 of 3 |
+| Protective stops | 1-13 per trial | 0 |
+| Mean LLM calls / wall time | 50.3 / 1182 s | 32.3 / 288 s |
+| `take_pic` / `move_joints` calls per trial | 41-48 / 42-56 (cont trials) | 17-21 / 19-20 |
+| Mean API cost | $1.32 | about $0.023 (est.) |
+
+6. Haiku 5.5 never grasped the lamp. It gave up after 22-38 calls with
+   most of the budget left. In trials 8 and 9 it gave as the reason
+   that the workspace box (x >= 0.30 m, y <= 0.45 m) blocked joint 1
+   from turning toward the lamp. The lamp at (0.52, 0.37) m is well
+   inside the box, so those moves were swinging the wrong way. In
+   trial 8 it also misreported its budget ("about 60 of the 80 calls"
+   after 38).
+7. In trial 10 (+y) it lowered the open gripper over the lamp
+   (TCP 4.5 cm from the axis, z 0.07 m), and the fingers knocked the
+   lamp over. It saw this in all three cameras and gave up instead of
+   pushing on. The lamp lies on its side about 40 px from where it
+   stood; the analysis counts that as moved the instructed way, but the
+   stage count stops at 1 because nothing was grasped. **The lamp must
+   be stood up again before the next B09 run.**
+8. Haiku cost about 1/60 of Sonnet per trial and finished each trial
+   about four times faster, but none of its trials passed stage 1.
+   For this task, budget and wall time are not what limits Haiku.
 
 ## Measurement notes
 

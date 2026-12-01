@@ -207,7 +207,7 @@ submodules; user chose the inspect-robots family.
 - [x] B07b: operator `/stop` mid-move; at rest within 1 s, log saved
 - [x] B08: `images=always --store-frames`; delivered frames and state
       vs independent capture and RTDE at the same still pose
-- [ ] B09: pick-and-place x10 (waits for the user's object setup)
+- [x] B09: pick-and-place x10 (waits for the user's object setup)
 - [x] B10: note audit over all B transcripts (B01-B05: 8 motion
       calls, all with notes; rerun after B06-B09)
 - [x] B10 rerun over B01-B08: 15 motion calls, all with notes (PR #19)
@@ -286,8 +286,8 @@ gave up after ~4 min; the operator released it on the pendant.
 User decision: run the remaining 3 B09 trials with `claude-haiku-5-5`,
 80 calls, same setup (auto_recover without a limit).
 - [x] `AGENT_MODEL` env in `verify_agent.py` (default Sonnet 5.5)
-- [ ] B09 trials 8 (+y), 9 (-y), 10 (+y) on Haiku 5.5
+- [x] B09 trials 8 (+y), 9 (-y), 10 (+y) on Haiku 5.5
 - [x] Per-model pricing in `analyze_b09.py` (model read from the Inspect
       log); Haiku 5.5 cost as an estimate with a low-high range, since
       the log keeps only trial totals (prompt growth assumed linear)
-- [ ] Add the Haiku trials to the comparison; PR #22
+- [x] Add the Haiku trials to the comparison; PR #22

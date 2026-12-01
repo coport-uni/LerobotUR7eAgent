@@ -1,0 +1,71 @@
+[
+  {
+    "trial": 8,
+    "direction": "+y",
+    "outcome": "gave up",
+    "seconds": 286.8,
+    "llm_calls": 38,
+    "tokens": 874117,
+    "lamp_before_px": [
+      203.50242718446603,
+      258.252427184466
+    ],
+    "lamp_after_px": [
+      203.58823529411765,
+      258.4833759590793
+    ],
+    "lamp_delta_px": [
+      0.085808109651623,
+      0.23094877461329588
+    ],
+    "safety_mode": 1,
+    "controller_stops": 0,
+    "auto_unlocks": 0
+  },
+  {
+    "trial": 9,
+    "direction": "-y",
+    "outcome": "gave up",
+    "seconds": 268.0,
+    "llm_calls": 37,
+    "tokens": 775698,
+    "lamp_before_px": [
+      203.58823529411765,
+      258.4833759590793
+    ],
+    "lamp_after_px": [
+      203.5721649484536,
+      258.3170103092784
+    ],
+    "lamp_delta_px": [
+      -0.016070345664047636,
+      -0.16636564980092317
+    ],
+    "safety_mode": 1,
+    "controller_stops": 0,
+    "auto_unlocks": 0
+  },
+  {
+    "trial": 10,
+    "direction": "+y",
+    "outcome": "gave up",
+    "seconds": 308.8,
+    "llm_calls": 22,
+    "tokens": 831723,
+    "lamp_before_px": [
+      203.5721649484536,
+      258.3170103092784
+    ],
+    "lamp_after_px": [
+      176.70833333333334,
+      288.73809523809524
+    ],
+    "lamp_delta_px": [
+      -26.86383161512026,
+      30.421084928816867
+    ],
+    "safety_mode": 1,
+    "controller_stops": 0,
+    "auto_unlocks": 0
+  }
+]

@@ -6,11 +6,14 @@
     "tokens": 1547484,
     "usage": {
       "input_tokens": 160,
-      "output_tokens": 26083,
       "cache_creation_input_tokens": 56911,
-      "cache_read_input_tokens": 1464330
+      "cache_read_input_tokens": 1464330,
+      "output_tokens": 26083
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 0.5498605,
+    "cost_low": 0.5498605,
+    "cost_high": 0.5498605,
     "obs": {
       "min_xy_m": 0.05129554810715752,
       "z_at_min_xy_m": 0.030674777436928674,
@@ -45,11 +48,14 @@
     "tokens": 1018746,
     "usage": {
       "input_tokens": 92,
-      "output_tokens": 42141,
       "cache_creation_input_tokens": 68319,
-      "cache_read_input_tokens": 908194
+      "cache_read_input_tokens": 908194,
+      "output_tokens": 42141
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 0.6832109,
+    "cost_low": 0.6832109,
+    "cost_high": 0.6832109,
     "obs": {
       "min_xy_m": 0.00865200044957679,
       "z_at_min_xy_m": 0.09770855577872622,
@@ -84,11 +90,14 @@
     "tokens": 9489,
     "usage": {
       "input_tokens": 8,
-      "output_tokens": 1518,
       "cache_creation_input_tokens": 1952,
-      "cache_read_input_tokens": 6011
+      "cache_read_input_tokens": 6011,
+      "output_tokens": 1518
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 0.0206771,
+    "cost_low": 0.0206771,
+    "cost_high": 0.0206771,
     "obs": {
       "min_xy_m": 0.2201948658495565,
       "z_at_min_xy_m": 0.4777863461456454,
@@ -123,11 +132,14 @@
     "tokens": 2017384,
     "usage": {
       "input_tokens": 132,
-      "output_tokens": 50903,
       "cache_creation_input_tokens": 97313,
-      "cache_read_input_tokens": 1869036
+      "cache_read_input_tokens": 1869036,
+      "output_tokens": 50903
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 0.9394801,
+    "cost_low": 0.9394801,
+    "cost_high": 0.9394801,
     "obs": {
       "min_xy_m": 0.022225524077599205,
       "z_at_min_xy_m": 0.15049105067186083,
@@ -170,11 +182,14 @@
     "tokens": 4640406,
     "usage": {
       "input_tokens": 208,
-      "output_tokens": 82524,
       "cache_creation_input_tokens": 155849,
-      "cache_read_input_tokens": 4401825
+      "cache_read_input_tokens": 4401825,
+      "output_tokens": 82524
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 1.6554609999999998,
+    "cost_low": 1.6554609999999998,
+    "cost_high": 1.6554609999999998,
     "obs": {
       "min_xy_m": 0.005969191375220763,
       "z_at_min_xy_m": 0.08974394331160948,
@@ -217,11 +232,14 @@
     "tokens": 2550583,
     "usage": {
       "input_tokens": 182,
-      "output_tokens": 43018,
       "cache_creation_input_tokens": 97913,
-      "cache_read_input_tokens": 2409470
+      "cache_read_input_tokens": 2409470,
+      "output_tokens": 43018
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 0.9162735,
+    "cost_low": 0.9162735,
+    "cost_high": 0.9162735,
     "obs": {
       "min_xy_m": 0.0006584321239147655,
       "z_at_min_xy_m": 0.0989977178928784,
@@ -264,11 +282,14 @@
     "tokens": 5962371,
     "usage": {
       "input_tokens": 256,
-      "output_tokens": 76019,
       "cache_creation_input_tokens": 162807,
-      "cache_read_input_tokens": 5723289
+      "cache_read_input_tokens": 5723289,
+      "output_tokens": 76019
     },
+    "model": "claude-sonnet-5-5",
     "cost_usd": 1.7400484,
+    "cost_low": 1.7400484,
+    "cost_high": 1.7400484,
     "obs": {
       "min_xy_m": 0.019489667858151403,
       "z_at_min_xy_m": 0.09130830876659754,
@@ -303,5 +324,155 @@
       "6 reported done": false
     },
     "stage_reached": 2
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial08",
+    "llm_calls": 38,
+    "tokens": 874117,
+    "usage": {
+      "input_tokens": 146,
+      "cache_creation_input_tokens": 40556,
+      "cache_read_input_tokens": 818020,
+      "output_tokens": 15395
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.0209618,
+    "cost_low": 0.0209618,
+    "cost_high": 0.104809,
+    "obs": {
+      "min_xy_m": 0.13043064884007824,
+      "z_at_min_xy_m": 0.4779991615980632,
+      "min_3d_to_stem_top_m": 0.29076454204790375,
+      "low_and_near": false,
+      "near": false
+    },
+    "rtde": {
+      "min_xy_m": 0.11373240523263367,
+      "z_at_min_xy_m": 0.4789,
+      "min_3d_to_stem_top_m": 0.29047817473951465,
+      "low_and_near": false,
+      "near": false,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "+y",
+    "lamp_delta_px": [
+      0.085808109651623,
+      0.23094877461329588
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 286.8,
+    "stages": {
+      "1 approached (<5 cm)": false,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 0
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial09",
+    "llm_calls": 37,
+    "tokens": 775698,
+    "usage": {
+      "input_tokens": 140,
+      "cache_creation_input_tokens": 33831,
+      "cache_read_input_tokens": 727848,
+      "output_tokens": 13879
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.018460855,
+    "cost_low": 0.018460855,
+    "cost_high": 0.09230427499999999,
+    "obs": {
+      "min_xy_m": 0.04081680858051619,
+      "z_at_min_xy_m": 0.3722695190029511,
+      "min_3d_to_stem_top_m": 0.062400196527591316,
+      "low_and_near": false,
+      "near": true
+    },
+    "rtde": {
+      "min_xy_m": 0.02637821070504976,
+      "z_at_min_xy_m": 0.3729,
+      "min_3d_to_stem_top_m": 0.0627975317986304,
+      "low_and_near": false,
+      "near": true,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "-y",
+    "lamp_delta_px": [
+      -0.016070345664047636,
+      -0.16636564980092317
+    ],
+    "lamp_moved": false,
+    "lamp_moved_right_way": false,
+    "seconds": 268.0,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": false,
+      "5 moved the right way": false,
+      "6 reported done": false
+    },
+    "stage_reached": 1
+  },
+  {
+    "series": "2026-12-01_B09_agent_pick_place_attempt5_haiku_calls80",
+    "trial": "trial10",
+    "llm_calls": 22,
+    "tokens": 831723,
+    "usage": {
+      "input_tokens": 86,
+      "cache_creation_input_tokens": 60839,
+      "cache_read_input_tokens": 743025,
+      "output_tokens": 27773
+    },
+    "model": "claude-haiku-5-5",
+    "cost_usd": 0.028930225,
+    "cost_low": 0.028930225,
+    "cost_high": 0.144651125,
+    "obs": {
+      "min_xy_m": 0.05281215819522327,
+      "z_at_min_xy_m": 0.1633304740502349,
+      "min_3d_to_stem_top_m": 0.05446857434926377,
+      "low_and_near": false,
+      "near": false
+    },
+    "rtde": {
+      "min_xy_m": 0.04544370143375207,
+      "z_at_min_xy_m": 0.0696,
+      "min_3d_to_stem_top_m": 0.048203526841923104,
+      "low_and_near": false,
+      "near": true,
+      "seconds_low_and_near": 0.0
+    },
+    "grasped": false,
+    "outcome": "gave up",
+    "direction": "+y",
+    "lamp_delta_px": [
+      -26.86383161512026,
+      30.421084928816867
+    ],
+    "lamp_moved": true,
+    "lamp_moved_right_way": true,
+    "seconds": 308.8,
+    "stages": {
+      "1 approached (<5 cm)": true,
+      "2 over and low (<3 cm, z<0.18)": false,
+      "3 closed on the lamp": false,
+      "4 lamp moved": true,
+      "5 moved the right way": true,
+      "6 reported done": false
+    },
+    "stage_reached": 1
   }
 ]
