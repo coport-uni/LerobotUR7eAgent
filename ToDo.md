@@ -131,7 +131,7 @@ examples first, with flowcharts and other visuals.
 - [x] Check every command and number against the code and the
       verification logs; run the Python example on the robot
 - [x] Link the package READMEs and `docs/verification/README.md`
-- [ ] Then continue with Phase 2
+- [x] Then continue with Phase 2
 - [x] Then continue with Phase 2 (tracked as Task 6)
 
 ## Task 6 — Phase 2: `inspect_robots_ur7e` embodiment adapter (2026-12-01)
@@ -173,3 +173,15 @@ robot is written.
   `pre_check` hook through a `ur7e_agent` policy entry point, with a
   per-waypoint guard as backstop. Analytic UR FK (DH + 0.18 m TCP)
   matches the controller FK within 1.57 mm over 20 poses
+
+
+## Task 7 — LeRobot 0.7.0 as a reference submodule (2026-12-01)
+
+User request: add the LeRobot 0.7 repository under `external/` as a
+git submodule.
+
+- [x] `external/lerobot` submodule pinned to tag `v0.7.0`
+      (410c095), shallow, for reading the source; the venv keeps the
+      unmodified PyPI `lerobot==0.7.0` (plugin approach unchanged)
+- [x] Verify the pinned source matches the installed PyPI package
+- [x] Note it in CLAUDE.md and the README layout table
