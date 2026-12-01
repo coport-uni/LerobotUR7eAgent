@@ -376,4 +376,4 @@ the photo; text in the README photos 18 pt or larger.
 - [x] README photo strips (A10, A11, B09) rebuilt so their text is at
       least 24 px (18 pt) at GitHub's ~830 px column width
 - [x] Check frames, durations, file sizes
-- [ ] PR, merge to main
+- [x] PR #30, merged to main
