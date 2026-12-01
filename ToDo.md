@@ -360,4 +360,4 @@ the outcomes there.
 - [x] Roadmap diagram: mark B09, B10 and C01-C04 with their real state
 - [x] Every number checked against the verification docs; diagrams
       re-rendered (`claude_test/render_mermaid.py`, 0 clipped)
-- [ ] PR, merge to main
+- [x] PR #28, merged to main
