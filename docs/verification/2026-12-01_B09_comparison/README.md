@@ -10,6 +10,31 @@ trials), release it, lift away, report `done`. Model
 Produced by `claude_test/analyze_b09.py` (`comparison.md`,
 `comparison.json` hold the full table).
 
+## All ten B09 trials
+
+The ten recorded B09 trials in run order. The two attempt-1 trials
+(aborted by an API error, see the verification index) are not
+counted. Pass = the lamp picked up and placed 30 mm the instructed
+way, then `done` (stage 6 of 6).
+
+| # | Series (folder suffix) | Model | Calls limit | Dir | Result | How it ended | LLM calls | Time (s) | Closest to lamp axis (cm) | Stage | Stops / unlocks | API cost (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | attempt2_calls40 / trial01 | Sonnet 5.5 | 40 | -y | FAIL | gave up with the call budget spent; never within 5 cm | 40 | 510 | 5.1 | 0 / 6 | not counted | 0.55 |
+| 2 | attempt2_calls40 / trial02 | Sonnet 5.5 | 40 | +y | FAIL | grasped and lifted, reported `done`; placement not confirmed in the images | 23 | 572 | 0.9 | 3 / 6 | not counted | 0.68 |
+| 3 | attempt2_calls40 / trial03 | Sonnet 5.5 | 40 | -y | not run through | interrupted after 2 calls when the user raised the limits to 80 calls | 2 | 52 | 22.0 | 0 / 6 | not counted | 0.02 |
+| 4 | attempt3_calls80 / trial01 | Sonnet 5.5 | 80 | -y | FAIL | gave up after a protective stop it could not see (no stop recovery yet) | 34 | 863 | 1.2 | 2 / 6 | 1 / 0 | 0.94 |
+| 5 | attempt4_calls80_recover / trial01 | Sonnet 5.5 | 80 | -y | FAIL | gave up; the 4th stop, over the cap of 3 then, ended the series | 56 | 1438 | 0.1 | 2 / 6 | 4 / 3 | 1.66 |
+| 6 | attempt4_calls80_recover_cont / trial02 | Sonnet 5.5 | 80 | +y | **PASS** | grasped the neck, moved it about 23 mm (19 mm along +y), set it upright, `done` | 47 | 756 | 0.0 | 6 / 6 | 5 / 5 | 0.92 |
+| 7 | attempt4_calls80_recover_cont / trial03 | Sonnet 5.5 | 80 | -y | FAIL | gave up; lamp pushed 14 px the wrong way by repeated contacts | 64 | 1671 | 1.6 | 2 / 6 | 13 / 12 | 1.74 |
+| 8 | attempt5_haiku_calls80 / trial08 | Haiku 5.5 | 80 | +y | FAIL | gave up; never reached the lamp | 38 | 287 | 11.4 | 0 / 6 | 0 / 0 | 0.021 (est.) |
+| 9 | attempt5_haiku_calls80 / trial09 | Haiku 5.5 | 80 | -y | FAIL | gave up near the lamp without descending | 37 | 268 | 2.6 | 1 / 6 | 0 / 0 | 0.018 (est.) |
+| 10 | attempt5_haiku_calls80 / trial10 | Haiku 5.5 | 80 | +y | FAIL | descended onto the lamp and knocked it over, then gave up | 22 | 309 | 4.5 | 1 / 6 | 0 / 0 | 0.029 (est.) |
+
+Totals: 1 pass, 8 fail, 1 not run through (trial 3, 2 calls). Nine
+trials ran to an end. By direction: +y 1 of 4 passed, -y 0 of 5. By
+model: Sonnet 5.5 1 of 6 run through, Haiku 5.5 0 of 3. API cost of
+all ten: about $6.58 ($6.51 Sonnet, about $0.07 Haiku).
+
 ## Series
 
 | Series folder | Calls / steps / timeout | Stop handling | Trials kept |

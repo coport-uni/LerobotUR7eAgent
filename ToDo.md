@@ -320,3 +320,7 @@ hold RTDE control (spec 2.2 rule 1).
       values and camera frames compared
 - [x] READMEs, verification index
 - [x] PR #26 (stacked on PR #22)
+### Task 6g — table of all ten B09 trials (2026-12-01, branch feature/agent-b09, issue #13)
+User request: record the ten B09 trials (7 Sonnet + 3 Haiku) in one table.
+- [x] "All ten B09 trials" table in the B09 comparison README: result,
+      how it ended, calls, time, proximity, stage, stops, cost
