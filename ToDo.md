@@ -332,4 +332,21 @@ the first Sonnet 80-call trial (no stop recovery) and report three
 series of three: Sonnet 40, Sonnet 80, Haiku 80.
 - [x] Three-by-three table and per-series summary in the B09
       comparison README; README and verification index updated
-- [ ] Merge PRs #22, #26, #24 into main (user request)
+- [x] Merge PRs #22, #26, #24 into main (user request)
+- [ ] B10 final rerun after B09
+
+## Task 9 — Mermaid diagram labels clipped (2026-12-01, branch docs/mermaid-labels, issue #23)
+
+User request: the README diagram text is cut off; check the rendering
+visually, fix it, and check the other visual material too.
+
+- [x] Render every Mermaid block (README, `inspect_robots_ur7e` README)
+      in headless Chromium and reproduce the clipping
+      (`claude_test/render_mermaid.py`)
+- [x] Switch the flowcharts to SVG-text labels with more padding and
+      shorter lines; `->` in labels to `→`
+- [x] Re-render: 0 clipped labels with mermaid's font and a wider font;
+      view every PNG
+- [x] Check the other images in the docs (A10, A11 photo strips: fine)
+- [x] Evidence in `docs/verification/2026-12-01_mermaid_labels/`
+- [x] PR #24, merged with main (all diagrams re-rendered: 0 clipped)

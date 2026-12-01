@@ -128,22 +128,23 @@ take the tool tip out of the workspace box is refused before it starts
 ## How it fits together
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "padding": 16, "wrappingWidth": 400}}}%%
 flowchart TB
     subgraph entry["Entry points"]
-        tools["LeRobot tools<br/>lerobot-teleoperate / record / replay"]
-        agent["Inspect Robots LLM agent<br/>ur7e_agent + ur7e embodiment"]
+        tools["LeRobot tools<br/>lerobot-teleoperate,<br/>record, replay"]
+        agent["Inspect Robots LLM agent<br/>ur7e_agent policy +<br/>ur7e embodiment"]
     end
     keyboard["ur7e_keyboard<br/>terminal teleoperator"]
-    follower["<b>ur7e_follower</b><br/>LeRobot Robot class<br/>limits and safety checks"]
-    driver["URRobotController<br/>servoJ session, watchdog, gripper worker"]
+    follower["ur7e_follower<br/>LeRobot Robot class<br/>limits and safety checks"]
+    driver["URRobotController<br/>servoJ session, watchdog,<br/>gripper worker"]
     subgraph cell["UR7e work cell"]
         robot["UR7e arm<br/>RTDE 125 Hz"]
         gripper["Robotiq Hand-E<br/>socket 63352"]
     end
-    cams["3 HikVision cameras<br/>RTSP -> ffmpeg -> /dev/video18-20"]
+    cams["3 HikVision cameras<br/>RTSP → ffmpeg →<br/>/dev/video18-20"]
 
     keyboard -- "absolute joint targets" --> tools
-    tools -- "send_action / get_observation, 20 Hz" --> follower
+    tools -- "send_action /<br/>get_observation, 20 Hz" --> follower
     agent -- "workspace pre-check,<br/>send_action, 20 Hz" --> follower
     follower --> driver
     driver --> robot
@@ -162,6 +163,7 @@ the same time.
 ### What `send_action` does every tick
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "padding": 16, "wrappingWidth": 400}}}%%
 flowchart LR
     A([action]) --> P{Protective<br/>stop?}
     P -- yes --> H[Send nothing,<br/>return measured pose]
@@ -220,6 +222,7 @@ external camera frames; there are no mocks. Photos and measurements:
 [docs/verification/README.md](docs/verification/README.md).
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "padding": 16, "wrappingWidth": 400}}}%%
 flowchart LR
     subgraph P1["Phase 1: LeRobot integration"]
         A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
@@ -277,6 +280,7 @@ the robot. The verification scripts are in [claude_test/](claude_test/).
 ## Setup
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "padding": 16, "wrappingWidth": 400}}}%%
 flowchart LR
     S1["Host: load<br/>v4l2loopback"] --> S2["Clone with<br/>submodules"] --> S3["Create .venv,<br/>install packages"] --> S4[".env from<br/>.env.example"] --> S5["Start camera<br/>streams"] --> S6["Quick start"]
 ```

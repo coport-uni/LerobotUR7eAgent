@@ -1,0 +1,658 @@
+{
+ "root_130": {
+  "clipped": [],
+  "clipped_with_wider_font": [
+   {
+    "text": "UR7e work cell",
+    "box": [
+     108,
+     24
+    ],
+    "need": [
+     119,
+     24
+    ]
+   },
+   {
+    "text": "Entry points",
+    "box": [
+     84,
+     24
+    ],
+    "need": [
+     97,
+     24
+    ]
+   },
+   {
+    "text": "absolute joint targets",
+    "box": [
+     148,
+     24
+    ],
+    "need": [
+     171,
+     24
+    ]
+   },
+   {
+    "text": "workspace pre-check, / send_action, 20 Hz",
+    "box": [
+     156,
+     48
+    ],
+    "need": [
+     175,
+     48
+    ]
+   },
+   {
+    "text": "OpenCV, V4L2 backend",
+    "box": [
+     171,
+     24
+    ],
+    "need": [
+     188,
+     24
+    ]
+   },
+   {
+    "text": "Inspect Robots LLM agent / ur7e_agent + ur7e embodiment",
+    "box": [
+     200,
+     72
+    ],
+    "need": [
+     200,
+     96
+    ]
+   },
+   {
+    "text": "ur7e_keyboard / terminal teleoperator",
+    "box": [
+     147,
+     48
+    ],
+    "need": [
+     171,
+     48
+    ]
+   },
+   {
+    "text": "ur7e_follower / LeRobot Robot class / limits and safety checks",
+    "box": [
+     169,
+     72
+    ],
+    "need": [
+     193,
+     72
+    ]
+   },
+   {
+    "text": "URRobotController / servoJ session, watchdog, gripper worker",
+    "box": [
+     200,
+     72
+    ],
+    "need": [
+     200,
+     96
+    ]
+   },
+   {
+    "text": "UR7e arm / RTDE 125 Hz",
+    "box": [
+     98,
+     48
+    ],
+    "need": [
+     103,
+     48
+    ]
+   },
+   {
+    "text": "Robotiq Hand-E / socket 63352",
+    "box": [
+     114,
+     48
+    ],
+    "need": [
+     124,
+     48
+    ]
+   }
+  ]
+ },
+ "root_164": {
+  "clipped": [],
+  "clipped_with_wider_font": [
+   {
+    "text": "yes",
+    "box": [
+     25,
+     24
+    ],
+    "need": [
+     28,
+     24
+    ]
+   },
+   {
+    "text": "no",
+    "box": [
+     18,
+     24
+    ],
+    "need": [
+     20,
+     24
+    ]
+   },
+   {
+    "text": "yes",
+    "box": [
+     25,
+     24
+    ],
+    "need": [
+     28,
+     24
+    ]
+   },
+   {
+    "text": "no",
+    "box": [
+     18,
+     24
+    ],
+    "need": [
+     20,
+     24
+    ]
+   },
+   {
+    "text": "no new action for 0.5 s",
+    "box": [
+     161,
+     24
+    ],
+    "need": [
+     183,
+     24
+    ]
+   },
+   {
+    "text": "action",
+    "box": [
+     43,
+     24
+    ],
+    "need": [
+     49,
+     24
+    ]
+   },
+   {
+    "text": "Protective / stop?",
+    "box": [
+     71,
+     48
+    ],
+    "need": [
+     80,
+     48
+    ]
+   },
+   {
+    "text": "Send nothing, / return measured pose",
+    "box": [
+     157,
+     48
+    ],
+    "need": [
+     177,
+     48
+    ]
+   },
+   {
+    "text": "First action and more / than 5 deg from robot?",
+    "box": [
+     162,
+     48
+    ],
+    "need": [
+     185,
+     48
+    ]
+   },
+   {
+    "text": "StartPoseError",
+    "box": [
+     106,
+     24
+    ],
+    "need": [
+     115,
+     24
+    ]
+   },
+   {
+    "text": "Clip to joint limits",
+    "box": [
+     120,
+     24
+    ],
+    "need": [
+     140,
+     24
+    ]
+   },
+   {
+    "text": "Clip change to / 1 deg per tick",
+    "box": [
+     102,
+     48
+    ],
+    "need": [
+     115,
+     48
+    ]
+   },
+   {
+    "text": "servoJ",
+    "box": [
+     47,
+     24
+    ],
+    "need": [
+     49,
+     24
+    ]
+   },
+   {
+    "text": "Gripper target / latest wins",
+    "box": [
+     99,
+     48
+    ],
+    "need": [
+     114,
+     48
+    ]
+   },
+   {
+    "text": "Return the action / actually sent",
+    "box": [
+     122,
+     48
+    ],
+    "need": [
+     139,
+     48
+    ]
+   },
+   {
+    "text": "Watchdog: servoStop, / robot holds",
+    "box": [
+     157,
+     48
+    ],
+    "need": [
+     176,
+     48
+    ]
+   }
+  ]
+ },
+ "root_188": {
+  "clipped": [],
+  "clipped_with_wider_font": []
+ },
+ "root_222": {
+  "clipped": [],
+  "clipped_with_wider_font": [
+   {
+    "text": "Phase 3: Integration",
+    "box": [
+     143,
+     24
+    ],
+    "need": [
+     162,
+     24
+    ]
+   },
+   {
+    "text": "Phase 2: LLM agent",
+    "box": [
+     143,
+     24
+    ],
+    "need": [
+     156,
+     24
+    ]
+   },
+   {
+    "text": "gate: A11 passed",
+    "box": [
+     122,
+     24
+    ],
+    "need": [
+     140,
+     24
+    ]
+   },
+   {
+    "text": "gate: B09 baseline",
+    "box": [
+     133,
+     24
+    ],
+    "need": [
+     150,
+     24
+    ]
+   },
+   {
+    "text": "A01-A09 / robot class",
+    "box": [
+     77,
+     48
+    ],
+    "need": [
+     87,
+     48
+    ]
+   },
+   {
+    "text": "A10 / keyboard",
+    "box": [
+     66,
+     48
+    ],
+    "need": [
+     74,
+     48
+    ]
+   },
+   {
+    "text": "A11 / record / replay",
+    "box": [
+     102,
+     48
+    ],
+    "need": [
+     117,
+     48
+    ]
+   },
+   {
+    "text": "B01-B08, B10 / reset, move, speed, range, / table, wait, stop, record, notes",
+    "box": [
+     200,
+     96
+    ],
+    "need": [
+     200,
+     120
+    ]
+   },
+   {
+    "text": "B09 / pick-and-place x10",
+    "box": [
+     134,
+     48
+    ],
+    "need": [
+     152,
+     48
+    ]
+   },
+   {
+    "text": "C01-C04",
+    "box": [
+     64,
+     24
+    ],
+    "need": [
+     69,
+     24
+    ]
+   }
+  ]
+ },
+ "root_274": {
+  "clipped": [],
+  "clipped_with_wider_font": [
+   {
+    "text": "Host: load / v4l2loopback",
+    "box": [
+     93,
+     48
+    ],
+    "need": [
+     106,
+     48
+    ]
+   },
+   {
+    "text": "Clone with / submodules",
+    "box": [
+     86,
+     48
+    ],
+    "need": [
+     97,
+     48
+    ]
+   },
+   {
+    "text": "Create .venv, / install packages",
+    "box": [
+     114,
+     48
+    ],
+    "need": [
+     129,
+     48
+    ]
+   },
+   {
+    "text": ".env from / .env.example",
+    "box": [
+     94,
+     48
+    ],
+    "need": [
+     107,
+     48
+    ]
+   },
+   {
+    "text": "Start camera / streams",
+    "box": [
+     92,
+     48
+    ],
+    "need": [
+     105,
+     48
+    ]
+   },
+   {
+    "text": "Quick start",
+    "box": [
+     76,
+     24
+    ],
+    "need": [
+     88,
+     24
+    ]
+   }
+  ]
+ },
+ "inspect_robots_ur7e_34": {
+  "clipped": [],
+  "clipped_with_wider_font": [
+   {
+    "text": "no",
+    "box": [
+     18,
+     24
+    ],
+    "need": [
+     20,
+     24
+    ]
+   },
+   {
+    "text": "yes",
+    "box": [
+     25,
+     24
+    ],
+    "need": [
+     28,
+     24
+    ]
+   },
+   {
+    "text": "no",
+    "box": [
+     18,
+     24
+    ],
+    "need": [
+     20,
+     24
+    ]
+   },
+   {
+    "text": "yes",
+    "box": [
+     25,
+     24
+    ],
+    "need": [
+     28,
+     24
+    ]
+   },
+   {
+    "text": "LLM: move_joints(targets, note)",
+    "box": [
+     200,
+     48
+    ],
+    "need": [
+     200,
+     72
+    ]
+   },
+   {
+    "text": "Target inside / declared range?",
+    "box": [
+     116,
+     48
+    ],
+    "need": [
+     129,
+     48
+    ]
+   },
+   {
+    "text": "Tool error to the LLM / (robot at rest)",
+    "box": [
+     148,
+     48
+    ],
+    "need": [
+     164,
+     48
+    ]
+   },
+   {
+    "text": "Linear waypoints, / 0.0045 x range per tick",
+    "box": [
+     163,
+     48
+    ],
+    "need": [
+     188,
+     48
+    ]
+   },
+   {
+    "text": "ur7e_agent pre-check: / every waypoint in the / workspace box (FK)?",
+    "box": [
+     160,
+     72
+    ],
+    "need": [
+     180,
+     72
+    ]
+   },
+   {
+    "text": "Tool error to the LLM / (robot at rest)",
+    "box": [
+     148,
+     48
+    ],
+    "need": [
+     164,
+     48
+    ]
+   },
+   {
+    "text": "Guard chain per waypoint: / clamp, delta-limit, / ur7e-workspace",
+    "box": [
+     187,
+     72
+    ],
+    "need": [
+     213,
+     72
+    ]
+   },
+   {
+    "text": "Ur7eEmbodiment.step: / send_action, 20 Hz",
+    "box": [
+     164,
+     48
+    ],
+    "need": [
+     185,
+     48
+    ]
+   },
+   {
+    "text": "ur7e_follower: / limits, 1 deg per tick, / 0.5 s watchdog",
+    "box": [
+     146,
+     72
+    ],
+    "need": [
+     170,
+     72
+    ]
+   },
+   {
+    "text": "UR7e",
+    "box": [
+     41,
+     24
+    ],
+    "need": [
+     43,
+     24
+    ]
+   }
+  ]
+ }
+}
