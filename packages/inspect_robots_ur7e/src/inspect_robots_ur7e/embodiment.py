@@ -1,0 +1,357 @@
+"""Inspect Robots embodiment ``ur7e`` around LeRobot's ``ur7e_follower``.
+
+Every motion, including the agent's, goes through
+``Ur7eFollower.send_action`` (spec 3.1), so the joint-limit clip, the
+1 deg per tick step clip and the command-gap watchdog of Phase 1 stay
+in force under every guard above them.
+"""
+
+import math
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+from inspect_robots import (
+    Action,
+    ActionSemantics,
+    Box,
+    CameraSpec,
+    EmbodimentBase,
+    EmbodimentInfo,
+    HealthCheck,
+    HealthReport,
+    Observation,
+    ObservationSpace,
+    Scene,
+    StateField,
+    StateSpec,
+    StepResult,
+)
+from inspect_robots.conformance import DeviceSlot
+from inspect_robots.embodiment import SELF_PACED
+from inspect_robots.guard import GuardContribution
+from lerobot.cameras.opencv import OpenCVCameraConfig
+from lerobot.robots import make_robot_from_config
+from lerobot_robot_ur7e import Ur7eFollower, Ur7eFollowerConfig
+
+from .workspace import Workspace, WorkspaceGuard
+
+joint_labels = tuple(f"joint{index}" for index in range(1, 7))
+dim_labels = (*joint_labels, "gripper")
+state_key = "joint_pos"
+
+# User decision 2026-12-01: home is the bench pose, the declared range
+# is home +/-45 deg, which the agent turns into 9 deg/s
+# (max_speed_frac 0.1 of the range per second).
+default_home_deg = "27.30,-92.27,-72.03,-81.83,91.21,2.84"
+default_range_deg = 45.0
+hardware_limit_deg = 360.0
+bound_decimals = 2
+gripper_low, gripper_high = 0.0, 100.0
+
+control_hz = 20.0
+camera_height, camera_width = 480, 640
+# Moving home is a controller moveJ, kept slow (about 11 deg/s).
+home_speed_rad_s = 0.2
+home_accel_rad_s2 = 0.5
+home_tolerance_deg = 0.5
+robot_mode_running = 7
+safety_mode_normal = 1
+health_rtde_hz = 125.0
+
+docs_template = """\
+UR7e 6-axis arm with a Robotiq Hand-E gripper, mounted on a table.
+Joints, base to tool: joint1 base (positive = counter-clockwise seen
+from above), joint2 shoulder, joint3 elbow, joint4 wrist 1, joint5
+wrist 2, joint6 wrist 3 (tool roll). Angles are absolute degrees; the
+state `joint_pos` is [joint1..joint6, gripper].
+Gripper: 0 = closed, 100 = fully open (about 50 mm stroke).
+Home pose: {home}. Each joint may move +/-{span:.0f} deg from home.
+Workspace: the tool tip must stay inside x {ws.x_low:.2f}..{ws.x_high:.2f},
+y {ws.y_low:.2f}..{ws.y_high:.2f}, z {ws.z_low:.2f}..{ws.z_high:.2f} m in
+the base frame (z = 0 is the table surface); moves that leave it are
+refused before they start. At home the tool tip is near x 0.59,
+y 0.16, z 0.48 m.
+Cameras: top_left, top_right and top_mid are fixed ceiling cameras
+looking down at the table; none is on the wrist. In top_left, a
+positive joint1 move swings the arm towards the top of the image.
+Tracking: the readback trails the setpoint by about 0.15 s (about
+1.3 deg right after a full-speed move); sleep 1 s before judging
+whether a move arrived instead of commanding it again.
+"""
+
+
+def _parse_home(text: str) -> list[float]:
+    values = [float(part) for part in text.split(",")]
+    if len(values) != len(joint_labels):
+        raise ValueError(
+            f"home_deg needs {len(joint_labels)} comma-separated values, "
+            f"got {len(values)}"
+        )
+    return values
+
+
+class Ur7eEmbodiment(EmbodimentBase):
+    """Real UR7e as an Inspect Robots embodiment.
+
+    The constructor touches no hardware (``inspect-robots doctor``
+    builds and closes it); the robot is connected in :meth:`reset`.
+
+    Args:
+        ip_address: Robot controller address.
+        home_deg: Six comma-separated home joint angles in degrees.
+        range_deg: Declared travel either side of home, per joint.
+        top_left: Video device of the top-left camera.
+        top_right: Video device of the top-right camera.
+        top_mid: Video device of the top-middle camera.
+        operator_gate: Ask the operator to confirm before moving home.
+        robot_id: LeRobot calibration id of the follower.
+    """
+
+    DEVICE_SLOTS = (
+        DeviceSlot("top_left", "v4l2", "top-left ceiling camera"),
+        DeviceSlot("top_right", "v4l2", "top-right ceiling camera"),
+        DeviceSlot("top_mid", "v4l2", "top-middle ceiling camera"),
+    )
+
+    def __init__(
+        self,
+        ip_address: str = "192.168.1.238",
+        home_deg: str = default_home_deg,
+        range_deg: float = default_range_deg,
+        top_left: str = "/dev/video18",
+        top_right: str = "/dev/video19",
+        top_mid: str = "/dev/video20",
+        operator_gate: bool = True,
+        robot_id: str = "bench",
+    ) -> None:
+        self.home_deg = _parse_home(str(home_deg))
+        self.workspace = Workspace()
+        reason = self.workspace.violation(self.home_deg)
+        if reason is not None:
+            raise ValueError(f"home pose outside the workspace: {reason}")
+        self.ip_address = ip_address
+        self.operator_gate = operator_gate
+        self.camera_devices = {
+            "top_left": top_left,
+            "top_right": top_right,
+            "top_mid": top_mid,
+        }
+        self.robot_config = Ur7eFollowerConfig(
+            ip_address=ip_address,
+            id=robot_id,
+            control_hz=control_hz,
+            cameras={
+                name: OpenCVCameraConfig(
+                    index_or_path=Path(device),
+                    width=camera_width,
+                    height=camera_height,
+                    fps=int(control_hz),
+                    backend=cv2.CAP_V4L2,
+                )
+                for name, device in self.camera_devices.items()
+            },
+        )
+        self.robot: Ur7eFollower | None = None
+        self._session: Any = None
+        self._next_tick: float | None = None
+
+        span = float(range_deg)
+        # Rounded so a bound the agent reads back (e.g. -137.27) is
+        # inside it, not 1e-14 outside (B05 first run).
+        low = [
+            round(max(-hardware_limit_deg, h - span), bound_decimals)
+            for h in self.home_deg
+        ]
+        high = [
+            round(min(hardware_limit_deg, h + span), bound_decimals)
+            for h in self.home_deg
+        ]
+        home_text = ", ".join(f"{h:.1f}" for h in self.home_deg)
+        self.info = EmbodimentInfo(
+            name="ur7e",
+            action_space=Box(
+                shape=(len(dim_labels),),
+                low=np.array([*low, gripper_low]),
+                high=np.array([*high, gripper_high]),
+                semantics=ActionSemantics(
+                    control_mode="joint_pos",
+                    gripper="continuous",
+                    frame="base",
+                    dim_labels=dim_labels,
+                ),
+            ),
+            observation_space=ObservationSpace(
+                cameras=tuple(
+                    CameraSpec(name, camera_height, camera_width)
+                    for name in self.camera_devices
+                ),
+                state=StateSpec(
+                    (StateField(state_key, (len(dim_labels),), unit="deg"),)
+                ),
+            ),
+            control_hz=control_hz,
+            is_simulated=False,
+            capabilities=frozenset({SELF_PACED}),
+            docs=docs_template.format(
+                home=home_text, span=span, ws=self.workspace
+            ),
+        )
+
+    # -- optional hooks ------------------------------------------------
+
+    def connect_operator_session(self, session: Any) -> None:
+        """Keep the CLI's operator session for the readiness gate."""
+        self._session = session
+
+    def contribute_guards(self, action_space: Box) -> GuardContribution:
+        """Add the workspace box as a per-action backstop guard."""
+        return GuardContribution(
+            guards=(("ur7e-workspace", WorkspaceGuard(self.workspace)),)
+        )
+
+    def health(self) -> HealthReport:
+        """Check the controller state and the camera devices."""
+        from rtde_receive import RTDEReceiveInterface
+
+        checks = []
+        try:
+            receive = RTDEReceiveInterface(self.ip_address, health_rtde_hz)
+            try:
+                robot_mode = receive.getRobotMode()
+                safety_mode = receive.getSafetyMode()
+            finally:
+                receive.disconnect()
+            checks.append(
+                HealthCheck(
+                    "robot running",
+                    robot_mode == robot_mode_running,
+                    f"robot mode {robot_mode}",
+                )
+            )
+            checks.append(
+                HealthCheck(
+                    "safety normal",
+                    safety_mode == safety_mode_normal,
+                    f"safety mode {safety_mode}",
+                )
+            )
+        except RuntimeError as exc:
+            checks.append(HealthCheck("rtde reachable", False, str(exc)))
+        for name, device in self.camera_devices.items():
+            checks.append(
+                HealthCheck(f"camera {name}", os.path.exists(device), device)
+            )
+        return HealthReport(checks=tuple(checks))
+
+    # -- protocol ------------------------------------------------------
+
+    def reset(self, scene: Scene, *, seed: int | None = None) -> Observation:
+        """Connect, confirm with the operator, move home, observe.
+
+        Args:
+            scene: The trial's scene; its instruction is passed on.
+            seed: Unused; the real cell cannot be reseeded.
+
+        Returns:
+            The first observation at the home pose.
+        """
+        if self.robot is None:
+            robot = make_robot_from_config(self.robot_config)
+            robot.connect()
+            self.robot = robot
+        self._confirm_ready()
+        self._move_home()
+        self._next_tick = None
+        return self._observe(scene.instruction)
+
+    def step(self, action: Action) -> StepResult:
+        """Send one absolute target and wait out the 20 Hz tick.
+
+        Args:
+            action: Seven values, joints in degrees and gripper 0-100.
+
+        Returns:
+            The observation after the tick; ``info["sent"]`` is the
+            target actually streamed after the follower's clipping.
+        """
+        assert self.robot is not None, "reset() first"
+        data = np.asarray(action.data, dtype=np.float64)
+        command = {
+            f"{label}.pos": float(value)
+            for label, value in zip(dim_labels, data, strict=True)
+        }
+        self._wait_tick()
+        sent = self.robot.send_action(command)
+        streamed = [float(sent[f"{label}.pos"]) for label in dim_labels]
+        return StepResult(
+            observation=self._observe(None), info={"sent": streamed}
+        )
+
+    def close(self) -> None:
+        """Stop streaming and release the robot."""
+        if self.robot is not None:
+            try:
+                self.robot.hold()
+            finally:
+                self.robot.disconnect()
+                self.robot = None
+
+    # -- helpers -------------------------------------------------------
+
+    def _confirm_ready(self) -> None:
+        if not self.operator_gate:
+            return
+        prompt = (
+            "UR7e: clear the cell, keep the e-stop in reach, then press "
+            "Enter to move home and start: "
+        )
+        if self._session is not None:
+            self._session.gate(prompt)
+        else:
+            input(prompt)
+
+    def _move_home(self) -> None:
+        assert self.robot is not None and self.robot.driver is not None
+        # End any servo session (moveJ refuses to run inside one).
+        self.robot.hold()
+        joints = self.robot.get_observation()
+        error = max(
+            abs(joints[f"{label}.pos"] - target)
+            for label, target in zip(joint_labels, self.home_deg, strict=True)
+        )
+        if error > home_tolerance_deg:
+            self.robot.driver.move_j(
+                [math.radians(value) for value in self.home_deg],
+                speed=home_speed_rad_s,
+                accel=home_accel_rad_s2,
+            )
+        # Re-anchor the follower's step clip on the measured pose.
+        self.robot.hold()
+
+    def _wait_tick(self) -> None:
+        # Never send two targets less than one period apart: the agent
+        # sizes each waypoint for exactly one period, so catching up
+        # after a late tick would exceed its speed limit (B03).
+        period = 1.0 / control_hz
+        if self._next_tick is not None:
+            delay = self._next_tick - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+        self._next_tick = time.monotonic() + period
+
+    def _observe(self, instruction: str | None) -> Observation:
+        assert self.robot is not None
+        raw = self.robot.get_observation()
+        state = np.array(
+            [float(raw[f"{label}.pos"]) for label in dim_labels],
+            dtype=np.float64,
+        )
+        return Observation(
+            images={name: raw[name] for name in self.camera_devices},
+            state={state_key: state},
+            instruction=instruction,
+        )

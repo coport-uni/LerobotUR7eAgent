@@ -418,6 +418,10 @@ key 관리 규칙은 다음과 같다.
 - B02가 agent 연동 확인의 기준 항목이다. LLM의 지시, tool 호출 기록, RTDE 값, 카메라 영상 네 가지가 같은 움직임을 가리켜야 통과한다.
 - B09의 과제를 강체 pick-and-place로 정한 근거: 실물 연구들에서 이 범주가 가장 안정적이었다. arXiv 2610.22471은 18회 중 17회 성공을 보고했고, 정밀 접촉과 변형 물체는 낮았다.
 - B09의 결과는 이후 VLA와 비교할 기준선으로 쓴다.
+- 2부 구현 결정(2026-12-01, 사용자 결정): home은 bench 자세 J [27.30, -92.27, -72.03, -81.83, 91.21, 2.84] degree, 관절 선언 범위는 home ±45 degree, 작업 영역 box는 TCP x 0.30-0.85, y -0.15-0.45, z 0.10-0.70 m(base 좌표, 작업대 면 z = 0), 모델은 `anthropic/claude-sonnet-5-5`, controller safety plane은 없다.
+- 작업 영역 검사 구현: inspect-robots의 guard는 waypoint를 하나씩만 보므로, 실행 전 거부(B05)는 inspect-robots-agent의 `pre_check` hook으로 한다. 이 hook은 `-P`로 줄 수 없어 `ur7e_agent` policy(`agent`와 같고 pre-check만 추가)를 entry point로 등록했다. waypoint마다 보는 `ur7e-workspace` guard를 함께 두어 다른 policy에도 적용한다. FK는 해석식(UR5e/UR7e 공칭 DH, TCP 0.18 m)이며 controller FK와 20개 자세에서 최대 1.57 mm 차이였다.
+- agent 속도(2026-12-01, B03 측정 후 사용자 결정): 기본 `max_speed_frac` 0.1(9 degree/s)에서 servoJ 추종 리플로 순간 속도가 9.14 degree/s까지 나왔다. `ur7e_agent`의 기본값을 0.09(명령 8.1 degree/s, 0.405 degree/step)로 낮추고, 판정 상한은 9.0 degree/s로 유지한다.
+- 확인한 inspect-robots 동작: waypoint는 직선 보간(`np.linspace`)이다. `model=anthropic/...`만 주면 OpenAI 호환 endpoint를 쓰므로 Anthropic Messages API를 쓰려면 `-P wire=messages`를 준다. CLI는 작업 폴더의 `.env`를 읽으므로 저장소 루트에서 실행한다.
 
 ## 4. 통합 확인
 
