@@ -1,0 +1,378 @@
+"""LeRobot ``Robot`` for the UR7e, wrapping URRobotController.
+
+Joint targets arrive as absolute degrees at ``control_hz`` and are
+streamed to the controller with servoJ. Every limit check lives here so
+that VLA policies, teleoperation and the LLM agent pass the same checks
+(spec section 2.1, principle 2).
+"""
+
+import logging
+import math
+import time
+from functools import cached_property
+
+from lerobot.cameras import make_cameras_from_configs
+from lerobot.lerobot_types import RobotAction, RobotObservation
+from lerobot.robots.robot import Robot
+from lerobot.utils.decorators import (
+    check_if_already_connected,
+    check_if_not_connected,
+)
+from URRobotController import (
+    ConnectionFailedError,
+    ModeConflictError,
+    ProgramError,
+    ProtectiveStopError,
+    URRobotController,
+    WorkCellError,
+)
+
+from .config_ur7e_follower import Ur7eFollowerConfig, joint_names
+
+logger = logging.getLogger(__name__)
+
+# Hand-E calibrated end stops (URRobotController V3): POS 3 is fully
+# open and POS 249 fully closed. gripper.pos maps 100 -> 3, 0 -> 249.
+gripper_raw_open = 3
+gripper_raw_closed = 249
+gripper_percent_max = 100.0
+
+# A repeated warning is logged at most this often.
+warning_interval_s = 2.0
+
+
+class StartPoseError(ValueError):
+    """The first action after connecting is too far from the robot."""
+
+
+class Ur7eFollower(Robot):
+    """UR7e as a position-action LeRobot robot.
+
+    Observation: ``joint1.pos`` .. ``joint6.pos`` in degrees,
+    ``gripper.pos`` 0 closed to 100 open, and one RGB image per camera
+    under its short name. Action: the same joint and gripper keys as
+    absolute targets. The TCP pose is not observed, keeping the state
+    vector 7-dimensional; read it with :meth:`get_tcp_pose`.
+    """
+
+    config_class = Ur7eFollowerConfig
+    name = "ur7e_follower"
+    # hold() stops the servo; the UR controller then holds the pose.
+    supports_command_hold = True
+
+    def __init__(self, config: Ur7eFollowerConfig):
+        super().__init__(config)
+        self.config = config
+        self.cameras = make_cameras_from_configs(config.cameras)
+        self.driver: URRobotController | None = None
+        self._last_command_deg: list[float] | None = None
+        self._first_action = True
+        self._last_joints_deg: list[float] | None = None
+        self._last_gripper_percent = 0.0
+        self._last_warning: dict[str, float] = {}
+
+    # -- features -------------------------------------------------------
+
+    @property
+    def _motors_ft(self) -> dict[str, type]:
+        features = {f"{name}.pos": float for name in joint_names}
+        if self.config.gripper_enabled:
+            features["gripper.pos"] = float
+        return features
+
+    @property
+    def _cameras_ft(self) -> dict[str, tuple]:
+        return {
+            name: (cfg.height, cfg.width, 3)
+            for name, cfg in self.config.cameras.items()
+        }
+
+    @cached_property
+    def observation_features(self) -> dict[str, type | tuple]:
+        return {**self._motors_ft, **self._cameras_ft}
+
+    @cached_property
+    def action_features(self) -> dict[str, type]:
+        return self._motors_ft
+
+    # -- lifecycle ------------------------------------------------------
+
+    @property
+    def is_connected(self) -> bool:
+        return self.driver is not None and all(
+            cam.is_connected for cam in self.cameras.values()
+        )
+
+    @property
+    def is_calibrated(self) -> bool:
+        # Absolute encoders; there is nothing to calibrate.
+        return True
+
+    def calibrate(self) -> None:
+        """Nothing to do: the UR7e has absolute joint encoders."""
+
+    def configure(self) -> None:
+        """Nothing to do: limits are applied in :meth:`send_action`."""
+
+    @check_if_already_connected
+    def connect(self, calibrate: bool = True) -> None:
+        """Connect the controller, the gripper and the cameras.
+
+        RTDE control is taken lazily on the first action, so connecting
+        does not take the robot from the pendant.
+
+        Args:
+            calibrate: Ignored; kept for the ``Robot`` interface.
+
+        Raises:
+            ModeConflictError: If the pendant is in local control.
+            ConnectionFailedError: If RTDE or the Dashboard is down.
+        """
+        driver = URRobotController(
+            self.config.ip_address,
+            rtde_frequency=self.config.rtde_frequency,
+            use_ext_urcap=self.config.use_ext_urcap,
+            polyscope_x=self.config.polyscope_x,
+            gripper_enabled=self.config.gripper_enabled,
+            camera_enabled=False,
+            command_timeout=self.config.command_timeout_s,
+        )
+        driver.connect()
+        try:
+            if not driver.remote_control():
+                raise ModeConflictError(
+                    "the robot is in local control; switch the pendant "
+                    "to Remote Control",
+                    interface="dashboard",
+                    response=driver.operational_mode(),
+                )
+            if self.config.gripper_enabled:
+                # Skips the finger-moving reset when already activated.
+                driver.gripper_activate()
+            for cam in self.cameras.values():
+                cam.connect()
+        except BaseException:
+            driver.disconnect()
+            raise
+
+        self.driver = driver
+        self._last_joints_deg = self._read_joints_deg()
+        self._last_command_deg = list(self._last_joints_deg)
+        self._first_action = True
+        if self.config.gripper_enabled:
+            self._last_gripper_percent = self._read_gripper_percent()
+        logger.info("%s connected", self)
+
+    @check_if_not_connected
+    def disconnect(self) -> None:
+        """Stop the servo and release the controller and cameras."""
+        assert self.driver is not None
+        try:
+            self.driver.disconnect()
+        finally:
+            self.driver = None
+            for cam in self.cameras.values():
+                if cam.is_connected:
+                    cam.disconnect()
+        logger.info("%s disconnected", self)
+
+    # -- observation ----------------------------------------------------
+
+    @check_if_not_connected
+    def get_observation(self) -> RobotObservation:
+        """Read joints, gripper and camera frames.
+
+        A failed read returns the last good value and logs a
+        rate-limited warning, so one dropped RTDE packet does not end a
+        control loop (spec 2.2).
+
+        Returns:
+            Dict keyed as :attr:`observation_features`.
+        """
+        obs: RobotObservation = {}
+        try:
+            self._last_joints_deg = self._read_joints_deg()
+        except (WorkCellError, RuntimeError) as exc:
+            self._warn("joints", f"joint read failed, reusing last: {exc}")
+        assert self._last_joints_deg is not None
+        for name, value in zip(joint_names, self._last_joints_deg, strict=True):
+            obs[f"{name}.pos"] = value
+
+        if self.config.gripper_enabled:
+            try:
+                self._last_gripper_percent = self._read_gripper_percent()
+            except (WorkCellError, RuntimeError) as exc:
+                self._warn("gripper", f"gripper read failed, reusing: {exc}")
+            obs["gripper.pos"] = self._last_gripper_percent
+
+        for name, cam in self.cameras.items():
+            obs[name] = cam.read_latest()
+        return obs
+
+    # -- action ---------------------------------------------------------
+
+    @check_if_not_connected
+    def send_action(self, action: RobotAction) -> RobotAction:
+        """Clip a joint target and stream it to the robot.
+
+        Order (spec 2.2): protective stop check, start-pose check on
+        the first action, joint-limit clip, per-step clip against the
+        previous command, servoJ, then the gripper target.
+
+        Args:
+            action: ``jointN.pos`` targets in degrees and optionally
+                ``gripper.pos`` 0 to 100.
+
+        Returns:
+            The action actually sent. During a protective stop nothing
+            is sent and the measured pose is returned.
+
+        Raises:
+            StartPoseError: If the first action is more than
+                ``max_start_error`` from the measured pose.
+            KeyError: If a joint key is missing.
+        """
+        assert self.driver is not None
+        target = [float(action[f"{name}.pos"]) for name in joint_names]
+        if not all(math.isfinite(value) for value in target):
+            raise ValueError(f"non-finite joint target: {target}")
+
+        if self._protective_stop_active():
+            return self._measured_action()
+
+        if self._first_action:
+            self._check_start_pose(target)
+
+        clipped = self._clip_to_limits(target)
+        sent = self._clip_step(clipped)
+
+        try:
+            self.driver.servo_j(
+                [math.radians(value) for value in sent],
+                1.0 / self.config.control_hz,
+                self.config.servo_lookahead,
+                self.config.servo_gain,
+            )
+        except ProtectiveStopError:
+            return self._measured_action()
+        self._first_action = False
+        self._last_command_deg = sent
+
+        result: RobotAction = {
+            f"{name}.pos": value for name, value in zip(joint_names, sent)
+        }
+        if self.config.gripper_enabled and "gripper.pos" in action:
+            percent = min(
+                gripper_percent_max, max(0.0, float(action["gripper.pos"]))
+            )
+            self.driver.gripper_set_target(self._percent_to_raw(percent))
+            result["gripper.pos"] = percent
+        return result
+
+    def hold(self) -> None:
+        """Stop streaming; the controller holds the current pose."""
+        if self.driver is not None:
+            self.driver.servo_stop()
+            self._last_command_deg = self._read_joints_deg()
+
+    # -- helpers --------------------------------------------------------
+
+    def get_tcp_pose(self) -> list[float]:
+        """Return the measured TCP pose, metres then rotation vector."""
+        assert self.driver is not None
+        return self.driver.tcp_pose()
+
+    def _read_joints_deg(self) -> list[float]:
+        assert self.driver is not None
+        return [math.degrees(value) for value in self.driver.joints()]
+
+    def _read_gripper_percent(self) -> float:
+        assert self.driver is not None
+        return self._raw_to_percent(self.driver.gripper_position())
+
+    @staticmethod
+    def _raw_to_percent(raw: int) -> float:
+        span = gripper_raw_closed - gripper_raw_open
+        percent = (gripper_raw_closed - raw) / span * gripper_percent_max
+        return min(gripper_percent_max, max(0.0, percent))
+
+    @staticmethod
+    def _percent_to_raw(percent: float) -> int:
+        span = gripper_raw_closed - gripper_raw_open
+        return round(gripper_raw_closed - percent / gripper_percent_max * span)
+
+    def _measured_action(self) -> RobotAction:
+        joints = self._last_joints_deg or self._read_joints_deg()
+        result: RobotAction = {
+            f"{name}.pos": value for name, value in zip(joint_names, joints)
+        }
+        if self.config.gripper_enabled:
+            result["gripper.pos"] = self._last_gripper_percent
+        return result
+
+    def _protective_stop_active(self) -> bool:
+        """Report a stop, unlocking it first when auto_recover is on."""
+        assert self.driver is not None
+        try:
+            self.driver.check_protective_stop()
+            return False
+        except ProtectiveStopError:
+            pass
+        except ConnectionFailedError as exc:
+            self._warn("stop-check", f"stop check failed: {exc}")
+            return True
+        if self.config.auto_recover:
+            try:
+                self.driver.unlock_protective_stop()
+                self._last_command_deg = self._read_joints_deg()
+                logger.warning("%s: protective stop unlocked", self)
+                return False
+            except ProgramError as exc:
+                self._warn("unlock", f"auto unlock refused: {exc}")
+        self._warn("stop", "protective stop active; action not sent")
+        return True
+
+    def _check_start_pose(self, target: list[float]) -> None:
+        measured = self._read_joints_deg()
+        errors = [abs(t - m) for t, m in zip(target, measured, strict=True)]
+        worst = max(errors)
+        if worst > self.config.max_start_error:
+            joint = joint_names[errors.index(worst)]
+            raise StartPoseError(
+                f"first action is {worst:.2f} deg from the robot at "
+                f"{joint} (max_start_error {self.config.max_start_error})"
+            )
+        self._last_command_deg = measured
+
+    def _clip_to_limits(self, target: list[float]) -> list[float]:
+        clipped = [
+            min(upper, max(lower, value))
+            for value, lower, upper in zip(
+                target,
+                self.config.joint_limits_lower,
+                self.config.joint_limits_upper,
+                strict=True,
+            )
+        ]
+        if clipped != target:
+            self._warn("limits", f"target clipped to joint limits: {clipped}")
+        return clipped
+
+    def _clip_step(self, target: list[float]) -> list[float]:
+        assert self._last_command_deg is not None
+        cap = self.config.max_relative_target
+        sent = [
+            previous + min(cap, max(-cap, value - previous))
+            for value, previous in zip(
+                target, self._last_command_deg, strict=True
+            )
+        ]
+        if sent != target:
+            self._warn("step", "target clipped by max_relative_target")
+        return sent
+
+    def _warn(self, key: str, message: str) -> None:
+        now = time.monotonic()
+        if now - self._last_warning.get(key, 0.0) >= warning_interval_s:
+            self._last_warning[key] = now
+            logger.warning("%s: %s", self, message)

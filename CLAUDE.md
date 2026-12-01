@@ -5,9 +5,21 @@ with code in this repository.
 
 ## Project Overview
 
-LeRobot agent for the Universal Robots UR7e arm. The codebase is not yet
-populated; extend this section with hardware setup, run commands, and
-architecture notes as they are established.
+LeRobot agent for the Universal Robots UR7e arm, per
+`docs/UR7e_LeRobot_agent_개발사양서.md`. LeRobot 0.7.0 is used unmodified
+from PyPI; UR7e support is added as plugin packages under `packages/`.
+
+| Path | Role |
+|---|---|
+| `packages/lerobot_robot_ur7e/` | `ur7e_follower` Robot class (limits, servoJ streaming) |
+| `external/URRobotController/` | Hardware driver submodule (RTDE, gripper, Dashboard) |
+| `scripts/camera/` | HikVision RTSP -> v4l2loopback cameras (`top_left/right/mid`) |
+| `claude_test/verify_follower.py` | Real-robot checks A01-A09 |
+
+Setup: `uv venv --python 3.12 .venv`, `uv pip install -e .` equivalents
+for the root dependencies, `external/URRobotController` and every
+package under `packages/` (see each package README). Robot at
+192.168.1.238; settings and secrets in the gitignored `.env`.
 
 ## Environment
 

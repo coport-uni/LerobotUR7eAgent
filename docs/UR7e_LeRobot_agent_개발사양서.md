@@ -226,7 +226,7 @@ VLA용 시연 수집 장치의 후보는 다음과 같다. UR7e가 한 대이므
 | A01 | 실물에 연결해 20 Hz로 60 s 동안 `get_observation` 호출 | pendant에 표시된 관절 값과 대조, 카메라 전체의 frame 저장 | key와 형태가 `observation_features`와 일치, 관절 값이 pendant 표시와 일치, 모든 카메라 frame 수신 |
 | A02 | 현재 자세를 servoJ로 60 s 유지 | 시작과 끝 frame 비교, RTDE 기록 | RTDE stream 끊김 없음, frame 차이가 정지 수준. 이 값으로 임계값 확정 |
 | A03 | joint 1을 10 degree 이동한 뒤 시작 자세로 복귀 | 이동 전, 이동 후, 복귀 후 frame 비교, RTDE readback | 이동 전후 차이가 임계값 초과, 복귀 후 차이가 임계값 미만, readback이 목표에 도달 |
-| A04 | joint 2부터 joint 6까지 하나씩 5 degree 왕복 | 관절마다 A03과 같은 절차 | 다섯 관절 모두 A03의 기준 충족 |
+| A04 | joint 2부터 joint 4까지 하나씩 5 degree, joint 5와 joint 6은 20 degree 왕복 | 관절마다 A03과 같은 절차, joint 6은 gripper 영역에서 판정 | 다섯 관절 모두 A03의 기준 충족 |
 | A05 | 관절 한계 밖 목표와 과도한 step 전송 | RTDE readback, 정지 위치 frame 저장 | 한계 안에서 정지, clip된 값만 전송됨 |
 | A06 | 현재 자세와 `max_start_error`를 넘는 첫 action 전송 | 전후 frame 비교 | 예외 발생, frame 차이 없음 |
 | A07 | 팔 이동 중 gripper를 닫고 여는 action 전송 | frame에서 finger 위치 비교, gripper readback | finger 움직임 확인, loop 주기 20 Hz 유지 |
@@ -236,6 +236,7 @@ VLA용 시연 수집 장치의 후보는 다음과 같다. UR7e가 한 대이므
 | A11 | `lerobot-record`로 1 episode 기록 후 `lerobot-replay` | 기록 영상의 마지막 frame과 replay 뒤 frame 비교, 관절 궤적 비교 | dataset 로드 성공, 최종 자세의 frame 차이가 임계값 미만 |
 
 - A03이 연동 확인의 기준 항목이다. 명령, RTDE 값, 카메라 영상 세 가지가 같은 움직임을 가리켜야 통과한다.
+- A04 변경(2026-12-01, 사용자 결정): 위에서 보는 외부 카메라로는 손목의 5 degree 회전이 정지 상태의 noise와 구분되지 않았다(J5 변화 픽셀 0.25-0.36 %, J6 0.08-0.09 %). 그래서 J5와 J6은 20 degree로 왕복한다. J6은 gripper만 제자리에서 돌리므로 90 degree에서도 화면 전체 기준(0.5 %)을 넘지 못했고, J5가 gripper를 움직인 영역을 gripper 영역으로 잡아 그 안에서 1.0 % 기준으로 판정한다.
 - 로봇이 움직이는 항목은 pendant에서 속도 제한을 건 상태로 시작하고, 비상 정지 버튼을 손이 닿는 곳에 둔다.
 - A09의 보호 정지 유발 방법은 안전을 고려해 별도로 정한다.
 - A11이 통과하면 VLA 쪽 기록과 추론 절차가 UR7e에서 동작할 조건이 갖추어진다.
