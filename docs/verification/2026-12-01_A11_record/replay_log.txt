@@ -1,0 +1,38 @@
+INFO 2026-12-01 04:33:57 t_replay.py:108 {'dataset': {'episode': 0,
+             'fps': 20,
+             'repo_id': 'local/ur7e_a11',
+             'root': '/tmp/ur7e_a11_dataset_20261201_043309'},
+ 'play_sounds': False,
+ 'robot': {'auto_recover': False,
+           'calibration_dir': None,
+           'cameras': {},
+           'command_timeout_s': 0.5,
+           'control_hz': 20.0,
+           'gripper_enabled': True,
+           'id': 'bench',
+           'ip_address': '192.168.1.238',
+           'joint_limits_lower': [-360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0],
+           'joint_limits_upper': [360.0, 360.0, 360.0, 360.0, 360.0, 360.0],
+           'max_relative_target': 1.0,
+           'max_start_error': 5.0,
+           'polyscope_x': False,
+           'rtde_frequency': 125.0,
+           'servo_gain': 300.0,
+           'servo_lookahead': 0.1,
+           'use_ext_urcap': False}}
+INFO 2026-12-01 04:33:57 follower.py:164 bench Ur7eFollower connected
+INFO 2026-12-01 04:33:57 ls/utils.py:151 Replaying episode
+INFO 2026-12-01 04:34:09 le_timer.py:617 Cadence summary — whole run · target 20 Hz (50.0 ms budget per tick): 239 ticks, 238 judged
+  effective cadence: 19.85 Hz over 12.0 s measured
+  ticks over the 50.0 ms work budget: 0/238 (0.0%) — work mean 1.2 ms, worst 2.1 ms
+  loop-body steps (share of measured work):
+    read_frame  mean   0.25 ms · worst   0.67 ms ·  14.8% of work · 239 calls
+    observe     mean   0.79 ms · worst   1.26 ms ·  47.0% of work · 239 calls
+    send        mean   0.58 ms · worst 108.94 ms ·  34.9% of work · 239 calls
+  pacing headroom: 48.7 ms slept per tick on average (max 49.5 ms) — near zero means the loop is saturated
+INFO 2026-12-01 04:34:11 follower.py:177 bench Ur7eFollower disconnected

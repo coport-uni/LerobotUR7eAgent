@@ -186,6 +186,10 @@ LLM agent는 이동 사이에 정지 영상을 보므로 6.8 fps로 충분하다
 | 초기값 | 첫 feedback의 현재 자세로 초기화. 상수로 초기화하지 않는다 |
 | 키 입력 backend | Wayland에서는 pynput이 동작하지 않으므로 evdev 방식을 쓴다 |
 
+- 키 입력 backend 변경(2026-12-01, 사용자 결정): 키 조종은 SSH 접속 상태에서도 되어야 하므로 evdev 대신 터미널(stdin, cbreak 모드)에서 키를 읽는다. evdev는 로봇 PC에 직접 연결된 키보드만 읽고 pynput은 display가 필요해 둘 다 SSH에서 쓸 수 없다.
+- 초기값 보완: LeRobot 0.7.0의 `lerobot-teleoperate`는 teleoperator에 feedback을 보내지 않으므로, `ur7e_keyboard`는 `connect()`에서 읽기 전용 RTDE client로 현재 관절 값을, gripper socket(63352)으로 현재 위치를 한 번 읽어 초기화한다. 상수로 초기화하지 않는다는 원칙은 그대로다.
+- `lerobot-record`는 stdin이 터미널이면 자체 키 listener(n, r, q, 방향키)를 켜서 키를 나눠 가져가고 `q`로 기록을 끝낸다. 그래서 기록할 때는 `ur7e-keys | lerobot-record ...`처럼 키를 pipe로 넘겨 이 listener를 끈다. episode는 `--dataset.episode_time_s`로 끝난다.
+
 기록과 재생은 LeRobot의 표준 명령을 그대로 쓴다.
 
 | 명령 | 용도 | FR5ControllerVLA의 대응 스크립트 |
@@ -240,6 +244,7 @@ VLA용 시연 수집 장치의 후보는 다음과 같다. UR7e가 한 대이므
 - 로봇이 움직이는 항목은 pendant에서 속도 제한을 건 상태로 시작하고, 비상 정지 버튼을 손이 닿는 곳에 둔다.
 - A09의 보호 정지 유발 방법은 안전을 고려해 별도로 정한다.
 - A11이 통과하면 VLA 쪽 기록과 추론 절차가 UR7e에서 동작할 조건이 갖추어진다.
+- A10, A11 실행 방법(2026-12-01, 사용자 결정): SSH와 같은 조건을 만들기 위해 pseudo-terminal을 제어 터미널로 하여 실제 `lerobot-teleoperate`, `lerobot-record`를 실행하고 그 터미널에 키를 입력해 joint 1을 +10, -10 degree 움직인다. 이 방식으로는 joint 1 키(q, a)만 실물에서 확인했고, 나머지 관절과 gripper 키는 같은 code 경로를 쓰지만 실물에서 따로 확인하지 않았다.
 
 ## 3. 2부: LeRobot에 AI agent 연동
 

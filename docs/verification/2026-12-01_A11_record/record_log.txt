@@ -1,0 +1,194 @@
+ur7e-keys -> pipe
+ur7e_keyboard: q/a J1  w/s J2  e/d J3  r/f J4  t/g J5  y/h J6
+               u/j gripper open/close   [ / ] step   Ctrl-C quit
+INFO 2026-12-01 04:33:13 t_record.py:401 {'dataset': {'depth_encoder': {'crf': 30,
+                               'depth_max': 10.0,
+                               'depth_min': 0.01,
+                               'extra_options': {'x265-params': 'lossless=1'},
+                               'fast_decode': 0,
+                               'g': 2,
+                               'pix_fmt': 'gray12le',
+                               'preset': None,
+                               'shift': 3.5,
+                               'use_log': True,
+                               'vcodec': 'hevc',
+                               'video_backend': 'pyav'},
+             'encoder_queue_maxsize': 30,
+             'encoder_threads': None,
+             'episode_time_s': 12,
+             'fps': 20,
+             'no_stamp': False,
+             'num_episodes': 1,
+             'num_image_writer_processes': 0,
+             'num_image_writer_threads_per_camera': 4,
+             'private': None,
+             'push_to_hub': False,
+             'repo_id': 'local/ur7e_a11',
+             'reset_time_s': 0,
+             'rgb_encoder': {'crf': 30,
+                             'extra_options': {},
+                             'fast_decode': 0,
+                             'g': 2,
+                             'pix_fmt': 'yuv420p',
+                             'preset': 12,
+                             'vcodec': 'libsvtav1',
+                             'video_backend': 'pyav'},
+             'root': '/tmp/ur7e_a11_dataset_20261201_043309',
+             'single_task': 'joint 1 +10 deg by keyboard',
+             'streaming_encoding': False,
+             'tags': None,
+             'video': True,
+             'video_encoding_batch_size': 1},
+ 'display_compressed_images': False,
+ 'display_data': False,
+ 'display_ip': None,
+ 'display_mode': 'rerun',
+ 'display_port': None,
+ 'play_sounds': False,
+ 'resume': False,
+ 'robot': {'auto_recover': False,
+           'calibration_dir': None,
+           'cameras': {'top_left': {'backend': <Cv2Backends.V4L2: 200>,
+                                    'color_mode': <ColorMode.RGB: 'rgb'>,
+                                    'fourcc': None,
+                                    'fps': 20,
+                                    'height': 480,
+                                    'index_or_path': PosixPath('/dev/video18'),
+                                    'rotation': <Cv2Rotation.NO_ROTATION: 0>,
+                                    'warmup_s': 1,
+                                    'width': 640},
+                       'top_mid': {'backend': <Cv2Backends.V4L2: 200>,
+                                   'color_mode': <ColorMode.RGB: 'rgb'>,
+                                   'fourcc': None,
+                                   'fps': 20,
+                                   'height': 480,
+                                   'index_or_path': PosixPath('/dev/video20'),
+                                   'rotation': <Cv2Rotation.NO_ROTATION: 0>,
+                                   'warmup_s': 1,
+                                   'width': 640},
+                       'top_right': {'backend': <Cv2Backends.V4L2: 200>,
+                                     'color_mode': <ColorMode.RGB: 'rgb'>,
+                                     'fourcc': None,
+                                     'fps': 20,
+                                     'height': 480,
+                                     'index_or_path': PosixPath('/dev/video19'),
+                                     'rotation': <Cv2Rotation.NO_ROTATION: 0>,
+                                     'warmup_s': 1,
+                                     'width': 640}},
+           'command_timeout_s': 0.5,
+           'control_hz': 20.0,
+           'gripper_enabled': True,
+           'id': 'bench',
+           'ip_address': '192.168.1.238',
+           'joint_limits_lower': [-360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0],
+           'joint_limits_upper': [360.0, 360.0, 360.0, 360.0, 360.0, 360.0],
+           'max_relative_target': 1.0,
+           'max_start_error': 5.0,
+           'polyscope_x': False,
+           'rtde_frequency': 125.0,
+           'servo_gain': 300.0,
+           'servo_lookahead': 0.1,
+           'use_ext_urcap': False},
+ 'teleop': {'calibration_dir': None,
+            'gripper_enabled': True,
+            'gripper_step': 5.0,
+            'id': None,
+            'ip_address': '192.168.1.238',
+            'rtde_frequency': 125.0,
+            'step_deg': 1.0}}
+ur7e_keyboard: q/a J1  w/s J2  e/d J3  r/f J4  t/g J5  y/h J6
+               u/j gripper open/close   [ / ] step   Ctrl-C quit
+INFO 2026-12-01 04:33:14 keyboard.py:144 None Ur7eKeyboard start pose [27.305, -92.267, -72.031, -81.834, 91.211, 2.842], gripper 3.7
+INFO 2026-12-01 04:33:16 a_opencv.py:198 OpenCVCamera(/dev/video18) connected.
+INFO 2026-12-01 04:33:17 a_opencv.py:198 OpenCVCamera(/dev/video19) connected.
+INFO 2026-12-01 04:33:18 a_opencv.py:198 OpenCVCamera(/dev/video20) connected.
+INFO 2026-12-01 04:33:18 follower.py:164 bench Ur7eFollower connected
+WARNING 2026-12-01 04:33:18 rd_input.py:391 Keyboard controls unavailable: no usable display (Wayland/headless) and stdin is not an interactive terminal (Right/Left/Esc, or n=next, r=re-record, q=quit).
+INFO 2026-12-01 04:33:18 t_record.py:504 Streaming encoding is disabled. If you have capable hardware, consider enabling it for way faster episode saving. --dataset.streaming_encoding=true --dataset.encoder_threads=2 # --dataset.rgb_encoder.vcodec=auto. More info in the documentation: https://huggingface.co/docs/lerobot/streaming_video_encoding
+INFO 2026-12-01 04:33:18 ls/utils.py:151 Recording episode 0
+
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[info]: Svt[info]: -------------------------------------------
+-------------------------------------------
+Svt[info]: Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: Svt[info]: -------------------------------------------
+-------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 640 / 480 / 20 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[warn]: Svt[info]: Preset M12 is mapped to M10.
+[asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 640 / 480 / 20 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Level of Parallelism: 5
+Svt[info]: Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Number of PPCS 76
+Svt[info]: Svt[info]: -------------------------------------------
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 640 / 480 / 20 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+Svt[warn]: Failed to set thread priority: Invalid argument
+Svt[warn]: Failed to set thread priority: Invalid argument
+Svt[warn]: Failed to set thread priority: Invalid argument
+INFO 2026-12-01 04:33:35 le_timer.py:570 Cadence (episode 0): 19.85 Hz vs 20 Hz target · 239 ticks, 12.0 s measured · 0/238 ticks over the 50.0 ms budget (work mean 1.1 ms, worst 2.1 ms)
+INFO 2026-12-01 04:33:35 le_timer.py:617 Cadence summary — whole run, 1 episode · target 20 Hz (50.0 ms budget per tick): 239 ticks, 238 judged
+  effective cadence: 19.85 Hz over 12.0 s measured
+  ticks over the 50.0 ms work budget: 0/238 (0.0%) — work mean 1.1 ms, worst 2.1 ms
+  loop-body steps (share of measured work):
+    observe      mean   0.79 ms · worst   1.17 ms ·  52.0% of work · 239 calls
+    process_obs  mean   0.03 ms · worst   0.07 ms ·   2.1% of work · 239 calls
+    teleop       mean   0.02 ms · worst   0.03 ms ·   1.0% of work · 239 calls
+    send         mean   0.51 ms · worst 107.42 ms ·  33.8% of work · 239 calls
+    record       mean   0.13 ms · worst   0.56 ms ·   8.3% of work · 239 calls
+  pacing headroom: 48.8 ms slept per tick on average (max 49.4 ms) — near zero means the loop is saturated
+INFO 2026-12-01 04:33:35 ls/utils.py:151 Stop recording
+INFO 2026-12-01 04:33:36 a_opencv.py:637 OpenCVCamera(/dev/video18) disconnected.
+INFO 2026-12-01 04:33:36 a_opencv.py:637 OpenCVCamera(/dev/video19) disconnected.
+INFO 2026-12-01 04:33:36 a_opencv.py:637 OpenCVCamera(/dev/video20) disconnected.
+INFO 2026-12-01 04:33:36 follower.py:177 bench Ur7eFollower disconnected
+INFO 2026-12-01 04:33:36 ls/utils.py:151 Exiting
