@@ -70,15 +70,22 @@ delete files (move unused ones aside).
 - [x] Robot class per spec §2.2 (7-dim joint/gripper, limits,
       start-error check, step clip, last-good observation) —
       `packages/lerobot_robot_ur7e`
-- [ ] `ur7e_keyboard` teleoperator (evdev backend)
+- [x] `ur7e_keyboard` teleoperator (evdev backend) — terminal backend
+      instead, see A10 decision; `packages/lerobot_teleoperator_ur7e_keyboard`
 - [x] Camera pipeline ported from FR5 (`scripts/camera/`), LeRobot
       read verified with the V4L2 backend
 - [x] External cameras `top_left`, `top_right`, `top_mid` in
       `ur7e_follower` (spec §2.5; user added `top_mid` = .220)
 - [x] A01–A09 on the real UR7e (`claude_test/verify_follower.py`);
       A04 wrist travel changed by user decision (spec A04 note)
-- [ ] A10 keyboard teleop (needs an operator at the keyboard)
-- [ ] A11 record one episode and replay
+- [x] A10 keyboard teleop. User decision (2026-12-01): it must work
+      over SSH, so `ur7e_keyboard` reads keys from the terminal (tty)
+      instead of evdev; verify by emulating key presses through a
+      pseudo-terminal into the real `lerobot-teleoperate`, moving J1
+      +10 / -10 deg and back. Initial pose comes from a read-only RTDE
+      client because lerobot-teleoperate sends no feedback (0.7.0)
+- [x] A11 record one episode and replay (`ur7e-keys | lerobot-record`,
+      spec §2.6 note)
 
 ### Phase 2 — `inspect_robots_ur7e` embodiment adapter
 - [ ] Adapter per spec §3.3, workspace-box guard (§3.5)

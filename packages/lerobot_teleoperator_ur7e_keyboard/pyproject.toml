@@ -1,0 +1,21 @@
+[project]
+# Underscores kept: LeRobot imports third-party plugins whose
+# distribution name starts with "lerobot_teleoperator_".
+name = "lerobot_teleoperator_ur7e_keyboard"
+version = "0.1.0"
+description = "Terminal keyboard teleoperator for the UR7e (ur7e_keyboard)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "lerobot==0.7.0",
+    "ur_rtde>=1.5.6",
+]
+
+[project.scripts]
+ur7e-keys = "lerobot_teleoperator_ur7e_keyboard.keys:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -12,9 +12,11 @@ from PyPI; UR7e support is added as plugin packages under `packages/`.
 | Path | Role |
 |---|---|
 | `packages/lerobot_robot_ur7e/` | `ur7e_follower` Robot class (limits, servoJ streaming) |
+| `packages/lerobot_teleoperator_ur7e_keyboard/` | `ur7e_keyboard` terminal teleoperator (works over SSH), `ur7e-keys` pipe for `lerobot-record` |
 | `external/URRobotController/` | Hardware driver submodule (RTDE, gripper, Dashboard) |
 | `scripts/camera/` | HikVision RTSP -> v4l2loopback cameras (`top_left/right/mid`) |
 | `claude_test/verify_follower.py` | Real-robot checks A01-A09 |
+| `claude_test/verify_keyboard_teleop.py`, `verify_record_replay.py` | Real-robot checks A10, A11 |
 
 Setup: `uv venv --python 3.12 .venv`, `uv pip install -e .` equivalents
 for the root dependencies, `external/URRobotController` and every
