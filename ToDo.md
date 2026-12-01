@@ -198,3 +198,15 @@ submodules; user chose the inspect-robots family.
 - [x] Verify the pinned sources against the installed PyPI packages
       (inspect-robots 1.0.0, inspect-robots-agent 0.30.0)
 - [x] CLAUDE.md, README layout rows
+
+### Task 6b — B06-B10 (2026-12-01, branch feature/agent-b06-b10, issue #13)
+- [x] B06: move, 35 s `sleep`, move back; still window >= 30 s, frames
+      still, resume peak speed <= 9 deg/s (a forced 30 s gap between
+      LLM calls is not possible; natural gaps are a few seconds)
+- [x] B07a: agent `give_up`; robot at rest after exit, log saved
+- [x] B07b: operator `/stop` mid-move; at rest within 1 s, log saved
+- [x] B08: `images=always --store-frames`; delivered frames and state
+      vs independent capture and RTDE at the same still pose
+- [ ] B09: pick-and-place x10 (waits for the user's object setup)
+- [x] B10: note audit over all B transcripts (B01-B05: 8 motion
+      calls, all with notes; rerun after B06-B09)

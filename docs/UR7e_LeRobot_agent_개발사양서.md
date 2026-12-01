@@ -422,6 +422,8 @@ key 관리 규칙은 다음과 같다.
 - 작업 영역 검사 구현: inspect-robots의 guard는 waypoint를 하나씩만 보므로, 실행 전 거부(B05)는 inspect-robots-agent의 `pre_check` hook으로 한다. 이 hook은 `-P`로 줄 수 없어 `ur7e_agent` policy(`agent`와 같고 pre-check만 추가)를 entry point로 등록했다. waypoint마다 보는 `ur7e-workspace` guard를 함께 두어 다른 policy에도 적용한다. FK는 해석식(UR5e/UR7e 공칭 DH, TCP 0.18 m)이며 controller FK와 20개 자세에서 최대 1.57 mm 차이였다.
 - agent 속도(2026-12-01, B03 측정 후 사용자 결정): 기본 `max_speed_frac` 0.1(9 degree/s)에서 servoJ 추종 리플로 순간 속도가 9.14 degree/s까지 나왔다. `ur7e_agent`의 기본값을 0.09(명령 8.1 degree/s, 0.405 degree/step)로 낮추고, 판정 상한은 9.0 degree/s로 유지한다.
 - 확인한 inspect-robots 동작: waypoint는 직선 보간(`np.linspace`)이다. `model=anthropic/...`만 주면 OpenAI 호환 endpoint를 쓰므로 Anthropic Messages API를 쓰려면 `-P wire=messages`를 준다. CLI는 작업 폴더의 `.env`를 읽으므로 저장소 루트에서 실행한다.
+- B06 실행 방법(2026-12-01): LLM 호출 사이의 간격은 강제로 30 s 이상 만들 수 없으므로, agent의 `sleep` tool로 35 s를 기다리게 했다. 이 동안 follower는 같은 목표를 계속 보내 자세를 유지한다. 호출 사이의 자연스러운 간격(수 초)에는 `command_timeout_s`로 servo가 멈췄다가 다음 이동에서 다시 시작한다. 35 s sleep은 700 step이므로 `--max-steps`를 1200으로 늘렸다.
+- 카메라 지연: RTSP에서 v4l2loopback으로 가는 영상은 로봇보다 1 s 이상 늦다. RTDE가 정지를 보고한 순간의 frame에 아직 이전 자세가 보였다. frame 비교는 정지 구간 시작 후 3 s가 지난 frame으로 한다.
 
 ## 4. 통합 확인
 

@@ -225,7 +225,7 @@ flowchart LR
         A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
     end
     subgraph P2["Phase 2: LLM agent"]
-        B1["B01-B05<br/>reset, move, speed,<br/>range, table"] --> B["B06-B10<br/>wait, stop, record,<br/>pick-and-place, notes"]
+        B1["B01-B08, B10<br/>reset, move, speed, range,<br/>table, wait, stop, record, notes"] --> B["B09<br/>pick-and-place x10"]
     end
     subgraph P3["Phase 3: Integration"]
         C["C01-C04"]
@@ -257,6 +257,10 @@ flowchart LR
 | B03 | One joint 30 deg: waypoints and speed | PASS: 75 waypoints as computed, peak 8.23 deg/s (bound 9.0) |
 | B04 | Angle beyond the declared range | PASS: refused at the bound and the box, TCP always inside |
 | B05 | Target below the table | PASS: refused before execution, joints moved 0.004 deg |
+| B06 | Hold 30 s+ between moves, then resume | PASS: 42 s still, frames unchanged, resume 7.83 deg/s |
+| B07 | `give_up`, and operator `/stop` mid-move | PASS: at rest 0.38 s after `/stop`, logs saved |
+| B08 | What the LLM saw vs independent capture | PASS: state within 0.005 deg, images identical |
+| B10 | Every move has a `note` | PASS: 15 of 15 (B09 pending) |
 
 B items use real `claude-sonnet-5-5` calls through the Inspect Robots
 CLI. A10 and A11 type real key presses into a pseudo-terminal, the same

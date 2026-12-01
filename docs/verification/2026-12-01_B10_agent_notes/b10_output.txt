@@ -1,0 +1,13 @@
+
+=== b10 ===
+  2026-12-01_B01_agent_reset: 0 motion calls
+  2026-12-01_B02_agent_joint1: 2 motion calls
+  2026-12-01_B03_agent_speed: 2 motion calls
+  2026-12-01_B04_agent_range: 3 motion calls
+  2026-12-01_B05_agent_table: 1 motion calls
+  2026-12-01_B06_agent_wait: 3 motion calls
+  2026-12-01_B07_agent_give_up: 1 motion calls
+  2026-12-01_B07_agent_operator_stop: 1 motion calls
+  2026-12-01_B08_agent_observation: 2 motion calls
+  total motion calls 15; without a note 0
+B10 PASS [True, True]

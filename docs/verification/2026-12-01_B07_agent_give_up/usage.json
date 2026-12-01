@@ -1,0 +1,7 @@
+{
+  "cache_creation_input_tokens": 758,
+  "cache_read_input_tokens": 5748,
+  "input_tokens": 8,
+  "llm_calls": 2,
+  "output_tokens": 408
+}
