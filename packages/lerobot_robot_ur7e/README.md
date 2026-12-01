@@ -26,6 +26,19 @@ starts with `lerobot_robot_`.
 
 The TCP pose is not observed; use `robot.get_tcp_pose()`.
 
+## One owner at a time
+
+Only one follower may drive the robot (spec 2.2): a second RTDE
+control client would cut the first one off mid-motion. `connect()`
+therefore takes an exclusive lock,
+`<lock_dir>/ur7e_follower_<ip>.lock` (`lock_dir` defaults to `/tmp`),
+before it opens any connection, and `disconnect()` releases it. A
+`lerobot-*` tool or the LLM agent started while another holds the
+robot fails at once with `RobotBusyError` naming the holder's pid; the
+running one is not touched. The kernel drops the lock when a process
+exits, so a crashed run never leaves the robot locked. The lock covers
+processes on this host only.
+
 ## Safety checks in `send_action`
 
 1. Controller stop: nothing is sent, the measured pose is returned.

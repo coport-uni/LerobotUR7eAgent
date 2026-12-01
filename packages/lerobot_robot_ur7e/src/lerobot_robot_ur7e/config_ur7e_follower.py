@@ -49,6 +49,8 @@ class Ur7eFollowerConfig(RobotConfig):
             leaves a stop that keeps recurring for the operator.
         cameras: LeRobot camera configs, keyed by the short camera
             name used in observations (for example ``top_left``).
+        lock_dir: Directory of the per-robot lock file that lets only
+            one follower on this host hold the robot at a time.
     """
 
     ip_address: str
@@ -76,6 +78,7 @@ class Ur7eFollowerConfig(RobotConfig):
     auto_recover: bool = False
     max_recoveries: int = 0
     cameras: dict[str, CameraConfig] = field(default_factory=dict)
+    lock_dir: str = "/tmp"
 
     def __post_init__(self) -> None:
         super().__post_init__()

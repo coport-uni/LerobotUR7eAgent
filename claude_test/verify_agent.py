@@ -45,19 +45,28 @@ comment_text = "Enter for none"
 
 
 class Cameras:
-    """Newest frame per ceiling camera from background threads."""
+    """Newest frame per ceiling camera from background threads.
+
+    A reader whose device another process reopens (the follower's own
+    cameras) gets EINVAL from then on; it is reopened, and `grab` only
+    accepts frames read after it was called, so a stale frame is never
+    saved as evidence (C03 first runs).
+    """
 
     snapshot_period_s = 0.5
+    reopen_delay_s = 0.2
+    fresh_timeout_s = 5.0
 
     def __init__(self, out_dir):
         self.out_dir = out_dir
         self.latest, self.lock, self.running = {}, threading.Lock(), True
+        self.stamp = {}
+        self.reopened = dict.fromkeys(cameras, 0)
         self.history = []  # (monotonic time, {camera: BGR frame})
         self.recording = False
         self.threads = []
         for name, device in cameras.items():
-            cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
-            thread = threading.Thread(target=self._loop, args=(name, cap))
+            thread = threading.Thread(target=self._loop, args=(name, device))
             thread.start()
             self.threads.append(thread)
         while len(self.latest) < len(cameras):
@@ -74,17 +83,33 @@ class Cameras:
                 self.history.append((time.monotonic(), frames))
             time.sleep(self.snapshot_period_s)
 
-    def _loop(self, name, cap):
+    def _loop(self, name, device):
+        cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
         while self.running:
             ok, frame = cap.read()
             if ok:
                 with self.lock:
                     self.latest[name] = frame
+                    self.stamp[name] = time.monotonic()
+            else:
+                cap.release()
+                time.sleep(self.reopen_delay_s)
+                cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
+                self.reopened[name] += 1
         cap.release()
 
     def grab(self, label):
-        with self.lock:
-            frames = dict(self.latest)
+        asked = time.monotonic()
+        deadline = asked + self.fresh_timeout_s
+        while True:
+            with self.lock:
+                fresh = all(self.stamp.get(n, 0.0) > asked for n in cameras)
+                frames = dict(self.latest)
+            if fresh:
+                break
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"no fresh camera frame for {label}")
+            time.sleep(0.02)
         grey = {}
         for name, frame in frames.items():
             cv2.imwrite(str(self.out_dir / f"{label}_{name}.jpg"), frame)

@@ -112,11 +112,11 @@ def _as_bool(value: bool | str) -> bool:
     return bool(value)
 
 
-def _parse_home(text: str) -> list[float]:
+def _parse_joints(text: str, name: str = "home_deg") -> list[float]:
     values = [float(part) for part in text.split(",")]
     if len(values) != len(joint_labels):
         raise ValueError(
-            f"home_deg needs {len(joint_labels)} comma-separated values, "
+            f"{name} needs {len(joint_labels)} comma-separated values, "
             f"got {len(values)}"
         )
     return values
@@ -145,6 +145,11 @@ class Ur7eEmbodiment(EmbodimentBase):
             waits for the operator.
         max_recoveries: Most automatic unlocks per trial; 0 (default)
             means no limit, each unlock is counted and reported.
+        joint_limits_lower: Six comma-separated follower joint limits
+            in degrees, the same ``joint_limits_lower`` a LeRobot tool
+            takes, so both paths can share one limit (spec C03). Empty
+            keeps the follower default.
+        joint_limits_upper: As ``joint_limits_lower``, upper limits.
     """
 
     DEVICE_SLOTS = (
@@ -166,8 +171,10 @@ class Ur7eEmbodiment(EmbodimentBase):
         tcp_z_low: float = 0.10,
         auto_recover: bool = False,
         max_recoveries: int = 0,
+        joint_limits_lower: str = "",
+        joint_limits_upper: str = "",
     ) -> None:
-        self.home_deg = _parse_home(str(home_deg))
+        self.home_deg = _parse_joints(str(home_deg))
         self.workspace = Workspace(z_low=float(tcp_z_low))
         reason = self.workspace.violation(self.home_deg)
         if reason is not None:
@@ -185,6 +192,14 @@ class Ur7eEmbodiment(EmbodimentBase):
             control_hz=control_hz,
             auto_recover=_as_bool(auto_recover),
             max_recoveries=int(max_recoveries),
+            **{
+                name: _parse_joints(str(text), name)
+                for name, text in (
+                    ("joint_limits_lower", joint_limits_lower),
+                    ("joint_limits_upper", joint_limits_upper),
+                )
+                if str(text).strip()
+            },
             cameras={
                 name: OpenCVCameraConfig(
                     index_or_path=Path(device),

@@ -1,0 +1,61 @@
+INFO 2026-12-01 09:28:59 eoperate.py:264 {'display_compressed_images': False,
+ 'display_data': False,
+ 'display_ip': None,
+ 'display_mode': 'rerun',
+ 'display_port': None,
+ 'fps': 20,
+ 'robot': {'auto_recover': False,
+           'calibration_dir': None,
+           'cameras': {},
+           'command_timeout_s': 0.5,
+           'control_hz': 20.0,
+           'gripper_enabled': True,
+           'id': 'bench',
+           'ip_address': '192.168.1.238',
+           'joint_limits_lower': [-360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0],
+           'joint_limits_upper': [360.0, 360.0, 360.0, 360.0, 360.0, 360.0],
+           'lock_dir': '/tmp',
+           'max_recoveries': 0,
+           'max_relative_target': 1.0,
+           'max_start_error': 5.0,
+           'polyscope_x': False,
+           'rtde_frequency': 125.0,
+           'servo_gain': 300.0,
+           'servo_lookahead': 0.1,
+           'use_ext_urcap': False},
+ 'teleop': {'calibration_dir': None,
+            'gripper_enabled': True,
+            'gripper_step': 5.0,
+            'id': None,
+            'ip_address': '192.168.1.238',
+            'rtde_frequency': 125.0,
+            'step_deg': 1.0},
+ 'teleop_time_s': 180.0}
+ur7e_keyboard: q/a J1  w/s J2  e/d J3  r/f J4  t/g J5  y/h J6
+               u/j gripper open/close   [ / ] step   Ctrl-C quit
+INFO 2026-12-01 09:28:59 keyboard.py:144 None Ur7eKeyboard start pose [37.3, -92.269, -72.029, -81.831, 91.21, 2.841], gripper 4.1
+Traceback (most recent call last):
+  File "/workspace/LerobotUR7eAgent/.venv/bin/lerobot-teleoperate", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/scripts/lerobot_teleoperate.py", line 307, in main
+    teleoperate()
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/configs/parser.py", line 468, in wrapper_inner
+    response = fn(cfg, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/scripts/lerobot_teleoperate.py", line 281, in teleoperate
+    robot.connect()
+  File "/workspace/LerobotUR7eAgent/.venv/lib/python3.12/site-packages/lerobot/utils/decorators.py", line 39, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/packages/lerobot_robot_ur7e/src/lerobot_robot_ur7e/ur7e_follower.py", line 183, in connect
+    self._lock_file = self._take_robot_lock()
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/LerobotUR7eAgent/packages/lerobot_robot_ur7e/src/lerobot_robot_ur7e/ur7e_follower.py", line 208, in _take_robot_lock
+    raise RobotBusyError(
+lerobot_robot_ur7e.ur7e_follower.RobotBusyError: 192.168.1.238 is held by another ur7e_follower (pid 413341, inspect-robots); only one may drive the robot, stop that one first
