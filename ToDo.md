@@ -58,12 +58,13 @@ delete files (move unused ones aside).
       `lerobot_teleoperator_ur7e_keyboard`, `inspect_robots_ur7e`
 
 ### Phase 1a — URRobotController servo path (in that repo, own PR)
-- [ ] Confirm ur_rtde `servoJ`, `servoStop`, `setWatchdog`,
+- [x] Confirm ur_rtde `servoJ`, `servoStop`, `setWatchdog`,
       `getInverseKinematics` signatures from docs, not memory
-- [ ] `servo_j`, `servo_stop`, command watchdog,
+- [x] `servo_j`, `servo_stop`, command watchdog,
       `unlock_protective_stop`, public IK/FK, gripper worker
-- [ ] Hardware run (operator present): hold 60 s (A02), joint 1
-      ±10 deg and back (A03) — console output kept for the PR
+- [x] Hardware run: hold 60 s (A02), joint 1 ±10 deg and back (A03),
+      gripper worker, protective stop unlock — URRobotController#4
+      (merged as `ef504cf`), submodule bumped
 
 ### Phase 1b — `ur7e_follower` Robot class and keyboard teleop
 - [ ] Robot class per spec §2.2 (7-dim joint/gripper, limits,
