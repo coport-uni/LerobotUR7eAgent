@@ -1,7 +1,8 @@
-# Purpose: issue #29. Turns the one passing B09 trial (attempt 4 cont,
+# Purpose: issues #29 and #31. Turns the one passing B09 trial (attempt 4 cont,
 # trial 2: 752 s, three ceiling cameras side by side at 10 fps) into
-#   - b09_pass_1min.mp4: 1920x1080, about 60 s, for a presentation; each
-#     scene is sped up to a few seconds and captioned in one line;
+#   - b09_pass_1min.mp4: 1920x1080, about 60 s, for a presentation: only
+#     the robot footage (no title or end card, user feedback), each scene
+#     sped up to a few seconds under one short caption;
 #   - b09_pass.gif: a short GIF of the same scenes for the README.
 # Scene boundaries come from the 50 Hz RTDE log (tcp.csv) and the
 # agent's moves in transcript.txt (motion bursts matched in order).
@@ -25,43 +26,40 @@ trial_dir = (
 )
 source = trial_dir / "trial02.mp4"
 bold_font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-plain_font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 # The video starts about 1 s after the RTDE log (ffmpeg start-up plus
 # the camera path lag); measured by matching motion bursts.
 video_offset_s = 0.8
 source_fps = 10.0
-camera_names = ("top_left", "top_mid", "top_right")
-run_s = 752.0
 
 # (RTDE start s, RTDE end s, seconds on screen, caption)
 scenes = [
-    (0, 18, 3.0, "Start at home: the agent looks at the three cameras"),
-    (18, 45, 4.0, "Opens the gripper and turns toward the lamp"),
-    (60, 165, 5.5, "Reaches out and lowers the arm to learn the geometry"),
-    (170, 330, 7.0, "Fingers touch the lamp: protective stop, auto-unlocked"),
-    (330, 470, 6.0, "Lines up over the neck, steps down 3 cm at a time"),
-    (470, 542, 5.0, "Closes the gripper on the neck: it holds at 60 % open"),
-    (542, 584, 5.0, "Lifts the lamp 3-5 cm off the table"),
-    (584, 600, 4.0, "Turns joint 1 by +2.2 deg: the lamp moves toward +y"),
-    (600, 645, 5.0, "Lowers the lamp back onto the table"),
-    (645, 712, 4.5, "Opens the gripper to release it"),
-    (712, 752, 5.0, "Lifts away: lamp upright, about 23 mm to the left"),
+    (0, 18, 4.0, "Looks at the scene"),
+    (18, 45, 5.0, "Opens the gripper, turns to the lamp"),
+    (60, 165, 6.0, "Reaches out to find the lamp"),
+    (170, 330, 7.5, "Touches the lamp: stop, auto-unlocked"),
+    (330, 470, 6.5, "Lines up over the lamp"),
+    (470, 542, 5.5, "Grasps the lamp"),
+    (542, 584, 5.5, "Lifts it"),
+    (584, 600, 4.5, "Carries it to the left (+y)"),
+    (600, 645, 5.5, "Sets it down"),
+    (645, 712, 5.0, "Releases it"),
+    (712, 752, 5.0, "Done: moved about 23 mm, upright"),
 ]
-title_s, end_s = 3.0, 4.0
 
-# Video layout (1920x1080): caption band, three 624x468 views, footer.
+# Video layout (1920x1080): three 640x480 camera views, one centred
+# caption line under them, the playback speed above them.
 video_size = (1920, 1080)
 video_fps = 30
-view_size = (624, 468)
-view_gap = 24
-views_top = 250
-caption_px = 54
-small_px = 40  # every other text, still above 36 px
-# GIF layout: three 400x300 views under a 72 px caption band; 36 px
-# text shows at about 25 px in an 830 px README column.
+view_size = (640, 480)
+views_top = 190
+caption_px = 72
+caption_top = 770
+speed_px = 40  # smallest text, still above 36 px
+# GIF layout: three 400x300 views under an 80 px caption band; 44 px
+# text shows at about 30 px in an 830 px README column.
 gif_view = (400, 300)
-gif_band = 72
-gif_text_px = 36
+gif_band = 80
+gif_text_px = 44
 gif_fps = 8
 gif_scenes = range(4, len(scenes))
 gif_seconds = 2.2
@@ -78,10 +76,6 @@ def put(draw, xy, text, face, colour):
 def speed_text(scene):
     start, end, shown, _ = scene
     return f"x{(end - start) / shown:.0f} speed"
-
-
-def clock(seconds):
-    return f"{int(seconds // 60)}:{int(seconds % 60):02d}"
 
 
 class SourceReader:
@@ -109,55 +103,35 @@ def split_views(frame):
     ]
 
 
-def card(lines):
-    image = Image.new("RGB", video_size, (17, 17, 17))
-    draw = ImageDraw.Draw(image)
-    y = 380
-    for text, size, colour in lines:
-        face = font(bold_font, size)
-        width = draw.textlength(text, font=face)
-        put(draw, ((video_size[0] - width) / 2, y), text, face, colour)
-        y += int(size * 1.6)
-    return np.asarray(image)
+def centred(draw, y, text, face, colour, width):
+    x = (width - draw.textlength(text, font=face)) / 2
+    put(draw, (x, y), text, face, colour)
 
 
-def video_frame(frame, number, scene, rtde_s):
+def video_frame(frame, scene):
     image = Image.new("RGB", video_size, (17, 17, 17))
     draw = ImageDraw.Draw(image)
-    put(
-        draw,
-        (48, 40),
-        f"Step {number} / {len(scenes)}",
-        font(plain_font, small_px),
-        (160, 200, 255),
-    )
-    put(draw, (48, 110), scene[3], font(bold_font, caption_px), "white")
     for i, view in enumerate(split_views(frame)):
-        x = i * (view_size[0] + view_gap)
-        image.paste(Image.fromarray(view).resize(view_size), (x, views_top))
-        put(
-            draw,
-            (x + 12, views_top + view_size[1] + 14),
-            camera_names[i],
-            font(plain_font, small_px),
-            (190, 190, 190),
+        image.paste(
+            Image.fromarray(view).resize(view_size),
+            (i * view_size[0], views_top),
         )
-    footer = 1080 - 120
+    face = font(bold_font, speed_px)
+    text = speed_text(scene)
     put(
         draw,
-        (48, footer),
-        f"{speed_text(scene)}   robot time {clock(rtde_s)} / {clock(run_s)}",
-        font(bold_font, small_px),
+        (video_size[0] - 48 - draw.textlength(text, font=face), 100),
+        text,
+        face,
         (255, 210, 90),
     )
-    right = "Claude Sonnet 5.5 agent, real UR7e"
-    face = font(plain_font, small_px)
-    put(
+    centred(
         draw,
-        (1920 - 48 - draw.textlength(right, font=face), footer),
-        right,
-        face,
-        (190, 190, 190),
+        caption_top,
+        scene[3],
+        font(bold_font, caption_px),
+        "white",
+        video_size[0],
     )
     return np.asarray(image)
 
@@ -166,12 +140,13 @@ def gif_frame(frame, scene):
     width = gif_view[0] * 3
     image = Image.new("RGB", (width, gif_view[1] + gif_band), (17, 17, 17))
     draw = ImageDraw.Draw(image)
-    put(
+    centred(
         draw,
-        (14, (gif_band - gif_text_px) // 2 - 2),
+        (gif_band - gif_text_px) // 2 - 4,
         scene[3],
         font(bold_font, gif_text_px),
         "white",
+        width,
     )
     for i, view in enumerate(split_views(frame)):
         image.paste(
@@ -215,48 +190,13 @@ def encoder(path, size, fps):
 
 def make_video(path):
     proc = encoder(path, video_size, video_fps)
-    title = card(
-        [
-            ("An LLM agent picks up a lamp and moves it", 64, "white"),
-            (
-                "Claude Sonnet 5.5 driving a real UR7e through LeRobot",
-                44,
-                (190, 190, 190),
-            ),
-            (
-                "Inspect Robots ur7e_agent, B09 trial: 12.5 min shown in 1 min",
-                40,
-                (190, 190, 190),
-            ),
-        ]
-    )
-    for _ in range(int(title_s * video_fps)):
-        proc.stdin.write(title.tobytes())
     reader = SourceReader(source)
-    for number, scene in enumerate(scenes, 1):
+    for scene in scenes:
         start, end, shown, _ = scene
         for k in range(int(shown * video_fps)):
             rtde_s = start + (end - start) * k / (shown * video_fps)
-            image = video_frame(reader.at(rtde_s), number, scene, rtde_s)
+            image = video_frame(reader.at(rtde_s), scene)
             proc.stdin.write(image.tobytes())
-    end_card = card(
-        [
-            ("Done: lamp moved about 23 mm, standing upright", 60, "white"),
-            (
-                "47 LLM calls, 5 protective stops unlocked, $0.92 API cost",
-                44,
-                (190, 190, 190),
-            ),
-            (
-                "1 pass in 9 B09 trials (3 x 3: Sonnet 40 / Sonnet 80 / "
-                "Haiku 80 calls)",
-                40,
-                (190, 190, 190),
-            ),
-        ]
-    )
-    for _ in range(int(end_s * video_fps)):
-        proc.stdin.write(end_card.tobytes())
     proc.stdin.close()
     proc.wait()
 

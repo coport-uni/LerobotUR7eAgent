@@ -377,3 +377,14 @@ the photo; text in the README photos 18 pt or larger.
       least 24 px (18 pt) at GitHub's ~830 px column width
 - [x] Check frames, durations, file sizes
 - [x] PR #30, merged to main
+
+## Task 13 — B09 video: footage only, short captions (2026-12-01, branch docs/b09-video-v2)
+
+User request: no title or end card, only the robot footage; one short,
+clear caption line per scene.
+- [x] Remove the title and end cards and the step / model text; keep
+      the caption and the speed
+- [x] Shorter captions, larger text (72 px in the video); same captions
+      in the README GIF
+- [x] Rebuild, check frames (60 s mp4, 14.9 s GIF)
+- [x] PR, merge to main
