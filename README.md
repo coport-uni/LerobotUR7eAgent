@@ -308,6 +308,8 @@ The robot runs in remote control mode at 192.168.1.238 (PolyScope
 | [`packages/inspect_robots_ur7e/`](packages/inspect_robots_ur7e/README.md) | Inspect Robots `ur7e` embodiment, `ur7e_agent` policy, workspace guard |
 | [`external/URRobotController/`](https://github.com/coport-uni/URRobotController) | Hardware driver submodule: RTDE, servoJ session, gripper, Dashboard |
 | [`external/lerobot/`](https://github.com/huggingface/lerobot/tree/v0.7.0) | LeRobot v0.7.0 source for reading (shallow submodule); the venv installs the identical, unmodified PyPI wheel |
+| [`external/inspect-robots/`](https://github.com/robocurve/inspect-robots/tree/v1.0.0) | Inspect Robots v1.0.0 source, including `plugins/inspect-robots-agent` 0.30.0 (shallow submodule, identical to the installed wheels) |
+| [`external/inspect-robots-so101/`](https://github.com/robocurve/inspect-robots-so101/tree/v0.4.0) | SO-101 embodiment adapter v0.4.0, the model for `inspect_robots_ur7e` (shallow submodule, reference only) |
 | [`scripts/camera/`](scripts/camera/README.md) | HikVision RTSP -> v4l2loopback (`top_left`, `top_right`, `top_mid`) |
 | [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11, B01-B10) |
 | [`docs/verification/`](docs/verification/README.md) | Evidence photos and measured results per test |

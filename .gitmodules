@@ -8,3 +8,11 @@
 	path = external/lerobot
 	url = https://github.com/huggingface/lerobot.git
 	shallow = true
+[submodule "external/inspect-robots"]
+	path = external/inspect-robots
+	url = https://github.com/robocurve/inspect-robots.git
+	shallow = true
+[submodule "external/inspect-robots-so101"]
+	path = external/inspect-robots-so101
+	url = https://github.com/robocurve/inspect-robots-so101.git
+	shallow = true

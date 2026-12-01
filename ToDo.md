@@ -185,3 +185,16 @@ git submodule.
       unmodified PyPI `lerobot==0.7.0` (plugin approach unchanged)
 - [x] Verify the pinned source matches the installed PyPI package
 - [x] Note it in CLAUDE.md and the README layout table
+
+## Task 8 — inspect-robots repositories as reference submodules (2026-12-01)
+
+User request: organize other repositories under `external/` as
+submodules; user chose the inspect-robots family.
+
+- [x] `external/inspect-robots` (robocurve, monorepo incl.
+      `plugins/inspect-robots-agent`) pinned to tag `v1.0.0`, shallow
+- [x] `external/inspect-robots-so101` (adapter model for spec 3.3)
+      pinned to tag `v0.4.0`, shallow
+- [x] Verify the pinned sources against the installed PyPI packages
+      (inspect-robots 1.0.0, inspect-robots-agent 0.30.0)
+- [x] CLAUDE.md, README layout rows

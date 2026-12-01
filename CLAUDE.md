@@ -16,6 +16,8 @@ from PyPI; UR7e support is added as plugin packages under `packages/`.
 | `packages/inspect_robots_ur7e/` | Inspect Robots `ur7e` embodiment, `ur7e_agent` policy (workspace pre-check) |
 | `external/URRobotController/` | Hardware driver submodule (RTDE, gripper, Dashboard) |
 | `external/lerobot/` | LeRobot v0.7.0 source, reference only (shallow submodule); the venv uses the unmodified PyPI wheel |
+| `external/inspect-robots/` | Inspect Robots v1.0.0 source incl. `plugins/inspect-robots-agent` (0.30.0), reference only (shallow) |
+| `external/inspect-robots-so101/` | Inspect Robots SO-101 adapter v0.4.0, the model for `inspect_robots_ur7e`, reference only (shallow) |
 | `scripts/camera/` | HikVision RTSP -> v4l2loopback cameras (`top_left/right/mid`) |
 | `claude_test/verify_follower.py` | Real-robot checks A01-A09 |
 | `claude_test/verify_keyboard_teleop.py`, `verify_record_replay.py` | Real-robot checks A10, A11 |
