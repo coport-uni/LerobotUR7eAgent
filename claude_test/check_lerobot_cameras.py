@@ -1,7 +1,9 @@
 # Purpose: confirm LeRobot 0.7.0's opencv camera reads the loopback
 # devices fed by scripts/camera/setup_camera.sh, and save one frame per
-# camera for a visual check. Keep until the ur7e_follower camera config
+# camera under docs/verification/<date>_camera_check/ (CLAUDE.md,
+# Verification Photos). Keep until the ur7e_follower camera config
 # is verified (A01).
+import datetime
 import sys
 import time
 from pathlib import Path
@@ -14,7 +16,13 @@ cameras = {
     "top_right": "/dev/video19",
     "top_mid": "/dev/video20",
 }
-out_dir = Path("/tmp/ur7e_camera_check")
+repo_dir = Path(__file__).resolve().parents[1]
+out_dir = (
+    repo_dir
+    / "docs"
+    / "verification"
+    / f"{datetime.date.today().isoformat()}_camera_check"
+)
 frames_to_time = 40
 
 out_dir.mkdir(parents=True, exist_ok=True)

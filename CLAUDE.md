@@ -20,6 +20,18 @@ This project runs inside a **Docker container** with
 | OS       | Ubuntu 24.04 (Noble)                  |
 | Dev tool | Claude Code (CLI / VS Code extension) |
 
+## Verification Photos
+
+Every photo taken during development and verification (camera checks,
+before/after frames of hardware runs) is kept on GitHub under
+`docs/verification/<date>_<item>/`, where the item is the spec test
+number (e.g. `A03`) or a short description. Verification scripts write
+their evidence frames there directly, not only to `/tmp` or a
+gitignored output folder. Add a row to `docs/verification/README.md`
+with what was run and the measured result. The repository is public:
+look at every photo before committing it and leave out any that show
+people, readable credentials or screens.
+
 ## Common Conventions
 
 This project follows the shared CommonClaude ruleset

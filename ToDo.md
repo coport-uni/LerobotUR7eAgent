@@ -92,3 +92,18 @@ delete files (move unused ones aside).
 - Cameras: reuse the FR5ControllerVLA HikVision setup (.218/.219/.220,
   RTSP channel 02); credentials moved to the gitignored `.env`.
   RTSP frame grab from all three verified, 640 x 480
+
+## Task 4 — Keep development photos under docs/ (2026-12-01)
+
+User request: save the photos taken during development to `docs/` on
+GitHub, including the ones taken from now on.
+
+- [x] Collect existing photos into `docs/verification/<date>_<item>/`:
+      camera pipeline (RTSP and LeRobot reads), V6 servo A02/A03 frames
+- [x] Before/after/return strips per camera for A03
+- [x] `docs/verification/README.md` index with what each photo shows
+- [x] Project rule in `CLAUDE.md`: verification photos go to
+      `docs/verification/` from now on
+- [x] Review every photo before publishing (public repository)
+- [x] `claude_test/check_lerobot_cameras.py` saves into
+      `docs/verification/<date>_camera_check/`; re-run verified
