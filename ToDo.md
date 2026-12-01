@@ -67,14 +67,18 @@ delete files (move unused ones aside).
       (merged as `ef504cf`), submodule bumped
 
 ### Phase 1b — `ur7e_follower` Robot class and keyboard teleop
-- [ ] Robot class per spec §2.2 (7-dim joint/gripper, limits,
-      start-error check, step clip, last-good observation)
+- [x] Robot class per spec §2.2 (7-dim joint/gripper, limits,
+      start-error check, step clip, last-good observation) —
+      `packages/lerobot_robot_ur7e`
 - [ ] `ur7e_keyboard` teleoperator (evdev backend)
 - [x] Camera pipeline ported from FR5 (`scripts/camera/`), LeRobot
       read verified with the V4L2 backend
-- [ ] External cameras `top_left`, `top_right`, `top_mid` in
+- [x] External cameras `top_left`, `top_right`, `top_mid` in
       `ur7e_follower` (spec §2.5; user added `top_mid` = .220)
-- [ ] A01–A11 on the real UR7e
+- [x] A01–A09 on the real UR7e (`claude_test/verify_follower.py`);
+      A04 wrist travel changed by user decision (spec A04 note)
+- [ ] A10 keyboard teleop (needs an operator at the keyboard)
+- [ ] A11 record one episode and replay
 
 ### Phase 2 — `inspect_robots_ur7e` embodiment adapter
 - [ ] Adapter per spec §3.3, workspace-box guard (§3.5)

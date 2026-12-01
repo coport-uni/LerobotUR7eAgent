@@ -1,0 +1,18 @@
+[project]
+# The distribution name keeps underscores: LeRobot imports third-party
+# plugins whose distribution name starts with "lerobot_robot_".
+name = "lerobot_robot_ur7e"
+version = "0.1.0"
+description = "LeRobot Robot plugin for the Universal Robots UR7e (ur7e_follower)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "lerobot==0.7.0",
+    "ur-robot-controller",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
