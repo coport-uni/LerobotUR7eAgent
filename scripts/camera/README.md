@@ -47,7 +47,7 @@ ffmpeg logs go to `/tmp/rtsp_to_v4l2/cam_<nr>.log`.
 ```
 
 Expected: one line per camera with `shape=(480, 640, 3)`, plus a saved
-frame in `/tmp/ur7e_camera_check/`. The measured read rate follows the
+frame in `docs/verification/<date>_camera_check/`. The measured read rate follows the
 RTSP source (~24 fps); the LeRobot control loop paces at 20 Hz.
 
 ## LeRobot camera config
