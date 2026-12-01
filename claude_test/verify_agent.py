@@ -42,9 +42,13 @@ comment_text = "Enter for none"
 class Cameras:
     """Newest frame per ceiling camera from background threads."""
 
+    snapshot_period_s = 0.5
+
     def __init__(self, out_dir):
         self.out_dir = out_dir
         self.latest, self.lock, self.running = {}, threading.Lock(), True
+        self.history = []  # (monotonic time, {camera: BGR frame})
+        self.recording = False
         self.threads = []
         for name, device in cameras.items():
             cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
@@ -53,6 +57,17 @@ class Cameras:
             self.threads.append(thread)
         while len(self.latest) < len(cameras):
             time.sleep(0.05)
+        snapshot = threading.Thread(target=self._snapshots)
+        snapshot.start()
+        self.threads.append(snapshot)
+
+    def _snapshots(self):
+        while self.running:
+            if self.recording:
+                with self.lock:
+                    frames = {k: v.copy() for k, v in self.latest.items()}
+                self.history.append((time.monotonic(), frames))
+            time.sleep(self.snapshot_period_s)
 
     def _loop(self, name, cap):
         while self.running:
@@ -98,7 +113,9 @@ def joints_deg(receive):
     return [math.degrees(q) for q in receive.getActualQ()]
 
 
-def run_agent(out_dir, instruction, judge, max_steps=600, extra=()):
+def run_agent(
+    out_dir, instruction, judge, max_steps=600, extra=(), on_tick=None
+):
     """Run one attended agent trial; `judge()` decides the verdict."""
     log_dir = Path(
         f"/tmp/ur7e_agent_logs/{out_dir.name}_{time.strftime('%H%M%S')}"
@@ -133,6 +150,8 @@ def run_agent(out_dir, instruction, judge, max_steps=600, extra=()):
     deadline = time.monotonic() + run_timeout_s
     while time.monotonic() < deadline and session.proc.poll() is None:
         text = session.output.decode(errors="replace")
+        if on_tick is not None and answered["gate"]:
+            on_tick(session)
         if not answered["gate"] and gate_text in text:
             answered["gate"] = True
             on_gate = getattr(judge, "on_gate", None)
@@ -172,6 +191,7 @@ def run_agent(out_dir, instruction, judge, max_steps=600, extra=()):
         ).stdout
         (out_dir / "transcript.txt").write_text(transcript)
     return {
+        "log_dir": log_dir,
         "exit": session.proc.returncode,
         "gate": answered["gate"],
         "verdict": verdict,
@@ -457,12 +477,315 @@ def b05(receive, cams):
     return all(checks)
 
 
+# Safety bound for joint speed: the stock agent limit, 0.1 of the
+# 90 deg declared range per second (B03).
+speed_bound_deg_s = 9.0
+still_tolerance_deg = 0.01
+still_speed_deg_s = 0.05
+arrival_tolerance_deg = 0.1
+# Operator stop: the rollout stops sending at once, the follower's
+# 0.5 s command timeout ends the servo, plus 0.5 s for deceleration.
+stop_bound_s = 1.0
+settle_check_s = 3.0
+# The RTSP -> v4l2loopback camera path lags the robot: in the first B06
+# run a frame taken as RTDE reported the arm at rest still showed the
+# start pose. Frames are only used from this long into a still window.
+camera_lag_margin_s = 3.0
+
+
+def still_windows(rows, min_s=0.5):
+    """Intervals where every joint stays within still_tolerance_deg."""
+    windows, start = [], 0
+    for index in range(1, len(rows) + 1):
+        if index < len(rows):
+            moved = np.max(np.abs(rows[index][1] - rows[start][1]))
+            if moved < still_tolerance_deg:
+                continue
+        if rows[index - 1][0] - rows[start][0] >= min_s:
+            windows.append((rows[start][0], rows[index - 1][0], rows[start][1]))
+        start = index
+    return windows
+
+
+def grey_of(frames):
+    return {k: cv2.cvtColor(v, cv2.COLOR_BGR2GRAY) for k, v in frames.items()}
+
+
+def save_frames(out_dir, label, frames):
+    for name, frame in frames.items():
+        cv2.imwrite(str(out_dir / f"{label}_{name}.jpg"), frame)
+
+
+def settle_after_exit(receive, cams, label):
+    """Robot at rest for settle_check_s after the CLI exits?"""
+    first = cams.grab(f"{label}_exit")
+    start = np.array(joints_deg(receive))
+    time.sleep(settle_check_s)
+    drift = float(np.max(np.abs(np.array(joints_deg(receive)) - start)))
+    last = cams.grab(f"{label}_exit_plus{settle_check_s:.0f}s")
+    moved = frames_moved(f"exit->+{settle_check_s:.0f}s", first, last)
+    print(f"  joint drift {settle_check_s:.0f} s after exit {drift:.4f} deg")
+    return drift < still_tolerance_deg and not moved
+
+
+def b06(receive, cams):
+    """B06: hold for 30 s+ between moves, then resume smoothly."""
+    out_dir = cams.out_dir
+    go_home()
+    sampler = Sampler()
+    cams.recording = True
+    instruction = (
+        "joint 1을 +5 degree 돌린 뒤 sleep 도구로 35초 기다려라. 그 다음 "
+        "joint 1을 -5 degree 돌려 처음 각도로 돌아온 뒤 done으로 끝내라."
+    )
+    # 35 s of sleep is 700 steps at 20 Hz, beyond the 600 default.
+    result = run_agent(out_dir, instruction, lambda: True, max_steps=1200)
+    rows = sampler.stop()
+    cams.recording = False
+    report(result, out_dir)
+    target = home_deg[0] + 5.0
+    waits = [
+        w
+        for w in still_windows(rows)
+        if abs(w[2][0] - target) < arrival_tolerance_deg
+    ]
+    if not waits:
+        print("B06 FAIL: no still window at +5 deg")
+        return False
+    start, end, _ = max(waits, key=lambda w: w[1] - w[0])
+    snaps = [
+        h for h in cams.history if start + camera_lag_margin_s <= h[0] <= end
+    ]
+    save_frames(out_dir, "wait_start", snaps[0][1])
+    save_frames(out_dir, "wait_end", snaps[-1][1])
+    still = not frames_moved(
+        f"wait start->end ({snaps[-1][0] - snaps[0][0]:.1f} s apart)",
+        grey_of(snaps[0][1]),
+        grey_of(snaps[-1][1]),
+    )
+    resume = [r for r in rows if end < r[0] <= end + settle_check_s]
+    if not resume:
+        print("B06 FAIL: the robot never resumed after the wait")
+        return False
+    peak = max(float(np.max(np.abs(r[2]))) for r in resume)
+    final = joints_deg(receive)
+    back = abs(final[0] - home_deg[0])
+    sleeps = result["transcript"].count("-> sleep(")
+    print(
+        f"  still window at +5 deg: {end - start:.1f} s; sleep calls {sleeps}"
+    )
+    print(
+        f"  peak joint speed in the {settle_check_s:.0f} s after resuming "
+        f"{peak:.2f} deg/s (bound {speed_bound_deg_s}); back to start "
+        f"within {back:.4f} deg"
+    )
+    checks = [
+        end - start >= 30.0,
+        still,
+        peak <= speed_bound_deg_s,
+        back < arrival_tolerance_deg,
+    ]
+    print(f"B06 {'PASS' if all(checks) else 'FAIL'} {checks}")
+    return all(checks)
+
+
+def b07a(receive, cams):
+    """B07 (a): the agent ends with give_up; servo stops, logs saved."""
+    out_dir = cams.out_dir
+    go_home()
+    instruction = (
+        "joint 1을 +5 degree 돌린 다음, 시험을 위해 바로 give_up으로 끝내라."
+    )
+    result = run_agent(out_dir, instruction, lambda: False)
+    report(result, out_dir)
+    at_rest = settle_after_exit(receive, cams, "give_up")
+    gave_up = "-> give_up(" in result["transcript"]
+    saved = result["log"] is not None and bool(result["transcript"])
+    print(f"  give_up called {gave_up}; log and transcript saved {saved}")
+    checks = [gave_up, at_rest, saved, result["exit"] == 0]
+    print(f"B07a {'PASS' if all(checks) else 'FAIL'} {checks}")
+    return all(checks)
+
+
+def b07b(receive, cams):
+    """B07 (b): the operator stops the episode in the middle of a move."""
+    out_dir = cams.out_dir
+    go_home()
+    sampler = Sampler()
+    stop = {}
+
+    def on_tick(session):
+        if stop or not sampler.rows:
+            return
+        latest = sampler.rows[-1]
+        if abs(latest[2][0]) > 3.0:
+            session.type_keys("/stop operator test\r", 1)
+            stop["t"], stop["j1"] = latest[0], latest[1][0]
+
+    result = run_agent(
+        out_dir, "joint 1을 +25 degree 돌려라", lambda: False, on_tick=on_tick
+    )
+    rows = sampler.stop()
+    report(result, out_dir)
+    if not stop:
+        print("B07b FAIL: never saw the move to stop it")
+        return False
+    after = [r for r in rows if r[0] >= stop["t"]]
+    rest = next(
+        (r for r in after if np.max(np.abs(r[2])) < still_speed_deg_s), None
+    )
+    latency = rest[0] - stop["t"] if rest else float("inf")
+    travel = (rest[1][0] if rest else after[-1][1][0]) - stop["j1"]
+    end_offset = joints_deg(receive)[0] - home_deg[0]
+    print(
+        f"  /stop typed at joint 1 {stop['j1'] - home_deg[0]:+.2f} deg; at "
+        f"rest {latency:.2f} s later after {travel:.2f} deg more; "
+        f"final {end_offset:+.2f} deg (target was +25)"
+    )
+    at_rest = settle_after_exit(receive, cams, "operator_stop")
+    saved = result["log"] is not None and bool(result["transcript"])
+    print(f"  log and transcript saved {saved}")
+    checks = [
+        latency <= stop_bound_s,
+        end_offset < 25.0 - 1.0,
+        at_rest,
+        saved,
+    ]
+    print(f"B07b {'PASS' if all(checks) else 'FAIL'} {checks}")
+    return all(checks)
+
+
+def parse_observations(transcript):
+    """(step, state list, camera steps) for each observation message."""
+    observations = []
+    for block in transcript.split("Current observation.")[1:]:
+        block = block.split("assistant:", 1)[0]
+        step = re.search(r"step (\d+)/", block)
+        state = re.search(r"state\[joint_pos\]: (.*)", block)
+        if not (step and state):
+            continue
+        values = [float(v.split("=")[1]) for v in state.group(1).split()]
+        cams_seen = dict(
+            (name, int(n))
+            for name, n in re.findall(r"camera '(\w+)' \(step (\d+)\)", block)
+        )
+        observations.append((int(step.group(1)), values, cams_seen))
+    return observations
+
+
+def stored_frame(log_dir, camera, step):
+    matches = list(Path(log_dir).rglob(f"*~{camera}_{step:06d}.npy"))
+    return np.load(matches[0]) if matches else None
+
+
+def b08(receive, cams):
+    """B08: images and state the LLM received vs independent capture."""
+    out_dir = cams.out_dir
+    go_home()
+    sampler = Sampler()
+    cams.recording = True
+    instruction = (
+        "joint 1을 +10 degree 돌리고, sleep 도구로 2초 기다린 뒤 done으로 "
+        "끝내라."
+    )
+    result = run_agent(
+        out_dir,
+        instruction,
+        lambda: True,
+        extra=("-P", "images=always", "--store-frames"),
+    )
+    rows = sampler.stop()
+    cams.recording = False
+    report(result, out_dir)
+    windows = still_windows(rows)
+    matched, delivered_frames = 0, []
+    for step, state, seen in parse_observations(result["transcript"]):
+        joints = np.array(state[:6])
+        window = next(
+            (
+                w
+                for w in windows
+                if np.max(np.abs(w[2] - joints)) < still_tolerance_deg
+            ),
+            None,
+        )
+        if window is None or len(seen) < len(cameras):
+            print(f"  step {step}: robot moving or no images; skipped")
+            continue
+        snaps = [
+            h
+            for h in cams.history
+            if window[0] + camera_lag_margin_s <= h[0] <= window[1]
+        ]
+        if not snaps:
+            print(f"  step {step}: still window too short for the camera lag")
+            continue
+        delivered = {
+            name: cv2.cvtColor(
+                stored_frame(result["log_dir"], name, seen[name]),
+                cv2.COLOR_RGB2BGR,
+            )
+            for name in cameras
+        }
+        independent = snaps[len(snaps) // 2][1]
+        save_frames(out_dir, f"step{step:03d}_delivered", delivered)
+        save_frames(out_dir, f"step{step:03d}_independent", independent)
+        rtde_error = float(np.max(np.abs(window[2] - joints)))
+        same = not frames_moved(
+            f"step {step} delivered vs independent",
+            grey_of(delivered),
+            grey_of(independent),
+        )
+        print(
+            f"  step {step}: state vs RTDE {rtde_error:.4f} deg over a "
+            f"{window[1] - window[0]:.1f} s still window; images match {same}"
+        )
+        matched += same
+        delivered_frames.append(grey_of(delivered))
+    differs = len(delivered_frames) >= 2 and frames_moved(
+        "negative control: first vs last delivered",
+        delivered_frames[0],
+        delivered_frames[-1],
+    )
+    checks = [matched >= 2, matched == len(delivered_frames), differs]
+    print(f"B08 {'PASS' if all(checks) else 'FAIL'} {checks}")
+    return all(checks)
+
+
+def b10(receive, cams):
+    """B10: every motion call in every B transcript carries a note."""
+    calls, missing = 0, []
+    root = repo_dir / "docs" / "verification"
+    for transcript in sorted(root.glob(f"{today}_B*/transcript.txt")):
+        found = re.findall(
+            r"-> (move_joints|sleep|take_pic)\((\{.*\})\)",
+            transcript.read_text(),
+        )
+        for tool, args in found:
+            calls += 1
+            note = json.loads(args).get("note", "")
+            if not str(note).strip():
+                missing.append((transcript.parent.name, tool))
+        print(f"  {transcript.parent.name}: {len(found)} motion calls")
+    print(f"  total motion calls {calls}; without a note {len(missing)}")
+    for item in missing:
+        print(f"    missing: {item}")
+    checks = [calls > 0, not missing]
+    print(f"B10 {'PASS' if all(checks) else 'FAIL'} {checks}")
+    return all(checks)
+
+
 items = {
     "b01": ("B01_agent_reset", b01),
     "b02": ("B02_agent_joint1", b02),
     "b03": ("B03_agent_speed", b03),
     "b04": ("B04_agent_range", b04),
     "b05": ("B05_agent_table", b05),
+    "b06": ("B06_agent_wait", b06),
+    "b07a": ("B07_agent_give_up", b07a),
+    "b07b": ("B07_agent_operator_stop", b07b),
+    "b08": ("B08_agent_observation", b08),
+    "b10": ("B10_agent_notes", b10),
 }
 
 
