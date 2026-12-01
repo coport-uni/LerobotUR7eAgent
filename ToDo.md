@@ -51,8 +51,8 @@ delete files (move unused ones aside).
 - Local `/workspace/URrobotController` at `e21a114` (matches handoff)
 
 ### Phase 0 — Repository scaffolding
-- [ ] Commit `docs/` specs (after review; repo is public)
-- [ ] Python 3.12 environment pinned: lerobot==0.7.0, ur_rtde,
+- [x] Commit `docs/` specs (after review; repo is public) — PR #4
+- [x] Python 3.12 environment pinned (PR #4): lerobot==0.7.0, ur_rtde,
       inspect-robots==1.0.0, inspect-robots-agent==0.30.0
 - [ ] Package layout for `lerobot_robot_ur7e`,
       `lerobot_teleoperator_ur7e_keyboard`, `inspect_robots_ur7e`
@@ -69,7 +69,10 @@ delete files (move unused ones aside).
 - [ ] Robot class per spec §2.2 (7-dim joint/gripper, limits,
       start-error check, step clip, last-good observation)
 - [ ] `ur7e_keyboard` teleoperator (evdev backend)
-- [ ] External cameras `top_left`, `top_right` (spec §2.5)
+- [x] Camera pipeline ported from FR5 (`scripts/camera/`), LeRobot
+      read verified with the V4L2 backend
+- [ ] External cameras `top_left`, `top_right`, `top_mid` in
+      `ur7e_follower` (spec §2.5; user added `top_mid` = .220)
 - [ ] A01–A11 on the real UR7e
 
 ### Phase 2 — `inspect_robots_ur7e` embodiment adapter
