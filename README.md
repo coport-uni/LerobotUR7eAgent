@@ -1,0 +1,295 @@
+# LerobotUR7eAgent
+
+Drive a Universal Robots **UR7e** with the standard
+[LeRobot 0.7.0](https://github.com/huggingface/lerobot) tools: keyboard
+teleoperation, dataset recording and replay, over plain SSH. UR7e
+support is added as **plugin packages**; LeRobot itself is installed
+unmodified from PyPI. An LLM agent path (Inspect Robots) comes next,
+through the same robot class.
+
+![Joint 1 driven from the keyboard: start, +10 deg, -10 deg, back](docs/verification/2026-12-01_A10_keyboard/strip_top_left.jpg)
+
+*A10 on the real robot: keys typed in a terminal move joint 1 +10 deg,
+-10 deg and back (top-left camera).*
+
+---
+
+## Quick start
+
+Run these from the repository root with the virtual environment active
+(`source .venv/bin/activate`; first-time setup is [below](#setup)).
+
+### 1. Teleoperate from the keyboard (works over SSH)
+
+```bash
+lerobot-teleoperate \
+  --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
+  --teleop.type=ur7e_keyboard --teleop.ip_address=192.168.1.238 \
+  --fps=20
+```
+
+| Key | Joint 1 | Joint 2 | Joint 3 | Joint 4 | Joint 5 | Joint 6 | Gripper | Step size | Quit |
+|---|---|---|---|---|---|---|---|---|---|
+| **+** | `q` | `w` | `e` | `r` | `t` | `y` | `u` open | `]` up | Ctrl-C |
+| **-** | `a` | `s` | `d` | `f` | `g` | `h` | `j` close | `[` down | |
+
+One press moves one joint by the step size (default 1 deg, choices
+0.1 / 0.2 / 0.5 / 1 / 2 / 5 / 10 deg) or the gripper by 5 (0 closed ..
+100 open).
+
+### 2. Record an episode
+
+> [!IMPORTANT]
+> Always prefix `lerobot-record` with `ur7e-keys |`. Without the pipe,
+> LeRobot's own key listener takes part of the key presses and `q`
+> stops the recording. With it, an episode ends after
+> `--dataset.episode_time_s`.
+
+```bash
+ur7e-keys | lerobot-record \
+  --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
+  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 640, height: 480, fps: 20, backend: 200}, top_right: {type: opencv, index_or_path: /dev/video19, width: 640, height: 480, fps: 20, backend: 200}, top_mid: {type: opencv, index_or_path: /dev/video20, width: 640, height: 480, fps: 20, backend: 200}}" \
+  --teleop.type=ur7e_keyboard --teleop.ip_address=192.168.1.238 \
+  --dataset.repo_id=local/my_task --dataset.root=/tmp/my_task_$(date +%H%M%S) \
+  --dataset.fps=20 --dataset.num_episodes=1 --dataset.episode_time_s=30 \
+  --dataset.reset_time_s=0 --dataset.push_to_hub=false \
+  --dataset.single_task="my task" --play_sounds=false
+```
+
+Cameras need `backend: 200` (V4L2) and the camera streams running
+([scripts/camera/README.md](scripts/camera/README.md)).
+
+### 3. Replay it
+
+The robot must be within 5 deg of the episode's start pose, or the
+first action is refused (`StartPoseError`).
+
+```bash
+lerobot-replay \
+  --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
+  --dataset.repo_id=local/my_task --dataset.root=/tmp/my_task_<time> \
+  --dataset.episode=0 --dataset.fps=20
+```
+
+![Dataset last frame, before replay, after replay](docs/verification/2026-12-01_A11_record/strip_top_left.jpg)
+
+*A11: the robot after `lerobot-replay` matches the dataset's last frame
+(0.0029 deg, 0.00-0.03 % changed pixels).*
+
+### 4. Python API
+
+```python
+import time
+
+from lerobot.robots import make_robot_from_config
+from lerobot_robot_ur7e import Ur7eFollowerConfig
+
+config = Ur7eFollowerConfig(ip_address="192.168.1.238", id="bench")
+robot = make_robot_from_config(config)
+robot.connect()
+
+observation = robot.get_observation()
+start = {key: observation[key] for key in robot.action_features}
+
+target = dict(start)
+target["joint1.pos"] += 5.0  # the robot clips this to 1 deg per tick
+for goal in (target, start):  # +5 deg, then back
+    for _ in range(40):  # 2 s at 20 Hz
+        robot.send_action(goal)
+        time.sleep(0.05)
+    print("joint1:", round(robot.get_observation()["joint1.pos"], 3))
+
+robot.disconnect()
+```
+
+Actions and observations use absolute degrees: `joint1.pos` ..
+`joint6.pos` and `gripper.pos` (0 closed .. 100 open). Camera images
+appear in the observation under their names (`top_left`, ...).
+`send_action` has to be called continuously: after 0.5 s without one
+the servo stops and the robot holds.
+
+---
+
+## How it fits together
+
+```mermaid
+flowchart TB
+    subgraph entry["Entry points"]
+        tools["LeRobot tools<br/>lerobot-teleoperate / record / replay"]
+        agent["Inspect Robots LLM agent<br/>(Phase 2, planned)"]
+    end
+    keyboard["ur7e_keyboard<br/>terminal teleoperator"]
+    follower["<b>ur7e_follower</b><br/>LeRobot Robot class<br/>limits and safety checks"]
+    driver["URRobotController<br/>servoJ session, watchdog, gripper worker"]
+    subgraph cell["UR7e work cell"]
+        robot["UR7e arm<br/>RTDE 125 Hz"]
+        gripper["Robotiq Hand-E<br/>socket 63352"]
+    end
+    cams["3 HikVision cameras<br/>RTSP -> ffmpeg -> /dev/video18-20"]
+
+    keyboard -- "absolute joint targets" --> tools
+    tools -- "send_action / get_observation, 20 Hz" --> follower
+    agent -. "same interface" .-> follower
+    follower --> driver
+    driver --> robot
+    driver --> gripper
+    cams -- "OpenCV, V4L2 backend" --> follower
+
+    style follower fill:#fde68a,stroke:#b45309,color:#000
+    style agent stroke-dasharray: 5 5
+```
+
+`ur7e_follower` is the single point every caller goes through, so the
+safety checks live there and apply to teleoperation, replay, VLA
+policies and the LLM agent alike. It is also the only RTDE control
+client: never run a PolyScope program or another RTDE controller at
+the same time.
+
+### What `send_action` does every tick
+
+```mermaid
+flowchart LR
+    A([action]) --> P{Protective<br/>stop?}
+    P -- yes --> H[Send nothing,<br/>return measured pose]
+    P -- no --> F{First action and more<br/>than 5 deg from robot?}
+    F -- yes --> E[[StartPoseError]]
+    F -- no --> L[Clip to joint limits]
+    L --> S[Clip change to<br/>1 deg per tick]
+    S --> J[servoJ]
+    J --> G[Gripper target<br/>latest wins]
+    G --> R([Return the action<br/>actually sent])
+    J -. "no new action for 0.5 s" .-> W[Watchdog: servoStop,<br/>robot holds]
+```
+
+| Situation | Behavior | Verified |
+|---|---|---|
+| Protective stop | Nothing sent, observations keep coming; resumes after unlock | A09 |
+| Command gap > 0.5 s | Servo stops, robot holds | A08 |
+| Target outside limits / too large a step | Clipped, only the clipped value sent | A05 |
+| First action far from the robot | `StartPoseError`, no motion | A06 |
+| RTDE read failure | Last good observation returned | - |
+
+### Keyboard over SSH, and why recording needs a pipe
+
+```mermaid
+sequenceDiagram
+    actor Op as Operator (SSH terminal)
+    participant K as ur7e-keys
+    participant R as lerobot-record
+    participant T as ur7e_keyboard
+    participant F as ur7e_follower
+
+    Note over T: connect() reads the start pose<br/>over read-only RTDE (no feedback in 0.7.0)
+    Op->>K: key presses (/dev/tty, cbreak)
+    K->>R: bytes on stdin pipe<br/>(stdin not a TTY: LeRobot listener off)
+    loop every 50 ms
+        R->>T: get_action()
+        T-->>R: absolute joint + gripper targets
+        R->>F: send_action()
+        R->>R: write frame (3 cameras + state + action)
+    end
+    Note over R: episode_time_s reached
+    R--xK: pipe closed, ur7e-keys exits
+```
+
+`lerobot-teleoperate` has no key listener of its own, so it reads the
+terminal directly and needs no pipe. Key presses come from the
+terminal rather than evdev or pynput, which need a local keyboard or a
+display.
+
+---
+
+## Verification status
+
+Every item runs on the real UR7e and is judged by RTDE readback and by
+external camera frames; there are no mocks. Photos and measurements:
+[docs/verification/README.md](docs/verification/README.md).
+
+```mermaid
+flowchart LR
+    subgraph P1["Phase 1: LeRobot integration"]
+        A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
+    end
+    subgraph P2["Phase 2: LLM agent"]
+        B["B01-B10<br/>Inspect Robots adapter"]
+    end
+    subgraph P3["Phase 3: Integration"]
+        C["C01-C04"]
+    end
+    A3 == "gate: A11 passed" ==> B
+    B == "gate: B09 baseline" ==> C
+
+    classDef done fill:#bbf7d0,stroke:#15803d,color:#000
+    classDef todo fill:#e5e7eb,stroke:#6b7280,color:#000
+    class A1,A2,A3 done
+    class B,C todo
+```
+
+| Test | What | Result (2026-12-01) |
+|---|---|---|
+| A01 | `get_observation` at 20 Hz for 60 s | PASS: 3600/3600 frames, joints within 0.0049 deg of a separate RTDE client |
+| A02 | Hold the pose with servoJ for 60 s | PASS: drift 0.0018 deg, 0.00-0.03 % changed pixels |
+| A03 | Joint 1 +10 deg and back | PASS: +10.0006 deg, return error 0.0007 deg |
+| A04 | Joints 2-4 +5 deg, joints 5-6 +20 deg, each and back | PASS: errors <= 0.0022 deg |
+| A05 | Target beyond the limit, oversized step | PASS: 1 deg first step, stopped at the limit |
+| A06 | First action 10 deg away | PASS: `StartPoseError`, no motion |
+| A07 | Gripper open / close while moving | PASS: 3.7 -> 100 -> 3.7, loop 50.4 ms |
+| A08 | Actions stop mid-move | PASS: servoStop after 0.499 s |
+| A09 | Protective stop mid-move, unlock, resume | PASS: loop alive, nothing sent while stopped |
+| A10 | Keyboard teleop over a terminal | PASS: J1 +10.0008 / -9.9976 / +0.0013 deg, 19.86 Hz |
+| A11 | Record one episode, replay it | PASS: 239 frames, replay end 0.0029 deg from the recording |
+
+A10 and A11 type real key presses into a pseudo-terminal, the same
+condition as an SSH session; only the joint 1 keys were exercised on
+the robot. The verification scripts are in [claude_test/](claude_test/).
+
+---
+
+## Setup
+
+```mermaid
+flowchart LR
+    S1["Host: load<br/>v4l2loopback"] --> S2["Clone with<br/>submodules"] --> S3["Create .venv,<br/>install packages"] --> S4[".env from<br/>.env.example"] --> S5["Start camera<br/>streams"] --> S6["Quick start"]
+```
+
+1. **Host (once per boot):** load `v4l2loopback` for `/dev/video18-20`;
+   see [scripts/camera/README.md](scripts/camera/README.md).
+2. **Clone:**
+   ```bash
+   git clone --recurse-submodules https://github.com/coport-uni/LerobotUR7eAgent.git
+   cd LerobotUR7eAgent
+   ```
+3. **Install** (Python 3.12, [uv](https://docs.astral.sh/uv/)):
+   ```bash
+   uv venv --python 3.12 .venv
+   uv pip install --python .venv/bin/python -r pyproject.toml \
+     -e external/URRobotController \
+     -e packages/lerobot_robot_ur7e \
+     -e packages/lerobot_teleoperator_ur7e_keyboard
+   ```
+   LeRobot finds the plugins by their distribution names
+   (`lerobot_robot_*`, `lerobot_teleoperator_*`); nothing is patched.
+4. **Settings:** `cp .env.example .env` and fill in the camera
+   credentials. Never commit `.env`.
+5. **Cameras:** `scripts/camera/teardown_camera.sh && scripts/camera/setup_camera.sh`.
+
+The robot runs in remote control mode at 192.168.1.238 (PolyScope
+5.25.2). Keep the pendant speed limit on and the e-stop within reach.
+
+---
+
+## Repository layout
+
+| Path | Role |
+|---|---|
+| [`packages/lerobot_robot_ur7e/`](packages/lerobot_robot_ur7e/README.md) | `ur7e_follower` robot class: features, limits, safety checks |
+| [`packages/lerobot_teleoperator_ur7e_keyboard/`](packages/lerobot_teleoperator_ur7e_keyboard/README.md) | `ur7e_keyboard` teleoperator and the `ur7e-keys` pipe |
+| [`external/URRobotController/`](https://github.com/coport-uni/URRobotController) | Hardware driver submodule: RTDE, servoJ session, gripper, Dashboard |
+| [`scripts/camera/`](scripts/camera/README.md) | HikVision RTSP -> v4l2loopback (`top_left`, `top_right`, `top_mid`) |
+| [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11) |
+| [`docs/verification/`](docs/verification/README.md) | Evidence photos and measured results per test |
+| [`docs/UR7e_LeRobot_agent_개발사양서.md`](docs/UR7e_LeRobot_agent_개발사양서.md) | Development specification (Korean) |
+| `ToDo.md` | Task history |
+
+Development follows [CLAUDE.md](CLAUDE.md) and the shared
+[CommonClaude](https://github.com/coport-uni/CommonClaude) rules.
