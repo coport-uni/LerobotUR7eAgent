@@ -7,10 +7,13 @@ support is added as **plugin packages**; LeRobot itself is installed
 unmodified from PyPI. An LLM agent (Inspect Robots) drives the same
 robot class through a workspace-checked embodiment.
 
-![Joint 1 driven from the keyboard: start, +10 deg, -10 deg, back](docs/verification/2026-12-01_A10_keyboard/strip_top_left.jpg)
+![LLM agent picks up the yellow lamp and moves it toward +y on the real UR7e](docs/verification/2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02/b09_pass.gif)
 
-*A10 on the real robot: keys typed in a terminal move joint 1 +10 deg,
--10 deg and back (top-left camera).*
+*B09 on the real robot: Claude Sonnet 5.5, through the Inspect Robots
+agent and this repository's `ur7e_follower`, grasps the lamp, moves it
+about 23 mm to the left (+y) and sets it down upright (the last 7 min
+of the 12.5-min trial in 15 s). A 1-minute captioned version for presentations:
+[`b09_pass_1min.mp4`](docs/verification/2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02/b09_pass_1min.mp4).*
 
 ---
 
@@ -36,6 +39,11 @@ lerobot-teleoperate \
 One press moves one joint by the step size (default 1 deg, choices
 0.1 / 0.2 / 0.5 / 1 / 2 / 5 / 10 deg) or the gripper by 5 (0 closed ..
 100 open).
+
+![Joint 1 driven from the keyboard: start, +10 deg, -10 deg, back](docs/verification/2026-12-01_A10_keyboard/strip_top_left.jpg)
+
+*A10 on the real robot: keys typed in a terminal move joint 1 +10 deg,
+-10 deg and back (top-left camera).*
 
 ### 2. Record an episode
 
