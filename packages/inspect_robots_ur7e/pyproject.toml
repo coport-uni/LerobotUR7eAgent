@@ -1,0 +1,26 @@
+[project]
+name = "inspect_robots_ur7e"
+version = "0.1.0"
+description = "Inspect Robots embodiment adapter for the UR7e (ur7e)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "inspect-robots==1.0.0",
+    "inspect-robots-agent==0.30.0",
+    "lerobot_robot_ur7e",
+    "numpy",
+]
+
+[project.entry-points."inspect_robots.embodiments"]
+ur7e = "inspect_robots_ur7e.embodiment:Ur7eEmbodiment"
+
+# The agent's motion pre-check can only be set from code, so the
+# workspace check rides on a thin wrapper policy (see policy.py).
+[project.entry-points."inspect_robots.policies"]
+ur7e_agent = "inspect_robots_ur7e.policy:ur7e_agent_policy"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

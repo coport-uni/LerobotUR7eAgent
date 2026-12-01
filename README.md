@@ -4,8 +4,8 @@ Drive a Universal Robots **UR7e** with the standard
 [LeRobot 0.7.0](https://github.com/huggingface/lerobot) tools: keyboard
 teleoperation, dataset recording and replay, over plain SSH. UR7e
 support is added as **plugin packages**; LeRobot itself is installed
-unmodified from PyPI. An LLM agent path (Inspect Robots) comes next,
-through the same robot class.
+unmodified from PyPI. An LLM agent (Inspect Robots) drives the same
+robot class through a workspace-checked embodiment.
 
 ![Joint 1 driven from the keyboard: start, +10 deg, -10 deg, back](docs/verification/2026-12-01_A10_keyboard/strip_top_left.jpg)
 
@@ -108,6 +108,21 @@ appear in the observation under their names (`top_left`, ...).
 `send_action` has to be called continuously: after 0.5 s without one
 the servo stops and the robot holds.
 
+### 5. Let an LLM agent move it
+
+```bash
+inspect-robots run --instruction "joint 1을 +10 degree 돌려라" \
+  --policy ur7e_agent \
+  -P model=anthropic/claude-sonnet-5-5 -P wire=messages -P images=on_demand \
+  --embodiment ur7e
+```
+
+Run it from the repository root (the CLI reads `ANTHROPIC_API_KEY` from
+`./.env`). Press Enter at the readiness prompt to move home; the agent
+then calls `move_joints` at up to 8.1 deg/s, and any move that would
+take the tool tip out of the workspace box is refused before it starts
+([packages/inspect_robots_ur7e/README.md](packages/inspect_robots_ur7e/README.md)).
+
 ---
 
 ## How it fits together
@@ -116,7 +131,7 @@ the servo stops and the robot holds.
 flowchart TB
     subgraph entry["Entry points"]
         tools["LeRobot tools<br/>lerobot-teleoperate / record / replay"]
-        agent["Inspect Robots LLM agent<br/>(Phase 2, planned)"]
+        agent["Inspect Robots LLM agent<br/>ur7e_agent + ur7e embodiment"]
     end
     keyboard["ur7e_keyboard<br/>terminal teleoperator"]
     follower["<b>ur7e_follower</b><br/>LeRobot Robot class<br/>limits and safety checks"]
@@ -129,14 +144,13 @@ flowchart TB
 
     keyboard -- "absolute joint targets" --> tools
     tools -- "send_action / get_observation, 20 Hz" --> follower
-    agent -. "same interface" .-> follower
+    agent -- "workspace pre-check,<br/>send_action, 20 Hz" --> follower
     follower --> driver
     driver --> robot
     driver --> gripper
     cams -- "OpenCV, V4L2 backend" --> follower
 
     style follower fill:#fde68a,stroke:#b45309,color:#000
-    style agent stroke-dasharray: 5 5
 ```
 
 `ur7e_follower` is the single point every caller goes through, so the
@@ -211,17 +225,17 @@ flowchart LR
         A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
     end
     subgraph P2["Phase 2: LLM agent"]
-        B["B01-B10<br/>Inspect Robots adapter"]
+        B1["B01-B05<br/>reset, move, speed,<br/>range, table"] --> B["B06-B10<br/>wait, stop, record,<br/>pick-and-place, notes"]
     end
     subgraph P3["Phase 3: Integration"]
         C["C01-C04"]
     end
-    A3 == "gate: A11 passed" ==> B
+    A3 == "gate: A11 passed" ==> B1
     B == "gate: B09 baseline" ==> C
 
     classDef done fill:#bbf7d0,stroke:#15803d,color:#000
     classDef todo fill:#e5e7eb,stroke:#6b7280,color:#000
-    class A1,A2,A3 done
+    class A1,A2,A3,B1 done
     class B,C todo
 ```
 
@@ -238,8 +252,14 @@ flowchart LR
 | A09 | Protective stop mid-move, unlock, resume | PASS: loop alive, nothing sent while stopped |
 | A10 | Keyboard teleop over a terminal | PASS: J1 +10.0008 / -9.9976 / +0.0013 deg, 19.86 Hz |
 | A11 | Record one episode, replay it | PASS: 239 frames, replay end 0.0029 deg from the recording |
+| B01 | Agent run: reset to home, first observation | PASS: home within 0.0014 deg, state and 3 camera images |
+| B02 | "joint 1을 +10 degree 돌려라" | PASS: `move_joints`, +9.9992 deg, 3 LLM calls |
+| B03 | One joint 30 deg: waypoints and speed | PASS: 75 waypoints as computed, peak 8.23 deg/s (bound 9.0) |
+| B04 | Angle beyond the declared range | PASS: refused at the bound and the box, TCP always inside |
+| B05 | Target below the table | PASS: refused before execution, joints moved 0.004 deg |
 
-A10 and A11 type real key presses into a pseudo-terminal, the same
+B items use real `claude-sonnet-5-5` calls through the Inspect Robots
+CLI. A10 and A11 type real key presses into a pseudo-terminal, the same
 condition as an SSH session; only the joint 1 keys were exercised on
 the robot. The verification scripts are in [claude_test/](claude_test/).
 
@@ -265,7 +285,8 @@ flowchart LR
    uv pip install --python .venv/bin/python -r pyproject.toml \
      -e external/URRobotController \
      -e packages/lerobot_robot_ur7e \
-     -e packages/lerobot_teleoperator_ur7e_keyboard
+     -e packages/lerobot_teleoperator_ur7e_keyboard \
+     -e packages/inspect_robots_ur7e
    ```
    LeRobot finds the plugins by their distribution names
    (`lerobot_robot_*`, `lerobot_teleoperator_*`); nothing is patched.
@@ -284,9 +305,10 @@ The robot runs in remote control mode at 192.168.1.238 (PolyScope
 |---|---|
 | [`packages/lerobot_robot_ur7e/`](packages/lerobot_robot_ur7e/README.md) | `ur7e_follower` robot class: features, limits, safety checks |
 | [`packages/lerobot_teleoperator_ur7e_keyboard/`](packages/lerobot_teleoperator_ur7e_keyboard/README.md) | `ur7e_keyboard` teleoperator and the `ur7e-keys` pipe |
+| [`packages/inspect_robots_ur7e/`](packages/inspect_robots_ur7e/README.md) | Inspect Robots `ur7e` embodiment, `ur7e_agent` policy, workspace guard |
 | [`external/URRobotController/`](https://github.com/coport-uni/URRobotController) | Hardware driver submodule: RTDE, servoJ session, gripper, Dashboard |
 | [`scripts/camera/`](scripts/camera/README.md) | HikVision RTSP -> v4l2loopback (`top_left`, `top_right`, `top_mid`) |
-| [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11) |
+| [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11, B01-B10) |
 | [`docs/verification/`](docs/verification/README.md) | Evidence photos and measured results per test |
 | [`docs/UR7e_LeRobot_agent_개발사양서.md`](docs/UR7e_LeRobot_agent_개발사양서.md) | Development specification (Korean) |
 | `ToDo.md` | Task history |

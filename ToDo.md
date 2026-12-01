@@ -132,3 +132,44 @@ examples first, with flowcharts and other visuals.
       verification logs; run the Python example on the robot
 - [x] Link the package READMEs and `docs/verification/README.md`
 - [ ] Then continue with Phase 2
+- [x] Then continue with Phase 2 (tracked as Task 6)
+
+## Task 6 — Phase 2: `inspect_robots_ur7e` embodiment adapter (2026-12-01)
+
+User request: continue development after Phase 1 (spec §3). Draft;
+decisions below need the user's answer before code that moves the
+robot is written.
+
+- [x] Read the inspect-robots 1.0.0 / inspect-robots-agent 0.30.0
+      embodiment, guard, registry and agent interpolation source
+- [x] Decide with the user: home pose, declared joint working range
+      (sets agent speed), workspace box and table height (layer 3),
+      UR controller safety plane (layer 5), LLM model, API key
+      rotated + spending limit set (spec §3.5 key rules)
+- [x] `packages/inspect_robots_ur7e`: embodiment `ur7e` wrapping
+      `ur7e_follower` (spec §3.3), `inspect_robots.embodiments` entry
+      point, `DEVICE_SLOTS` for the cameras, operator-ready check in
+      `reset`, `contribute_guards` workspace-box guard via FK (§3.5)
+- [x] `assert_embodiment_conformant` for the declaration only
+- [ ] B01-B10 on the real UR7e with real LLM calls, evidence in
+      `docs/verification/<date>_Bxx/`
+- [x] B01-B05 PASS on the final code (first PR); B03 led to the
+      0.09 agent speed (user decision), B05 to rounded bounds
+- [ ] B06-B10 (wait, stop, delivered frames/state, pick-and-place,
+      notes audit)
+- [ ] Package README, root README update, spec notes, PR
+
+### Task 6 decisions (2026-12-01, user)
+- Home = the current pose J [27.30, -92.27, -72.03, -81.83, 91.21,
+  2.84] deg; declared joint range home +/-45 deg (agent 9 deg/s at
+  `max_speed_frac` 0.1), gripper 0..100
+- Workspace box (base frame, TCP): x 0.30..0.85, y -0.15..0.45,
+  z 0.10..0.70 m; robot base assumed on the table surface (z = 0)
+- Model `anthropic/claude-sonnet-5-5`; key rotated and spending limit
+  set (user); no controller safety plane (layers 1-4 + operator)
+- Findings: agent waypoints are linear (`np.linspace`); the Anthropic
+  native wire needs `-P wire=messages`; guards see single waypoints,
+  so "reject before execution" (B05) uses the agent's programmatic
+  `pre_check` hook through a `ur7e_agent` policy entry point, with a
+  per-waypoint guard as backstop. Analytic UR FK (DH + 0.18 m TCP)
+  matches the controller FK within 1.57 mm over 20 poses
