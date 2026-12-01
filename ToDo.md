@@ -32,3 +32,59 @@ submodule so upstream rule and hook updates can be pulled.
       (pinned to `main` @ 4390147)
 - [x] GitHub issue update — progress noted on #1
 - [ ] Commit, push, and open a PR — pending user approval
+
+## Task 3 — UR7e LeRobot + LLM agent integration (DRAFT, awaiting approval)
+
+### Background
+User request (2026-12-01): read `docs/UR7e_LeRobot_agent_개발사양서.md`
+and `docs/UR7e_LeRobot_agent_대화정리.md` and start development.
+Fixed by the user (handoff §2): LeRobot 0.7.0, Python only, every
+command goes through `ur7e_follower.send_action`, no mock or fake
+tests — real-robot verification only, back up before editing, never
+delete files (move unused ones aside).
+
+### Environment check (2026-12-01)
+- Python 3.12.3 and uv present; lerobot and ur_rtde not installed
+- Controller Dashboard port 192.168.1.238:29999 reachable from here
+- No `/dev/video*` in this container — camera-based motion checks
+  need the RTSP to v4l2loopback setup first (spec §2.5)
+- Local `/workspace/URrobotController` at `e21a114` (matches handoff)
+
+### Phase 0 — Repository scaffolding
+- [ ] Commit `docs/` specs (after review; repo is public)
+- [ ] Python 3.12 environment pinned: lerobot==0.7.0, ur_rtde,
+      inspect-robots==1.0.0, inspect-robots-agent==0.30.0
+- [ ] Package layout for `lerobot_robot_ur7e`,
+      `lerobot_teleoperator_ur7e_keyboard`, `inspect_robots_ur7e`
+
+### Phase 1a — URRobotController servo path (in that repo, own PR)
+- [ ] Confirm ur_rtde `servoJ`, `servoStop`, `setWatchdog`,
+      `getInverseKinematics` signatures from docs, not memory
+- [ ] `servo_j`, `servo_stop`, command watchdog,
+      `unlock_protective_stop`, public IK/FK, gripper worker
+- [ ] Hardware run (operator present): hold 60 s (A02), joint 1
+      ±10 deg and back (A03) — console output kept for the PR
+
+### Phase 1b — `ur7e_follower` Robot class and keyboard teleop
+- [ ] Robot class per spec §2.2 (7-dim joint/gripper, limits,
+      start-error check, step clip, last-good observation)
+- [ ] `ur7e_keyboard` teleoperator (evdev backend)
+- [ ] External cameras `top_left`, `top_right` (spec §2.5)
+- [ ] A01–A11 on the real UR7e
+
+### Phase 2 — `inspect_robots_ur7e` embodiment adapter
+- [ ] Adapter per spec §3.3, workspace-box guard (§3.5)
+- [ ] B01–B10 with real LLM calls
+
+### Phase 3 — Integration
+- [ ] C01–C04
+
+### Decisions (2026-12-01)
+- Plan approved as drafted
+- Hardware verification may run without per-run confirmation (user:
+  the cell is safe)
+- New packages live in this repo under `packages/` (uv workspace)
+- URRobotController referenced as a submodule under `external/`
+- Cameras: reuse the FR5ControllerVLA HikVision setup (.218/.219/.220,
+  RTSP channel 02); credentials moved to the gitignored `.env`.
+  RTSP frame grab from all three verified, 640 x 480
