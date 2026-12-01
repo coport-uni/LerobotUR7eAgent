@@ -298,3 +298,8 @@ summarize the three Haiku trials in a table, leave the lamp lying.
 - [x] `README.md` in the Haiku series folder: 3-trial table, all FAIL
 - [x] B10 audit also reads the B09 `trialNN/` transcripts; final rerun
       recorded as FAIL (3 `take_pic` without a note)
+
+### Task 6g — table of all ten B09 trials (2026-12-01, branch feature/agent-b09, issue #13)
+User request: record the ten B09 trials (7 Sonnet + 3 Haiku) in one table.
+- [x] "All ten B09 trials" table in the B09 comparison README: result,
+      how it ended, calls, time, proximity, stage, stops, cost
