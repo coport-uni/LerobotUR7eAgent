@@ -319,4 +319,4 @@ hold RTDE control (spec 2.2 rule 1).
 - [x] C04: observation at the same pose from both paths; keys, units,
       values and camera frames compared
 - [x] READMEs, verification index
-- [ ] PR
+- [x] PR #26 (stacked on PR #22)
