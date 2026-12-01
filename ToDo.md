@@ -268,3 +268,8 @@ gave up after ~4 min; the operator released it on the pendant.
 - [ ] Re-measure the lamp position (stops and agent camera estimates
       suggest it is nearer the base than (0.57, 0.40)), then B09 trials
       2-3 at 80 calls, auto_recover without a limit
+- [x] verify_agent.py b09: `B09_FIRST` env to continue a stopped
+      series (direction follows the trial number); trials 2-3 started
+- [x] Lamp position corrected to (0.52, 0.37) m in `analyze_b09.py`
+      from the attempt-4 trial 2 grasp (the locate_lamp.py hover estimate
+      (0.57, 0.40) was 6 cm off from camera parallax)
