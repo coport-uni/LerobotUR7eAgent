@@ -33,7 +33,8 @@ The TCP pose is not observed; use `robot.get_tcp_pose()`.
    `robot.stop_report` (`active`, `status`, `stops`, `recoveries`,
    `note`). With `--robot.auto_recover=true` a `PROTECTIVE_STOP` (never
    an emergency or safeguard stop) is unlocked, retried at most once
-   per second, at most `max_recoveries` (3) times per connection; the
+   per second, without a limit by default (`max_recoveries=0`, each
+   unlock counted; a positive value caps them per connection); the
    step clip then restarts from the measured pose.
 2. First action after `connect()` must be within `max_start_error`
    (5 deg) of the robot, otherwise `StartPoseError`.

@@ -143,7 +143,8 @@ class Ur7eEmbodiment(EmbodimentBase):
         auto_recover: Unlock a protective stop and continue (the
             follower's ``auto_recover``); off by default, so a stop
             waits for the operator.
-        max_recoveries: Most automatic unlocks per trial.
+        max_recoveries: Most automatic unlocks per trial; 0 (default)
+            means no limit, each unlock is counted and reported.
     """
 
     DEVICE_SLOTS = (
@@ -164,7 +165,7 @@ class Ur7eEmbodiment(EmbodimentBase):
         robot_id: str = "bench",
         tcp_z_low: float = 0.10,
         auto_recover: bool = False,
-        max_recoveries: int = 3,
+        max_recoveries: int = 0,
     ) -> None:
         self.home_deg = _parse_home(str(home_deg))
         self.workspace = Workspace(z_low=float(tcp_z_low))

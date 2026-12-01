@@ -361,7 +361,8 @@ class Ur7eFollower(Robot):
         While stopped, the Dashboard safety status is re-read once per
         ``unlock_retry_interval_s`` (it trails the RTDE flag, so the
         first read waits one interval). Only ``PROTECTIVE_STOP`` is
-        unlocked, at most ``max_recoveries`` times per connection.
+        unlocked; a positive ``max_recoveries`` caps the unlocks per
+        connection, 0 only counts them.
         """
         assert self.driver is not None
         report = self.stop_report
@@ -404,7 +405,7 @@ class Ur7eFollower(Robot):
                 "release it"
             )
             return False
-        if report.recoveries >= cap:
+        if cap > 0 and report.recoveries >= cap:
             report.note = (
                 f"{report.status}; {cap} automatic unlocks used, the "
                 "operator must release it"
@@ -420,8 +421,7 @@ class Ur7eFollower(Robot):
         report.active = False
         report.recoveries += 1
         report.note = (
-            f"protective stop unlocked automatically "
-            f"({report.recoveries}/{cap})"
+            f"protective stop unlocked automatically (#{report.recoveries})"
         )
         logger.warning("%s: %s", self, report.note)
         return True

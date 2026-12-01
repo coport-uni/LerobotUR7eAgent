@@ -28,13 +28,15 @@ inspect-robots run --instruction "joint 1을 +10 degree 돌려라" \
   (`"j1,j2,j3,j4,j5,j6"` in degrees), `range_deg` (default 45),
   `top_left` / `top_right` / `top_mid` (video devices),
   `operator_gate` (default true), `tcp_z_low` (default 0.10 m),
-  `auto_recover` (default false) and `max_recoveries` (default 3).
+  `auto_recover` (default false) and `max_recoveries` (default 0 = no
+  limit).
 - Controller stops: the embodiment reports a stop to the agent as a
   `controller:` line under the state (`extra["motion_report"]`). With
   `-E auto_recover=true` the follower unlocks a `PROTECTIVE_STOP` (never
-  an emergency or safeguard stop) up to `max_recoveries` times per
-  trial. After any release the arm holds where it stopped for the rest
-  of the interrupted move, and at the agent's next call (a gap of 1 s or
+  an emergency or safeguard stop) every time by default and counts the
+  unlocks; a positive `max_recoveries` caps them per trial. After any
+  release the arm holds where it stopped for the rest of the
+  interrupted move, and at the agent's next call (a gap of 1 s or
   more between steps) slews to the new target no faster than the agent
   speed (0.405 deg per tick), because joints the agent does not name
   still hold the pre-stop setpoint.

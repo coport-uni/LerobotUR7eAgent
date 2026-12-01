@@ -254,3 +254,17 @@ gave up after ~4 min; the operator released it on the pendant.
       pre-stop setpoint); `MotionError` racing the stop flag; Dashboard
       status lag; pendant release needs `release_motion()`
 - [ ] B09 rerun with `-E auto_recover=true` (80 calls x3)
+- [x] verify_agent.py b09: pass `-E auto_recover=true`, strip ANSI
+      codes before reading the outcome (trial 1 recorded None), record
+      `controller_stops` / `auto_unlocks` per trial
+- [ ] Compare 40-call vs 80-call series (proximity, stages) with
+      `analyze_b09.py`; docs, PR (Refs #13, #21)
+- [x] User decision during the B09 rerun: no limit on automatic
+      unlocks, count only (`max_recoveries` default 0 = no limit, a
+      positive value still caps); re-verified 6/6 on the robot
+- [x] B09 attempt 4 trial 1 (80 calls, auto_recover, cap 3 then):
+      4 stops, 3 unlocks, the 4th left for the operator; series stopped.
+      Cleared with `locate_lamp.py unstick` (unlock, lift 10 cm, home)
+- [ ] Re-measure the lamp position (stops and agent camera estimates
+      suggest it is nearer the base than (0.57, 0.40)), then B09 trials
+      2-3 at 80 calls, auto_recover without a limit

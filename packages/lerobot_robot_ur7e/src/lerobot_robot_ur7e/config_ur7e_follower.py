@@ -43,9 +43,10 @@ class Ur7eFollowerConfig(RobotConfig):
             default: the operator should inspect the cause first. Only
             a stop the controller reports as ``PROTECTIVE_STOP`` is
             unlocked, never an emergency or safeguard stop.
-        max_recoveries: Most automatic unlocks per connection. A stop
-            that keeps recurring (the arm pressing into an obstacle)
-            then stays for the operator.
+        max_recoveries: Most automatic unlocks per connection; 0 (the
+            default, user decision 2026-12-01) means no limit, every
+            unlock is only counted in ``stop_report``. A positive value
+            leaves a stop that keeps recurring for the operator.
         cameras: LeRobot camera configs, keyed by the short camera
             name used in observations (for example ``top_left``).
     """
@@ -73,7 +74,7 @@ class Ur7eFollowerConfig(RobotConfig):
 
     gripper_enabled: bool = True
     auto_recover: bool = False
-    max_recoveries: int = 3
+    max_recoveries: int = 0
     cameras: dict[str, CameraConfig] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

@@ -1,9 +1,9 @@
 # Purpose: issue #21 on the real UR7e. Triggers controller protective stops
 # (ur_rtde triggerProtectiveStop, as URRobotController V8 does) while the
 # follower streams a slow joint-1 sweep at home, and checks:
-#   S1 follower auto_recover=True: stop seen, unlocked, motion resumes,
-#      step clip restarts from the measured pose (no jump);
-#   S2 max_recoveries: the stop after the cap stays for the operator;
+#   S1 follower auto_recover=True, no limit (default): every stop unlocked
+#      and counted, motion resumes, no jump;
+#   S2 an explicit max_recoveries cap leaves the next stop for the operator;
 #   S3 auto_recover=False: not unlocked; a release from elsewhere is
 #      detected and motion resumes;
 #   S4 embodiment: the agent-facing `controller:` line in
@@ -126,13 +126,14 @@ def sweep(robot, label, stops_at, duration_s=run_s):
     return r, max_jump, travel_after_stop
 
 
-def follower(auto_recover, max_recoveries=3):
+def follower(auto_recover, **overrides):
+    # Only explicit overrides: S1 must exercise the library default.
     cfg = Ur7eFollowerConfig(
         ip_address=robot_ip,
         id="bench",
         gripper_enabled=False,
         auto_recover=auto_recover,
-        max_recoveries=max_recoveries,
+        **overrides,
     )
     robot = Ur7eFollower(cfg)
     robot.connect()
@@ -143,16 +144,27 @@ def main():
     results = {}
     lift_and_home()
 
-    # S1 + S2: auto_recover with a cap of 2; the third stop must stay.
-    robot = follower(True, max_recoveries=2)
+    # S1: default (no limit, user decision): four stops, four unlocks.
+    robot = follower(True)
     try:
-        stops = [stop_at_s, 5.0, 8.0]
-        r, jump, travel = sweep(robot, "S1/S2 auto", stops, duration_s=12.0)
-        results["S1 unlocked twice, motion resumed, no jump"] = (
-            r.recoveries == 2 and jump <= jump_limit_deg and travel > 1.0
+        stops = [stop_at_s, 5.0, 8.0, 11.0]
+        r, jump, travel = sweep(robot, "S1 auto, no limit", stops, 14.0)
+        results["S1 every stop unlocked and counted, no jump"] = (
+            r.stops == 4
+            and r.recoveries == 4
+            and not r.active
+            and jump <= jump_limit_deg
+            and travel > 1.0
         )
-        results["S2 third stop kept for the operator"] = (
-            r.stops == 3 and r.active and "operator" in r.note
+    finally:
+        robot.disconnect()
+
+    # S2: an explicit cap of 1 leaves the second stop for the operator.
+    robot = follower(True, max_recoveries=1)
+    try:
+        r, _, _ = sweep(robot, "S2 cap 1", [1.0, 4.0], duration_s=6.0)
+        results["S2 optional cap keeps the stop after it"] = (
+            r.stops == 2 and r.recoveries == 1 and r.active
         )
         # Clean up the capped stop the way the operator would.
         time.sleep(1.0)
