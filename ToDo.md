@@ -361,3 +361,19 @@ the outcomes there.
 - [x] Every number checked against the verification docs; diagrams
       re-rendered (`claude_test/render_mermaid.py`, 0 clipped)
 - [x] PR #28, merged to main
+
+## Task 12 — B09 pass video, README GIF, larger photo text (2026-12-01, branch docs/b09-video)
+
+User request: a ~1 min sped-up video of the successful B09 trial for a
+presentation, text 18 pt or larger, one line per scene saying what
+happens; the same success as a GIF at the top of the README instead of
+the photo; text in the README photos 18 pt or larger.
+- [x] `claude_test/make_b09_video.py`: scene list from the RTDE log and
+      the agent's moves, 1920x1080 mp4 about 60 s, captions >= 36 px
+      (18 pt on a full-screen 1080p slide), and a README GIF
+- [x] README: the GIF at the top; the A10 keyboard strip moves to the
+      keyboard section
+- [x] README photo strips (A10, A11, B09) rebuilt so their text is at
+      least 24 px (18 pt) at GitHub's ~830 px column width
+- [x] Check frames, durations, file sizes
+- [x] PR #30, merged to main
