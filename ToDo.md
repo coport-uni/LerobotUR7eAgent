@@ -303,3 +303,12 @@ summarize the three Haiku trials in a table, leave the lamp lying.
 User request: record the ten B09 trials (7 Sonnet + 3 Haiku) in one table.
 - [x] "All ten B09 trials" table in the B09 comparison README: result,
       how it ended, calls, time, proximity, stage, stops, cost
+
+### Task 6h — B09 as three series of three, B10 confirmed (2026-12-01, branch feature/agent-b09, issue #13)
+User decisions: `take_pic` without a note counts, so B10 is FAIL; the
+interrupted trial 3 counts as a failure (1 pass, 9 fail of ten); drop
+the first Sonnet 80-call trial (no stop recovery) and report three
+series of three: Sonnet 40, Sonnet 80, Haiku 80.
+- [x] Three-by-three table and per-series summary in the B09
+      comparison README; README and verification index updated
+- [ ] Merge PRs #22, #26, #24 into main (user request)
