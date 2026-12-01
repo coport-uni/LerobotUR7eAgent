@@ -4,3 +4,7 @@
 [submodule "external/URRobotController"]
 	path = external/URRobotController
 	url = https://github.com/coport-uni/URRobotController.git
+[submodule "external/lerobot"]
+	path = external/lerobot
+	url = https://github.com/huggingface/lerobot.git
+	shallow = true

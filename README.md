@@ -285,6 +285,7 @@ The robot runs in remote control mode at 192.168.1.238 (PolyScope
 | [`packages/lerobot_robot_ur7e/`](packages/lerobot_robot_ur7e/README.md) | `ur7e_follower` robot class: features, limits, safety checks |
 | [`packages/lerobot_teleoperator_ur7e_keyboard/`](packages/lerobot_teleoperator_ur7e_keyboard/README.md) | `ur7e_keyboard` teleoperator and the `ur7e-keys` pipe |
 | [`external/URRobotController/`](https://github.com/coport-uni/URRobotController) | Hardware driver submodule: RTDE, servoJ session, gripper, Dashboard |
+| [`external/lerobot/`](https://github.com/huggingface/lerobot/tree/v0.7.0) | LeRobot v0.7.0 source for reading (shallow submodule); the venv installs the identical, unmodified PyPI wheel |
 | [`scripts/camera/`](scripts/camera/README.md) | HikVision RTSP -> v4l2loopback (`top_left`, `top_right`, `top_mid`) |
 | [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11) |
 | [`docs/verification/`](docs/verification/README.md) | Evidence photos and measured results per test |

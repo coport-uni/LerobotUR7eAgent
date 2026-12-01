@@ -132,3 +132,14 @@ examples first, with flowcharts and other visuals.
       verification logs; run the Python example on the robot
 - [x] Link the package READMEs and `docs/verification/README.md`
 - [ ] Then continue with Phase 2
+
+## Task 7 — LeRobot 0.7.0 as a reference submodule (2026-12-01)
+
+User request: add the LeRobot 0.7 repository under `external/` as a
+git submodule.
+
+- [x] `external/lerobot` submodule pinned to tag `v0.7.0`
+      (410c095), shallow, for reading the source; the venv keeps the
+      unmodified PyPI `lerobot==0.7.0` (plugin approach unchanged)
+- [x] Verify the pinned source matches the installed PyPI package
+- [x] Note it in CLAUDE.md and the README layout table
