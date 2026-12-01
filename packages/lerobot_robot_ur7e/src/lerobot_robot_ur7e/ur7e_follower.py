@@ -6,11 +6,16 @@ that VLA policies, teleoperation and the LLM agent pass the same checks
 (spec section 2.1, principle 2).
 """
 
+import fcntl
 import logging
 import math
+import os
+import sys
 import time
 from dataclasses import dataclass
 from functools import cached_property
+from pathlib import Path
+from typing import TextIO
 
 from lerobot.cameras import make_cameras_from_configs
 from lerobot.lerobot_types import RobotAction, RobotObservation
@@ -80,6 +85,10 @@ class StartPoseError(ValueError):
     """The first action after connecting is too far from the robot."""
 
 
+class RobotBusyError(ConnectionError):
+    """Another follower on this host holds the robot."""
+
+
 class Ur7eFollower(Robot):
     """UR7e as a position-action LeRobot robot.
 
@@ -107,6 +116,7 @@ class Ur7eFollower(Robot):
         self._last_warning: dict[str, float] = {}
         self.stop_report = StopReport()
         self._last_unlock_attempt = 0.0
+        self._lock_file: TextIO | None = None
 
     # -- features -------------------------------------------------------
 
@@ -162,9 +172,57 @@ class Ur7eFollower(Robot):
             calibrate: Ignored; kept for the ``Robot`` interface.
 
         Raises:
+            RobotBusyError: If another follower on this host (a
+                ``lerobot-*`` tool or the LLM agent) holds the robot.
+                Only one may own RTDE control (spec 2.2), and a second
+                control client would cut off the first mid-motion, so
+                the newcomer is refused before it opens any connection.
             ModeConflictError: If the pendant is in local control.
             ConnectionFailedError: If RTDE or the Dashboard is down.
         """
+        self._lock_file = self._take_robot_lock()
+        try:
+            self._connect_driver()
+        except BaseException:
+            self._release_robot_lock()
+            raise
+        logger.info("%s connected", self)
+
+    def _take_robot_lock(self) -> TextIO:
+        """Hold this robot's lock file for the life of the connection.
+
+        ``flock`` is released by the kernel when the process exits, so a
+        crashed run never leaves the robot locked.
+        """
+        lock_path = (
+            Path(self.config.lock_dir)
+            / f"ur7e_follower_{self.config.ip_address}.lock"
+        )
+        handle = lock_path.open("a+")
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            handle.seek(0)
+            owner = handle.read().strip() or "an unknown process"
+            handle.close()
+            raise RobotBusyError(
+                f"{self.config.ip_address} is held by another "
+                f"ur7e_follower ({owner}); only one may drive the robot, "
+                "stop that one first"
+            ) from None
+        handle.seek(0)
+        handle.truncate()
+        handle.write(f"pid {os.getpid()}, {Path(sys.argv[0]).name}")
+        handle.flush()
+        return handle
+
+    def _release_robot_lock(self) -> None:
+        if self._lock_file is not None:
+            fcntl.flock(self._lock_file, fcntl.LOCK_UN)
+            self._lock_file.close()
+            self._lock_file = None
+
+    def _connect_driver(self) -> None:
         driver = URRobotController(
             self.config.ip_address,
             rtde_frequency=self.config.rtde_frequency,
@@ -199,7 +257,6 @@ class Ur7eFollower(Robot):
         self.stop_report = StopReport()
         if self.config.gripper_enabled:
             self._last_gripper_percent = self._read_gripper_percent()
-        logger.info("%s connected", self)
 
     @check_if_not_connected
     def disconnect(self) -> None:
@@ -212,6 +269,7 @@ class Ur7eFollower(Robot):
             for cam in self.cameras.values():
                 if cam.is_connected:
                     cam.disconnect()
+            self._release_robot_lock()
         logger.info("%s disconnected", self)
 
     # -- observation ----------------------------------------------------

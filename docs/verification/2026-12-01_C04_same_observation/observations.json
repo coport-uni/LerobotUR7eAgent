@@ -1,0 +1,52 @@
+{
+  "lerobot_state_names": [
+    "joint1.pos",
+    "joint2.pos",
+    "joint3.pos",
+    "joint4.pos",
+    "joint5.pos",
+    "joint6.pos",
+    "gripper.pos"
+  ],
+  "agent_state_key": "joint_pos",
+  "agent_state_labels": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6",
+    "gripper"
+  ],
+  "lerobot_state": [
+    27.30018424987793,
+    -92.26950073242188,
+    -72.02833557128906,
+    -81.8307113647461,
+    91.20997619628906,
+    2.8395965099334717,
+    4.065040588378906
+  ],
+  "agent_state": [
+    27.301975367380763,
+    -92.26878759082037,
+    -72.02993189252552,
+    -81.83023401435455,
+    91.21106334621312,
+    2.8395973596930872,
+    4.0650406504065035
+  ],
+  "rtde_deg": [
+    27.301082320146783,
+    -92.2708093268147,
+    -72.0305329491725,
+    -81.8300282549058,
+    91.21066036505209,
+    2.841377904632345
+  ],
+  "images": [
+    "top_left: agent (480, 640, 3) uint8, LeRobot (480, 640, 3) uint8, changed 0.00%",
+    "top_right: agent (480, 640, 3) uint8, LeRobot (480, 640, 3) uint8, changed 0.10%",
+    "top_mid: agent (480, 640, 3) uint8, LeRobot (480, 640, 3) uint8, changed 0.01%"
+  ]
+}

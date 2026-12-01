@@ -1,0 +1,41 @@
+INFO 2026-12-01 09:31:34 t_replay.py:108 {'dataset': {'episode': 0,
+             'fps': 20,
+             'repo_id': 'local/ur7e_a11',
+             'root': '/tmp/ur7e_a11_dataset_20261201_043309'},
+ 'play_sounds': False,
+ 'robot': {'auto_recover': False,
+           'calibration_dir': None,
+           'cameras': {},
+           'command_timeout_s': 0.5,
+           'control_hz': 20.0,
+           'gripper_enabled': True,
+           'id': 'bench',
+           'ip_address': '192.168.1.238',
+           'joint_limits_lower': [-360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0],
+           'joint_limits_upper': [360.0, 360.0, 360.0, 360.0, 360.0, 360.0],
+           'lock_dir': '/tmp',
+           'max_recoveries': 0,
+           'max_relative_target': 1.0,
+           'max_start_error': 5.0,
+           'polyscope_x': False,
+           'rtde_frequency': 125.0,
+           'servo_gain': 300.0,
+           'servo_lookahead': 0.1,
+           'use_ext_urcap': False}}
+INFO 2026-12-01 09:31:34 follower.py:189 bench Ur7eFollower connected
+INFO 2026-12-01 09:31:34 ls/utils.py:151 Replaying episode
+INFO 2026-12-01 09:31:46 le_timer.py:617 Cadence summary — whole run · target 20 Hz (50.0 ms budget per tick): 239 ticks, 238 judged
+  effective cadence: 19.84 Hz over 12.0 s measured
+  ticks over the 50.0 ms work budget: 0/238 (0.0%) — work mean 1.1 ms, worst 2.2 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 1
+  loop-body steps (share of measured work):
+    read_frame  mean   0.23 ms · worst   0.69 ms ·  14.3% of work · 239 calls
+    observe     mean   0.74 ms · worst   1.17 ms ·  46.1% of work · 239 calls
+    send        mean   0.59 ms · worst 117.27 ms ·  36.7% of work · 239 calls
+  pacing headroom: 48.8 ms slept per tick on average (max 49.5 ms) — near zero means the loop is saturated
+INFO 2026-12-01 09:31:48 follower.py:273 bench Ur7eFollower disconnected

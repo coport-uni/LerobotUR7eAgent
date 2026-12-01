@@ -28,8 +28,10 @@ inspect-robots run --instruction "joint 1을 +10 degree 돌려라" \
   (`"j1,j2,j3,j4,j5,j6"` in degrees), `range_deg` (default 45),
   `top_left` / `top_right` / `top_mid` (video devices),
   `operator_gate` (default true), `tcp_z_low` (default 0.10 m),
-  `auto_recover` (default false) and `max_recoveries` (default 0 = no
-  limit).
+  `auto_recover` (default false), `max_recoveries` (default 0 = no
+  limit) and `joint_limits_lower` / `joint_limits_upper` (six
+  comma-separated degrees, passed to the follower like LeRobot's
+  `--robot.joint_limits_upper`; empty = the follower default).
 - Controller stops: the embodiment reports a stop to the agent as a
   `controller:` line under the state (`extra["motion_report"]`). With
   `-E auto_recover=true` the follower unlocks a `PROTECTIVE_STOP` (never

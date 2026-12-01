@@ -298,3 +298,25 @@ summarize the three Haiku trials in a table, leave the lamp lying.
 - [x] `README.md` in the Haiku series folder: 3-trial table, all FAIL
 - [x] B10 audit also reads the B09 `trialNN/` transcripts; final rerun
       recorded as FAIL (3 `take_pic` without a note)
+
+## Task 10 — Spec §4 integration checks C01-C04 (2026-12-01, branch feature/integration-c)
+
+User request: run the C stage in the current state (lamp left lying,
+no object needed). Both paths share one `ur7e_follower`; only one may
+hold RTDE control (spec 2.2 rule 1).
+- [x] Follower: refuse `connect()` while another process holds the
+      robot (per-host `flock` lock, released on disconnect or exit)
+- [x] Embodiment: pass `joint_limits_lower` / `joint_limits_upper` to
+      the follower, so both paths can share one limit (C03)
+- [x] `claude_test/verify_integration.py` c01-c04, evidence in
+      `docs/verification/2026-12-01_C0N_*/`
+- [x] C01: `lerobot-replay` of the A11 episode, then at once the B02
+      instruction through the agent; frames, mp4, no reconnect error
+- [x] C02: start the other path while one runs (both orders); refused
+      at start, the running one unaffected
+- [x] C03: J1 target home+25 deg with a follower limit of home+15 from
+      `lerobot-teleoperate` and from the agent; same stop position
+- [x] C04: observation at the same pose from both paths; keys, units,
+      values and camera frames compared
+- [x] READMEs, verification index
+- [ ] PR
