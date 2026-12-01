@@ -118,3 +118,17 @@ GitHub, including the ones taken from now on.
 - [x] Review every photo before publishing (public repository)
 - [x] `claude_test/check_lerobot_cameras.py` saves into
       `docs/verification/<date>_camera_check/`; re-run verified
+
+## Task 5 — Root README for Phase 1 (2026-12-01)
+
+User request: reflect the Phase 1 (A01-A11) work in the main README;
+examples first, with flowcharts and other visuals.
+
+- [x] Root `README.md`: quick-start examples at the top (teleoperate,
+      record, replay, Python API), then demo photos, architecture and
+      data-flow diagrams (Mermaid), `send_action` safety pipeline,
+      verification status A01-A11, roadmap, setup, repository layout
+- [x] Check every command and number against the code and the
+      verification logs; run the Python example on the robot
+- [x] Link the package READMEs and `docs/verification/README.md`
+- [ ] Then continue with Phase 2
