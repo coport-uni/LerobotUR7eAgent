@@ -11,7 +11,7 @@ another container. Each server gets its own `uv` environment.
 | Server | Port | Status |
 |---|---|---|
 | SAM3 `/segment` | 17042 | Working (spec B2) |
-| Contact-GraspNet `/plan` | 17044 | Not yet (spec B3) |
+| Contact-GraspNet `/plan` | 17044 | Working on saved scenes; live RealSense check pending (spec B3) |
 
 Ports 17046 and 17048 are spare. The servers have no authentication;
 keep them on the lab network.
@@ -19,33 +19,29 @@ keep them on the lab network.
 ## One-time setup on the GPU container
 
 Only `/workspace` survives a container restart, so every tool, cache
-and environment lives there. `/workspace/capx_env.sh` sets the paths:
+and environment lives there. From a fresh clone:
 
 ```bash
-export PATH=/workspace/.local/bin:$PATH
-export UV_PYTHON_INSTALL_DIR=/workspace/.uv/python
-export UV_CACHE_DIR=/workspace/.uv/cache
-export UV_TOOL_DIR=/workspace/.uv/tools
-export UV_PYTHON_BIN_DIR=/workspace/.local/bin
-export HF_HOME=/workspace/.cache/huggingface
+git clone https://github.com/coport-uni/LerobotUR7eAgent.git \
+    /workspace/LerobotUR7eAgent
+bash /workspace/LerobotUR7eAgent/perception/setup.sh
 ```
 
-1. Install `uv` from its release binary into `/workspace/.local/bin`
-   (the container has no `pip`), checking the published SHA-256.
-2. `uv python install 3.12`.
-3. Clone this repository into `/workspace/LerobotUR7eAgent` and fetch
-   only the submodules the servers need:
-   ```bash
-   git submodule update --init external/cap-x
-   git -C external/cap-x submodule update --init --depth 1 \
-       capx/third_party/sam3
-   ```
-4. Put a read token of an account with access to `facebook/sam3` in
-   `$HF_HOME/token` (mode 600). The checkpoint (`sam3.pt`, 3.3 GB) is
-   downloaded on first load.
-5. `cd perception/sam3 && uv sync`.
+`setup.sh` is idempotent and does:
 
-CaP-X declares Python 3.10-3.12, so both servers use Python 3.12.
+1. writes `/workspace/capx_env.sh` (PATH, `UV_*` directories and
+   `HF_HOME` under `/workspace`) unless it exists;
+2. installs `uv` from its release tarball into `/workspace/.local/bin`
+   after checking the published SHA-256 (the container has no `pip`);
+3. `uv python install 3.12` (CaP-X declares Python 3.10-3.12);
+4. fetches only `external/cap-x` and its `sam3` and
+   `contact_graspnet_pytorch` submodules (shallow);
+5. `uv sync --frozen` in `perception/sam3` and `perception/graspnet`.
+
+SAM3 also needs a read token of an account with access to
+`facebook/sam3` in `$HF_HOME/token` (mode 600); `setup.sh` only warns
+when it is missing. The checkpoint (`sam3.pt`, 3.3 GB) is downloaded on
+first load. The Contact-GraspNet weights ship inside its repository.
 
 ## Run
 
@@ -55,11 +51,22 @@ CaP-X declares Python 3.10-3.12, so both servers use Python 3.12.
 
 Servers bind `0.0.0.0` (override with `PERCEPTION_HOST`), log to
 `/workspace/logs/perception/<name>.log` and write a pid file next to
-it. A server whose pid is still alive is left alone. SAM3 takes about
-85 s to load.
+it. A server whose pid is still alive is left alone, so after a
+restart the same command brings both back. SAM3 takes about 85 s to
+load.
 
-`perception/sam3/check_load.py` loads the model once without the
-server and prints load time and GPU memory.
+GraspNet starts through `perception/graspnet/serve.py`, not the CaP-X
+script directly: `contact_graspnet_pytorch/data.py` imports its
+training-time scene renderer (pyrender, then pyglet, which needs X11 or
+EGL) at module level, and the GPU container has neither. `serve.py`
+puts a stand-in renderer module in place (it raises if anything builds
+it; the server never does) and then runs the unmodified CaP-X script.
+`numpy` stays below 2.4 because the model calls `np.in1d`.
+
+`perception/sam3/check_load.py` and `perception/graspnet/check_load.py`
+load each model once without the server and print load time and GPU
+memory; the GraspNet one also plans on the scene that ships with the
+model.
 
 ## Measured (2026-12-10, RTX 3090)
 
@@ -67,13 +74,17 @@ server and prints load time and GPU memory.
 |---|---|
 | torch | 2.11.0+cu128 |
 | SAM3 load (first run, includes the 3.3 GB download) | 132.9 s |
-| GPU memory | 3.36 GiB allocated after load, 4.62 GiB peak |
-| Inference, warm | 0.53 s per prompt on a 640 x 480 image |
+| SAM3 GPU memory | 3.36 GiB allocated after load, 4.62 GiB peak |
+| SAM3 inference, warm | 0.53 s per prompt on a 640 x 480 image |
 | `/segment` round trip from the robot side | 1.7-1.8 s warm, 3.8 s first call |
+| GraspNet GPU memory (`check_load.py`, bundled scene) | 5.27 GiB peak |
+| GraspNet plan, bundled scene, all 11 objects | 18.8 s |
+| `/plan` round trip from the robot side, one object | 4.5-6.0 s (119-137 grasps) |
+| Fresh install with warm caches (`setup.sh`) | 222 s; both servers up 93-211 s later |
 
-The round trip is dominated by the response size: the server runs with
-`confidence_threshold=0.0` and returns every candidate (200 masks of
-640 x 480, about 61 MB). Filtering on the server side is a later
+The SAM3 round trip is dominated by the response size: the server runs
+with `confidence_threshold=0.0` and returns every candidate (200 masks
+of 640 x 480, about 61 MB). Filtering on the server side is a later
 optimisation.
 
 ## Not in the repository

@@ -1,0 +1,16 @@
+{
+  "source": "scene",
+  "scene": "scene0.npz",
+  "segment_id": 4,
+  "mask_pixels": 59104,
+  "mask_valid_depth_fraction": 0.99,
+  "plan_s": 5.49,
+  "scores": {
+    "max": 0.294,
+    "median": 0.191
+  },
+  "grasps": 137,
+  "on_object": 137,
+  "on_object_fraction": 1.0,
+  "centre_depth_m_median": 0.784
+}
