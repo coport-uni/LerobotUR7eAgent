@@ -18,8 +18,10 @@ keep them on the lab network.
 
 ## One-time setup on the GPU container
 
-Only `/workspace` survives a container restart, so every tool, cache
-and environment lives there. From a fresh clone:
+Only `/workspace` (a host bind mount) survives re-creating the
+container (a `docker restart` keeps the rest too, but stops the
+servers), so every tool, cache and environment lives there. From a
+fresh clone:
 
 ```bash
 git clone https://github.com/coport-uni/LerobotUR7eAgent.git \

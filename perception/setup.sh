@@ -4,8 +4,9 @@
 #   git clone https://github.com/coport-uni/LerobotUR7eAgent.git \
 #       /workspace/LerobotUR7eAgent
 #   bash /workspace/LerobotUR7eAgent/perception/setup.sh
-# Idempotent: steps already done are skipped. Only /workspace survives a
-# container restart, so uv, Python, caches and environments live there.
+# Idempotent: steps already done are skipped. Only /workspace (a host
+# bind mount) survives re-creating the container, so uv, Python, caches
+# and environments live there.
 # The container has no pip and no root, so uv comes from its release
 # tarball, checked against the published SHA-256.
 set -euo pipefail
@@ -19,7 +20,7 @@ python_version=3.12
 if [[ ! -f $env_file ]]; then
     cat >"$env_file" <<'EOF'
 # Source this in every shell on the GPU container. Everything lives under
-# /workspace because only /workspace survives a container restart.
+# /workspace because only /workspace survives re-creating the container.
 export PATH=/workspace/.local/bin:$PATH
 export UV_PYTHON_INSTALL_DIR=/workspace/.uv/python
 export UV_CACHE_DIR=/workspace/.uv/cache

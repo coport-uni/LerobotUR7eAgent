@@ -635,3 +635,8 @@ issue #35; a new issue is opened in the new repository once confirmed.
       B2 same scores on the saved frame, B3 137 grasps on the object
 - [ ] B1/B4 restart: a real container restart (on 2026-12-10 only the
       server processes ended; PID 1 and /tmp were unchanged)
+- [x] B1/B4 restart (2026-12-10): the operator restarted the container
+      at 06:54:35 (containerd-shim/sshd start time; `ps` PID 1 belongs to
+      the Docker Desktop VM because the container shares the host PID
+      namespace, which first misled the check); tools, clone, envs and
+      token kept, servers back in 93 s with the same results

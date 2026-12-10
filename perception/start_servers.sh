@@ -1,6 +1,6 @@
 #!/bin/bash
 # Start the perception servers on the GPU container in the background.
-# Only /workspace survives a container restart, so logs and pid files
+# Only /workspace survives re-creating the container, so logs and pid files
 # live there too. Run again after a restart; a running server is left
 # alone.
 set -euo pipefail

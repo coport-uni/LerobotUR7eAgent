@@ -41,8 +41,12 @@ plan_s: 5.49, grasps 137, on_object 137 (1.0), scores max 0.294 median 0.191
 before reinstall: 135 grasps, 135 on object, max 0.294 (grasp sampling is random)
 
 --- after the operator's restart request (06:54)
-PID 1: /init started Thu Dec 10 01:05:29 (unchanged); /tmp/stlcheck from 06:30 still present
--> the server processes were gone, but the container itself was not restarted or recreated.
+Container restarted from the host by the operator. Its containerd-shim and sshd started
+Thu Dec 10 06:54:35 / 06:54:38. (`ps` PID 1, /init from 01:05, is the Docker Desktop VM's:
+the container shares the host PID namespace. /tmp kept its files because `docker restart`
+keeps the container's writable layer; only re-creating the container resets it.)
+Checked at 06:54:49 after the restart: uv 0.13.13, cpython 3.12.16 under /workspace/.uv,
+the clone at 7130dd6 with this change, perception/{sam3,graspnet}/.venv, $HF_HOME/token (600).
 sam3.pid pid 13357 gone, graspnet.pid pid 13360 gone
 $ bash perception/start_servers.sh
 sam3 started on 0.0.0.0:17042 (log /workspace/logs/perception/sam3.log)
@@ -55,4 +59,4 @@ scores: {'max': 0.287, 'median': 0.203}
 grasps: 119
 on_object: 118
 on_object_fraction: 0.992
-NOT VERIFIED: a real container restart (PID 1 restarted) with /workspace-only persistence.
+B1/B4 restart: PASS. Not exercised: re-creating the container (where only /workspace would survive).
