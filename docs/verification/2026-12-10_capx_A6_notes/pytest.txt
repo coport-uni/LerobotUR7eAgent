@@ -1,0 +1,8 @@
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_cameras_sentence_lists_only_opened_cameras PASSED [ 14%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_home_tip_matches_forward_kinematics PASSED [ 28%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_tool_agent_sentences_are_replaced PASSED [ 42%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_capx_speed_is_about_eight_degrees_per_second PASSED [ 57%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_joint_space_bow_is_about_one_millimetre_over_five_cm PASSED [ 71%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_box_sentence_names_the_guard_centre PASSED [ 85%]
+packages/inspect_robots_ur7e_capx/tests/test_docs.py::test_missing_splice_point_is_an_error PASSED [100%]
+============================== 7 passed in 0.94s ===============================

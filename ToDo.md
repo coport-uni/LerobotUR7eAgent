@@ -613,3 +613,13 @@ issue #35; a new issue is opened in the new repository once confirmed.
 - [ ] Follow-up: the follower logs "target clipped by max_relative_target"
       1-2 times per A4 move although the guard limits commands to 0.405
       deg per tick; find which tick (probably command vs measured lag)
+- [x] A6 (2026-12-10): `ur7e_capx` notes checked against the code;
+      seven sentences fixed (cameras, controller line not shown by capx,
+      sleep advice, computed home tip, IK refusal wording, motion bow),
+      `tests/test_docs.py` 7 tests; audit in
+      `docs/verification/2026-12-10_capx_A6_notes/`
+- [x] Correction to the C1 note above: capx `move_to_joints` moves all
+      joints together; the tip bows about 1 mm over 5 cm (0.15 mm over
+      2 cm), so the attempt-1 overshoot does not carry over directly
+- [x] Root README (section 6, results row) and CLAUDE.md path table
+      list the CaP-X package, `perception/` and `external/cap-x`

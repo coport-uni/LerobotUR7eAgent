@@ -31,15 +31,45 @@ camera_name = "realsense"
 axis_names = "xyz"
 extrinsics_shape = (4, 4)
 
+# The ``ur7e`` docs are kept up to their home-TCP sentence; what follows
+# it there (cameras, stops, tracking) is written for the tool-calling
+# ``ur7e_agent`` and is replaced below with what holds under ``capx``.
+base_docs_end = "At home the tool tip is near"
+home_tip_docs = (
+    "At home the tool tip is near x {x:.2f}, y {y:.2f}, z {z:.2f} m.\n"
+)
+ceiling_docs = (
+    "Cameras: {names} {verb} fixed ceiling camera{plural} looking down at"
+    " the table, and `{camera}` is a fixed RealSense depth camera; none is"
+    " on the wrist.{top_left}\n"
+)
+top_left_docs = (
+    " In top_left, a positive joint1 move swings the arm towards the top"
+    " of the image."
+)
 capx_docs = """\
-Depth camera: `{camera}` is a fixed RealSense looking at the table. Its
-image is the one `segment()` uses; `obs["depth"]` is its depth in
-metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]` its
-3x3 camera matrix.{extrinsics}{box}
-`solve_ik(position, quaternion_wxyz)` takes the Hand-E tip (the TCP) in
-the base frame, metres, and returns six joint angles in degrees for
-`move_to_joints`; it refuses targets outside the joint range or the
-workspace and says why.
+Depth: `segment()` uses the `{camera}` image; `obs["depth"]` is its
+depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
+its 3x3 camera matrix.{extrinsics}
+IK: `solve_ik(position, quaternion_wxyz)` takes the Hand-E tip (the TCP)
+in the base frame, metres, and returns six joint angles in degrees for
+`move_to_joints`, choosing the solution nearest the previous answer (home
+at the start). A target outside the joint range or the workspace raises
+ConnectionError whose text holds `UR7e IK:` and the reason: the server
+is running, the target is refused.
+Motion: `move_to_joints` moves all six joints together in a straight line
+in joint space at up to about 8 deg/s, so the tool tip curves slightly
+(about 1 mm over a 5 cm move); split long or straight-line moves into
+steps of 1-2 cm.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. The state text does not show it:
+when a move did not arrive, print `obs.get("motion_report")`, which is
+None until a stop and then holds `lines` saying whether the controller is
+still stopped (its advice about `move_joints` is for another agent;
+`move_to_joints` always sets all six joints).
+Tracking: the readback trails the setpoint by about 0.15 s, so the state
+at the start of a turn can be up to about 1.3 deg short of the last
+target; that is not a failed move.{box}
 """
 extrinsics_docs = (
     ' `obs["extrinsics"]` is the 4x4 camera-to-base transform (points in'
@@ -52,7 +82,7 @@ no_extrinsics_docs = (
 box_docs = (
     "\nTest box: the TCP must stay within +/-{half:.3f} m of the home TCP"
     " ({cx:.3f}, {cy:.3f}, {cz:.3f}) m on every axis; a step outside it"
-    " ends the run."
+    " ends the run, so keep targets a few millimetres inside it."
 )
 
 
@@ -180,15 +210,7 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
         if self.box_guard is not None:
             cx, cy, cz = self.box_guard.center_m
             box_text = box_docs.format(half=self.box_m, cx=cx, cy=cy, cz=cz)
-        docs = (base.docs or "") + capx_docs.format(
-            camera=camera_name,
-            extrinsics=(
-                extrinsics_docs
-                if self.extrinsics is not None
-                else no_extrinsics_docs
-            ),
-            box=box_text,
-        )
+        docs = self._capx_docs(base.docs or "", box_text)
         self.info = dataclasses.replace(
             base,
             name="ur7e_capx",
@@ -196,6 +218,42 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
                 base.observation_space, cameras=cameras
             ),
             docs=docs,
+        )
+
+    def _capx_docs(self, base_docs: str, box_text: str) -> str:
+        """Model-facing notes: ``ur7e`` limits plus what ``capx`` sees.
+
+        Raises:
+            ValueError: If the ``ur7e`` docs no longer contain the
+                sentence this text is spliced at.
+        """
+        if base_docs_end not in base_docs:
+            raise ValueError(
+                f"ur7e docs changed: {base_docs_end!r} not found; "
+                "update the ur7e_capx docs"
+            )
+        x, y, z = frame_points(self.home_deg, self.workspace.tcp_offset_m)[-1]
+        names = list(self.camera_devices)
+        ceiling = ceiling_docs.format(
+            names=", ".join(names) if names else "no",
+            verb="is a" if len(names) == 1 else "are",
+            plural="" if len(names) == 1 else "s",
+            camera=camera_name,
+            top_left=top_left_docs if "top_left" in names else "",
+        )
+        return (
+            base_docs.split(base_docs_end)[0]
+            + home_tip_docs.format(x=x, y=y, z=z)
+            + ceiling
+            + capx_docs.format(
+                camera=camera_name,
+                extrinsics=(
+                    extrinsics_docs
+                    if self.extrinsics is not None
+                    else no_extrinsics_docs
+                ),
+                box=box_text,
+            )
         )
 
     def contribute_guards(self, action_space: Box) -> GuardContribution:

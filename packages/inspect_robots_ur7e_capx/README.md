@@ -15,7 +15,7 @@ D435i. It registers:
 ## Install
 
 ```bash
-uv pip install --no-sources inspect-robots-capx==0.4.0
+uv pip install --no-sources -e external/inspect-robots/plugins/inspect-robots-capx
 uv pip install -e packages/inspect_robots_ur7e_capx --no-deps
 uv pip install "pyrealsense2>=2.55.1.6486,<2.57.0" opencv-python-headless
 ```
@@ -38,7 +38,8 @@ ceiling cameras to open, default `top_left,top_right,top_mid`).
 ## Tests and verification
 
 `pytest packages/inspect_robots_ur7e_capx/tests` (IK round trip and
-refusals, synthetic eye-to-hand calibration). Real-hardware checks are
+refusals, synthetic eye-to-hand calibration, and the numbers and names
+in the model notes, spec A6). Real-hardware checks are
 `claude_test/verify_capx_realsense.py`, `verify_capx_board_depth.py`
 (A2) and `verify_capx_motion.py` (A4); results in
 `docs/verification/README.md`.
