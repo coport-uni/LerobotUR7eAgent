@@ -607,3 +607,9 @@ issue #35; a new issue is opened in the new repository once confirmed.
       (spec 2 %) -> A2 complete
 - [x] Track A: commit, push, PR on `feat/capx-package` (closes the A
       items of #36)
+- [x] A4 attempt 3 on request (2026-12-10, operator present): fixed
+      estimator live, all five moves 48.8-51.0 mm vs FK 49.0, residual
+      <= 3.1 mm, refusals before motion, reached <= 0.03 mm
+- [ ] Follow-up: the follower logs "target clipped by max_relative_target"
+      1-2 times per A4 move although the guard limits commands to 0.405
+      deg per tick; find which tick (probably command vs measured lag)

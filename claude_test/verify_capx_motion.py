@@ -227,9 +227,11 @@ def shift_between(before: np.ndarray, after: np.ndarray) -> np.ndarray:
     return shift
 
 
-def main() -> None:
+def main(suffix: str = "") -> None:
     today = datetime.date.today().isoformat()
-    out_dir = Path(f"docs/verification/{today}_capx_A4_motion")
+    out_dir = Path(f"docs/verification/{today}_capx_A4_motion{suffix}")
+    if (out_dir / "summary.json").exists():
+        raise SystemExit(f"{out_dir} holds a run already; pass --suffix")
     out_dir.mkdir(parents=True, exist_ok=True)
     run = Run(out_dir)
 
@@ -381,6 +383,10 @@ def main() -> None:
                 ),
                 "fk_vector_mm": np.round(fk_disp * 1000, 1).tolist(),
                 "camera_points": n,
+                "pass_50_5": bool(
+                    abs(float(np.linalg.norm(cam_disp)) * 1000 - nominal_mm)
+                    <= tolerance_mm
+                ),
                 "return_error_mm": round(
                     float(np.linalg.norm(back - start_tcp[:3, 3])) * 1000, 2
                 ),
@@ -537,6 +543,11 @@ if __name__ == "__main__":
         type=Path,
         help="summary.json holding the 640x480 colour intrinsics",
     )
+    parser.add_argument(
+        "--suffix",
+        default="",
+        help="appended to the run folder name, e.g. _attempt3",
+    )
     args = parser.parse_args()
     if args.reanalyse:
         source = args.intrinsics_from or args.reanalyse / "summary.json"
@@ -545,4 +556,4 @@ if __name__ == "__main__":
             np.asarray(json.loads(source.read_text())["intrinsics"]),
         )
     else:
-        main()
+        main(args.suffix)

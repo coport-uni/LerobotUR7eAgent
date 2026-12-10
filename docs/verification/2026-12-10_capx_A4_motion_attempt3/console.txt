@@ -1,0 +1,25 @@
+start joints (used as home): -0.001,-94.418,-109.174,-66.410,89.976,-179.976
+start TCP [0.4918, -0.1334, 0.1497] m
+gripper in camera at start: median [-0.1115, -0.1418, 0.719] m (4811 points)
+refused before motion, y- 49 mm: 8 solution(s), none allowed: TCP y=-0.182 m outside the workspace box [-0.15, 0.45] m; joint1=144.9 deg outside [-45.0, 45.0]; joint2=-190.4 deg outside [-139.4, -49.4]; joint2=-197.2 deg outside [-139.4, -49.4]; joint4=103.7 deg outside [-111.4, -21.4]
+refused before motion, z+ 60 mm: ur7e_capx box guard: TCP z is +60.0 mm from the home TCP, outside the +/-50 mm test box
+--- x+: moving 49 mm
+x+: {'reached_error_mm': 0.01, 'fk_displacement_mm': 49.0, 'camera_displacement_mm': 49.78, 'camera_vector_mm': [-37.1, 3.1, -33.0], 'camera_median_mm': 47.9, 'fk_vector_mm': [49.0, -0.0, -0.0], 'camera_points': 4760, 'pass_50_5': True, 'return_error_mm': 0.01, 'camera_return_mm': 0.0}
+--- x-: moving 49 mm
+x-: {'reached_error_mm': 0.02, 'fk_displacement_mm': 49.01, 'camera_displacement_mm': 50.43, 'camera_vector_mm': [41.2, -2.4, 29.0], 'camera_median_mm': 48.74, 'fk_vector_mm': [-49.0, 0.0, -0.0], 'camera_points': 4108, 'pass_50_5': True, 'return_error_mm': 0.02, 'camera_return_mm': 0.0}
+--- y+: moving 49 mm
+y+: {'reached_error_mm': 0.02, 'fk_displacement_mm': 49.0, 'camera_displacement_mm': 51.0, 'camera_vector_mm': [31.6, 2.3, -40.0], 'camera_median_mm': 54.93, 'fk_vector_mm': [0.0, 49.0, 0.0], 'camera_points': 4708, 'pass_50_5': True, 'return_error_mm': 0.02, 'camera_return_mm': 0.0}
+--- z+: moving 49 mm
+z+: {'reached_error_mm': 0.02, 'fk_displacement_mm': 49.0, 'camera_displacement_mm': 48.8, 'camera_vector_mm': [-0.8, -48.7, -3.0], 'camera_median_mm': 49.94, 'fk_vector_mm': [-0.0, -0.0, 49.0], 'camera_points': 4677, 'pass_50_5': True, 'return_error_mm': 0.01, 'camera_return_mm': 1.23}
+--- z-: moving 49 mm
+z-: {'reached_error_mm': 0.03, 'fk_displacement_mm': 48.98, 'camera_displacement_mm': 49.55, 'camera_vector_mm': [-1.4, 49.5, 2.0], 'camera_median_mm': 49.55, 'fk_vector_mm': [0.0, -0.0, -49.0], 'camera_points': 4912, 'pass_50_5': True, 'return_error_mm': 0.01, 'camera_return_mm': 0.0}
+angle x+/x-: FK 180.0 deg, camera 173.4 deg
+angle x+/y+: FK 90.0 deg, camera 86.5 deg
+angle x+/z+: FK 90.0 deg, camera 90.5 deg
+angle x+/z-: FK 90.0 deg, camera 86.8 deg
+angle x-/y+: FK 90.0 deg, camera 87.0 deg
+angle x-/z+: FK 90.0 deg, camera 90.1 deg
+angle x-/z-: FK 90.0 deg, camera 92.7 deg
+angle y+/z+: FK 90.0 deg, camera 90.4 deg
+angle y+/z-: FK 90.0 deg, camera 90.2 deg
+angle z+/z-: FK 180.0 deg, camera 177.2 deg
