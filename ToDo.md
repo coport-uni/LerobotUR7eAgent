@@ -546,3 +546,12 @@ issue #35; a new issue is opened in the new repository once confirmed.
       spec): tracks A/B/C, per-item verification, and recording rules
       R1-R7 (before/after frames, motion video, RTDE log, depth, masks,
       LLM transcript) for every item that uses a camera or moves the arm
+- [x] A0: PR #37 merged (spec, plan, RealSense check, board PDF)
+- [x] SAM3 gating accepted (2026-12-10): `facebook/sam3` `sam3.pt`
+      downloads with the token (HTTP 206)
+- [x] B1: uv 0.13.13 (release binary, SHA-256 checked), Python 3.12,
+      repo clone, `/workspace/capx_env.sh`, HF token in `$HF_HOME/token`
+- [ ] B1: restart survival check (needs an operator container restart)
+- [x] B2: `perception/sam3` env (torch 2.11.0+cu128), CaP-X server on
+      17042; `/segment` from the robot side: vial 0.57, UR arm 0.59;
+      load 3.36 GiB, peak 4.62 GiB, 0.53 s warm inference

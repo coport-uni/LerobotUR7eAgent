@@ -16,3 +16,7 @@
 	path = external/inspect-robots-so101
 	url = https://github.com/robocurve/inspect-robots-so101.git
 	shallow = true
+[submodule "external/cap-x"]
+	path = external/cap-x
+	url = https://github.com/capgym/cap-x.git
+	shallow = true
