@@ -1,0 +1,258 @@
+"""Inspect Robots embodiment ``ur7e_capx``: ``ur7e`` plus a RealSense.
+
+It subclasses the verified ``ur7e`` embodiment instead of copying it,
+so the stop hold, resume slew, tick pacing, workspace guard and the
+follower's step clip and watchdog stay exactly as verified in A01-C04.
+What it adds is what the ``capx`` helpers need:
+
+* a fixed RealSense whose RGB image is the ``realsense`` camera;
+* ``Observation.extra`` entries ``depth`` (metres, aligned to that
+  image), ``intrinsics`` and, once calibrated, ``extrinsics``;
+* an optional box guard around the home TCP for runs before the camera
+  is calibrated (spec A4 and C1: +/-50 mm per axis).
+"""
+
+import dataclasses
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+from inspect_robots import Action, Box, CameraSpec, HealthCheck, HealthReport
+from inspect_robots.errors import SafetyAbort
+from inspect_robots.guard import GuardContribution
+from inspect_robots_ur7e.embodiment import Ur7eEmbodiment, joint_labels
+from inspect_robots_ur7e.kinematics import frame_points
+
+from .realsense import RealSenseCamera, list_serials
+
+camera_name = "realsense"
+axis_names = "xyz"
+extrinsics_shape = (4, 4)
+
+capx_docs = """\
+Depth camera: `{camera}` is a fixed RealSense looking at the table. Its
+image is the one `segment()` uses; `obs["depth"]` is its depth in
+metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]` its
+3x3 camera matrix.{extrinsics}{box}
+`solve_ik(position, quaternion_wxyz)` takes the Hand-E tip (the TCP) in
+the base frame, metres, and returns six joint angles in degrees for
+`move_to_joints`; it refuses targets outside the joint range or the
+workspace and says why.
+"""
+extrinsics_docs = (
+    ' `obs["extrinsics"]` is the 4x4 camera-to-base transform (points in'
+    " the camera frame, metres, to the base frame)."
+)
+no_extrinsics_docs = (
+    " No camera-to-base calibration is loaded: camera coordinates cannot"
+    " be turned into base-frame targets yet."
+)
+box_docs = (
+    "\nTest box: the TCP must stay within +/-{half:.3f} m of the home TCP"
+    " ({cx:.3f}, {cy:.3f}, {cz:.3f}) m on every axis; a step outside it"
+    " ends the run."
+)
+
+
+def load_extrinsics(path: str) -> npt.NDArray[np.float64] | None:
+    """Read a camera-to-base 4x4 transform from a JSON file, or None.
+
+    The file is written by the calibration script; its
+    ``camera_to_base`` entry holds the matrix row by row.
+
+    Raises:
+        ValueError: If the file has no valid 4x4 ``camera_to_base``.
+    """
+    if not path:
+        return None
+    data = json.loads(Path(path).read_text())
+    matrix = np.asarray(data.get("camera_to_base"), dtype=np.float64)
+    if matrix.shape != extrinsics_shape:
+        raise ValueError(f"{path}: camera_to_base must be 4x4")
+    return matrix
+
+
+class StartBoxGuard:
+    """Abort the run when the TCP leaves a box around a fixed centre."""
+
+    def __init__(
+        self, center_m: npt.ArrayLike, half_size_m: float, tcp_offset_m: Any
+    ) -> None:
+        self.center_m = np.asarray(center_m, dtype=np.float64)
+        self.half_size_m = float(half_size_m)
+        self.tcp_offset_m = tcp_offset_m
+
+    def violation(self, joints_deg: npt.ArrayLike) -> str | None:
+        """Explain why a pose leaves the box, or return None."""
+        joints = np.asarray(joints_deg, dtype=np.float64)[: len(joint_labels)]
+        tcp = frame_points(joints, self.tcp_offset_m)[-1]
+        offset = tcp - self.center_m
+        for axis, value in zip(axis_names, offset, strict=True):
+            if abs(value) > self.half_size_m:
+                return (
+                    f"TCP {axis} is {value * 1000:+.1f} mm from the home "
+                    f"TCP, outside the +/-{self.half_size_m * 1000:.0f} mm "
+                    "test box"
+                )
+        return None
+
+    def review(self, action: Action, store: dict[str, Any]) -> Action:
+        """Pass an in-box action unchanged, else abort.
+
+        Raises:
+            SafetyAbort: If the action's TCP leaves the box.
+        """
+        reason = self.violation(action.data)
+        if reason is not None:
+            raise SafetyAbort(f"ur7e_capx box guard: {reason}")
+        return action
+
+
+class Ur7eCapxEmbodiment(Ur7eEmbodiment):
+    """``ur7e`` with a RealSense for the ``capx`` code-as-policy policy.
+
+    Args:
+        realsense_serial: RealSense serial; empty takes the only one.
+        realsense_width: RealSense stream width, pixels.
+        realsense_height: RealSense stream height, pixels.
+        extrinsics_file: JSON from the calibration script with the
+            camera-to-base transform; empty until calibrated.
+        box_m: Half size of the box guard around the home TCP, metres;
+            0 (default) turns it off.
+        hikvision: Comma-separated ceiling cameras to open (default all
+            three); leave one out when its stream is down.
+        **kwargs: Every ``ur7e`` embodiment argument.
+    """
+
+    def __init__(
+        self,
+        realsense_serial: str = "",
+        realsense_width: int = 640,
+        realsense_height: int = 480,
+        extrinsics_file: str = "",
+        box_m: float = 0.0,
+        hikvision: str = "top_left,top_right,top_mid",
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(**kwargs)
+        wanted = [n.strip() for n in str(hikvision).split(",") if n.strip()]
+        unknown = set(wanted) - set(self.camera_devices)
+        if unknown:
+            raise ValueError(f"unknown HikVision camera(s): {sorted(unknown)}")
+        for name in list(self.camera_devices):
+            if name not in wanted:
+                del self.camera_devices[name]
+                del self.robot_config.cameras[name]
+        self.realsense = RealSenseCamera(
+            str(realsense_serial), int(realsense_width), int(realsense_height)
+        )
+        self.extrinsics = load_extrinsics(str(extrinsics_file))
+        self.box_m = float(box_m)
+        self.box_guard: StartBoxGuard | None = None
+        if self.box_m > 0:
+            center = frame_points(self.home_deg, self.workspace.tcp_offset_m)
+            self.box_guard = StartBoxGuard(
+                center[-1], self.box_m, self.workspace.tcp_offset_m
+            )
+            reason = self.box_guard.violation(self.home_deg)
+            if reason is not None:  # cannot happen; guards the maths
+                raise ValueError(reason)
+        # Only the newest observation's depth is kept: capx reads depth
+        # while the model thinks, when no step has run since the
+        # observation it was shown, and older observations stay small.
+        self._depth_id = 0
+        self._depth_cache: tuple[int, npt.NDArray[np.float32]] | None = None
+
+        base = self.info
+        cameras = (
+            *(
+                spec
+                for spec in base.observation_space.cameras
+                if spec.name in self.camera_devices
+            ),
+            CameraSpec(
+                camera_name, int(realsense_height), int(realsense_width)
+            ),
+        )
+        box_text = ""
+        if self.box_guard is not None:
+            cx, cy, cz = self.box_guard.center_m
+            box_text = box_docs.format(half=self.box_m, cx=cx, cy=cy, cz=cz)
+        docs = (base.docs or "") + capx_docs.format(
+            camera=camera_name,
+            extrinsics=(
+                extrinsics_docs
+                if self.extrinsics is not None
+                else no_extrinsics_docs
+            ),
+            box=box_text,
+        )
+        self.info = dataclasses.replace(
+            base,
+            name="ur7e_capx",
+            observation_space=dataclasses.replace(
+                base.observation_space, cameras=cameras
+            ),
+            docs=docs,
+        )
+
+    def contribute_guards(self, action_space: Box) -> GuardContribution:
+        """Workspace guard of ``ur7e``, plus the box guard when enabled."""
+        guards = tuple(super().contribute_guards(action_space).guards)
+        if self.box_guard is not None:
+            guards = (*guards, ("ur7e-capx-box", self.box_guard))
+        return GuardContribution(guards=guards)
+
+    def health(self) -> HealthReport:
+        """``ur7e`` checks plus the RealSense being connected."""
+        report = super().health()
+        serials = list_serials()
+        wanted = self.realsense.serial
+        found = wanted in serials if wanted else len(serials) == 1
+        detail = f"{len(serials)} RealSense device(s) connected"
+        return HealthReport(
+            checks=(*report.checks, HealthCheck("realsense", found, detail))
+        )
+
+    def reset(self, scene: Any, *, seed: int | None = None) -> Any:
+        """Start the RealSense, then the ``ur7e`` reset (move home)."""
+        self.realsense.connect()
+        self._depth_cache = None
+        return super().reset(scene, seed=seed)
+
+    def close(self) -> None:
+        """Release the robot, then the RealSense."""
+        try:
+            super().close()
+        finally:
+            self.realsense.disconnect()
+            self._depth_cache = None
+
+    def _observe(self, instruction: str | None) -> Any:
+        observation = super()._observe(instruction)
+        frame = self.realsense.read()
+        self._depth_id += 1
+        depth_id = self._depth_id
+        self._depth_cache = (depth_id, frame.depth_m())
+        extra = dict(observation.extra)
+        extra["depth"] = lambda: self._depth_for(depth_id)
+        extra["intrinsics"] = self.realsense.intrinsics
+        extra["realsense_frame"] = frame.number
+        if self.extrinsics is not None:
+            extra["extrinsics"] = self.extrinsics
+        return dataclasses.replace(
+            observation,
+            images={**observation.images, camera_name: frame.color},
+            extra=extra,
+        )
+
+    def _depth_for(self, depth_id: int) -> npt.NDArray[np.float32]:
+        cache = self._depth_cache
+        if cache is None or cache[0] != depth_id:
+            raise KeyError(
+                "depth is kept only for the newest observation; read "
+                "obs['depth'] in the turn that received it"
+            )
+        return cache[1]

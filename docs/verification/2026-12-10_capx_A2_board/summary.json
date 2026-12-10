@@ -1,0 +1,16 @@
+{
+  "square_mm": 38.0,
+  "resolution": [
+    640,
+    480
+  ],
+  "corners": 20,
+  "corners_with_depth": 20,
+  "reprojection_px": 0.237,
+  "board_distance_m": 0.3314,
+  "pnp_z_m_median": 0.3167,
+  "depth_z_m_median": 0.311,
+  "relative_error_median_pct": -1.67,
+  "relative_error_abs_max_pct": 2.34,
+  "pass_2pct": true
+}

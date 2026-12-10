@@ -1,0 +1,12 @@
+start joints (used as home): -0.001,-94.418,-109.174,-66.410,89.976,-179.976
+start TCP [0.4918, -0.1334, 0.1497] m
+gripper in camera at start: median [-0.1087, -0.1978, 0.711] m (10203 points)
+refused before motion, y- 49 mm: 8 solution(s), none allowed: TCP y=-0.182 m outside the workspace box [-0.15, 0.45] m; joint1=144.9 deg outside [-45.0, 45.0]; joint2=-190.4 deg outside [-139.4, -49.4]; joint2=-197.2 deg outside [-139.4, -49.4]; joint4=103.7 deg outside [-111.4, -21.4]
+refused before motion, z+ 60 mm: ur7e_capx box guard: TCP z is +60.0 mm from the home TCP, outside the +/-50 mm test box
+--- x+: moving 49 mm
+x+: {'reached_error_mm': 0.01, 'fk_displacement_mm': 48.99, 'camera_displacement_mm': 49.89, 'camera_vector_mm': [-39.0, 2.9, -31.0], 'camera_median_mm': 46.74, 'camera_fingertip_mm': 48.31, 'fingertip_vector_mm': [-40.0, 1.8, -27.0], 'camera_fingertip_return_mm': 2.07, 'fk_vector_mm': [49.0, -0.0, -0.0], 'camera_points': 9899, 'return_error_mm': 0.01, 'camera_return_mm': 1.17}
+--- x-: moving 49 mm
+x-: {'reached_error_mm': 0.01, 'fk_displacement_mm': 48.99, 'camera_displacement_mm': 46.84, 'camera_vector_mm': [36.5, -10.1, 27.5], 'camera_median_mm': 54.42, 'camera_fingertip_mm': 46.25, 'fingertip_vector_mm': [44.1, -1.5, 14.0], 'camera_fingertip_return_mm': 1.13, 'fk_vector_mm': [-49.0, -0.0, -0.0], 'camera_points': 10282, 'return_error_mm': 0.01, 'camera_return_mm': 0.0}
+--- y+: moving 49 mm
+y+: {'reached_error_mm': 0.01, 'fk_displacement_mm': 48.99, 'camera_displacement_mm': 49.71, 'camera_vector_mm': [29.5, 1.8, -40.0], 'camera_median_mm': 50.76, 'camera_fingertip_mm': 59.31, 'fingertip_vector_mm': [35.5, 1.6, -47.5], 'camera_fingertip_return_mm': 5.07, 'fk_vector_mm': [0.0, 49.0, 0.0], 'camera_points': 9550, 'return_error_mm': 0.01, 'camera_return_mm': 1.17}
+--- z+: moving 49 mm

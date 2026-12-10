@@ -555,3 +555,55 @@ issue #35; a new issue is opened in the new repository once confirmed.
 - [x] B2: `perception/sam3` env (torch 2.11.0+cu128), CaP-X server on
       17042; `/segment` from the robot side: vial 0.57, UR arm 0.59;
       load 3.36 GiB, peak 4.62 GiB, 0.53 s warm inference
+- [x] B1/B2: PR #38 merged (SAM3 server env on 17042, CaP-X submodule)
+- [x] A1: `packages/inspect_robots_ur7e_capx` (embodiment `ur7e_capx`
+      subclasses `ur7e` instead of copying it; policy `ur7e_capx` with
+      UR7e defaults); doctor conformant, health all ok, capx bind ok
+- [x] A3: analytic IK + CaP-X `/ik` server (degrees, Hand-E TCP, joint
+      bounds, workspace, optional 50 mm box); 12 tests pass, 2000 poses
+      worst 0.000000 mm / 0.000002 deg, plugin client round trip
+- [x] A5: eye-to-hand solver; synthetic test at 1280x720: 0.597 mm /
+      0.026 deg noise-free, 1.425 mm with noise
+- [x] A2 (partial): RealSense module 30 fps, intrinsics = SDK, alignment
+      checked on the overlay
+- [ ] A2: depth against a tape measure (needs the operator)
+- [ ] A4: blocked — robot not at home (J1 0, J6 -180 on 2026-12-10) and
+      the gripper is outside the RealSense view; embodiment `_observe`
+      path not yet run on hardware, so track A stays uncommitted
+- [x] Current RealSense view on request (2026-12-10 02:56, 1280x720,
+      no motion): `docs/verification/2026-12-10_capx_realsense_view/`;
+      camera still at table height, gripper out of frame, 83.7% valid
+      depth
+- [x] A2 tape targets marked (`tape_targets.png`): P1 robot-base label,
+      camera straight-line 0.955 m (Z 0.906 m, 15-frame median); P2 a
+      flat box at the image centre (preferred, on the depth axis)
+- [x] A4 option (b) chosen by the user (2026-12-10): start pose = the
+      current pose (J1 0, J6 -180, TCP 0.492/-0.133/0.150 m), 5 moves of
+      49 mm (x+, x-, y+, z+, z-); y- leaves the workspace and is the
+      refused-before-motion check. Script `claude_test/verify_capx_motion.py`
+      (guard chain, 20 Hz recording, ICP / median / fingertip estimators)
+- [ ] A4 run blocked: HikVision streams were down after a restart;
+      re-started with teardown/setup, top_right and top_mid read 24 fps,
+      but the top_left writer (/dev/video18) fails "Could not write
+      header: Invalid argument" twice; no process in this container
+      holds the device (host-side reload or release needed). Robot did
+      not move.
+- [x] A4 attempt 1 (2026-12-10, operator present, without top_left by
+      user choice): joint-space interpolation bowed the TCP to +51.6 mm
+      on z+; the box guard aborted before sending (safe stop)
+- [x] A4 attempt 2: straight TCP-line waypoints; refusals before motion
+      (IK y-, box guard z+ 60 mm), reached 0.01-0.03 mm, back 0.06 mm
+- [x] A4 camera check fixed and re-run on the saved depth (no motion):
+      lower 0.10 m of the Hand-E only; 48.7-52.2 mm against FK 49.0,
+      direction residual <= 3.5 mm -> A4 passes spec (50 +/- 5 mm)
+- [ ] C1 note: capx `move_to_joints` interpolates in joint space and can
+      bow out of the 50 mm box like attempt 1; the box guard stops it,
+      but C1 needs short steps or Cartesian waypoints
+- [ ] A2 board-based (user choice 2026-12-10): ChArUco board in the
+      RealSense view, PnP distance from the 38 mm squares vs depth
+      (needs the printed board)
+- [x] A2 board-based (2026-12-10): board 0.31 m from the camera,
+      20 corners, PnP 0.3167 m vs depth 0.311 m, median -1.67 %
+      (spec 2 %) -> A2 complete
+- [x] Track A: commit, push, PR on `feat/capx-package` (closes the A
+      items of #36)

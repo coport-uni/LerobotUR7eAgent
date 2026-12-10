@@ -84,7 +84,7 @@ docs/calibration/                    board PDF, calibration 결과
 docs/verification/<날짜>_capx_<항목>/  기록
 ```
 
-- `inspect_robots_ur7e_capx`는 `inspect_robots_ur7e`를 복사해 시작한다. embodiment 이름은 `ur7e_capx`다. 기존 `ur7e` embodiment와 그 검증 결과는 건드리지 않는다.
+- `inspect_robots_ur7e_capx`의 embodiment `ur7e_capx`는 `inspect_robots_ur7e`의 `ur7e` embodiment를 복사하지 않고 상속한다(2026-12-10 변경: 한도와 guard를 한 곳에서 관리하기 위해). 기존 `ur7e` embodiment와 그 검증 결과는 건드리지 않는다.
 - `lerobot_robot_ur7e`와 URRobotController는 복사하지 않고 의존성으로 쓴다.
 - CaP-X code를 고쳐야 하면 submodule이 아니라 `perception/`의 wrapper에서 처리한다.
 - 가중치, Hugging Face cache, `uv` 환경, token은 저장소에 넣지 않는다. GPU container에서는 `/workspace` 아래 저장소 밖에 둔다.
@@ -209,7 +209,7 @@ inspect-robots --policy capx
 | --- | --- | --- | --- | --- | --- |
 | A0 | 남은 file 정리 PR (RealSense 점검, 사진, board PDF, 본 사양서) | ruff, 문서 수치를 실행 기록과 대조 | ruff 통과, 수치 일치 | 없음 | R1 |
 | A1 | package 뼈대, `inspect-robots-capx`와 `pyrealsense2` 설치 | `inspect-robots doctor`, `capx`의 `bind()` 호출 | 점검 전부 통과, `bind()`에서 예외 없음 | 없음(상태 읽기) | R1 |
-| A2 | RealSense module | 평면까지의 depth를 줄자와 비교, color와 depth를 겹쳐 가장자리 확인, intrinsics를 SDK 값과 비교, frame rate 측정 | 거리 오차 2 % 이내, 가장자리 어긋남 수 pixel 이내, 약 30 fps | 없음 | R1, R5, 겹친 image |
+| A2 | RealSense module | 평면까지의 depth를 줄자 또는 ChArUco 보드의 PnP 거리와 비교(2026-12-10 사용자 결정: 보드 기반), color와 depth를 겹쳐 가장자리 확인, intrinsics를 SDK 값과 비교, frame rate 측정 | 거리 오차 2 % 이내, 가장자리 어긋남 수 pixel 이내, 약 30 fps | 없음 | R1, R5, 겹친 image |
 | A3 | IK server | 범위 안 무작위 자세 수천 개의 FK→IK→FK 왕복, 가장 가까운 해 선택, workspace 밖 목표, plugin client로 HTTP 호출 | 위치 오차 0.1 mm 미만, 자세 오차 0.01 degree 미만, 범위 밖 목표 거부 | 없음 | R1 |
 | A4 | embodiment와 50 mm 상자 | 상자 밖 명령의 거부 확인(동작 전), 축별 ±50 mm 이동, readback FK로 도달 위치 확인, 이동 전후 depth에서 gripper 이동 거리 측정, IK 목표 도달 확인 | 거부 확인, 도달 오차 2 mm 이내, 카메라가 본 이동 거리 50 ± 5 mm | 있음(50 mm 상자) | R1-R5 |
 | A5 | calibration script | 알고 있는 카메라 자세로 board image를 합성해 넣고 복원, noise를 넣은 경우 포함 | noise 없을 때 1 mm, 0.1 degree 이내 | 없음 | R1, 합성 image 예시 |
@@ -217,6 +217,7 @@ inspect-robots --policy capx
 
 - A4가 track A의 기준 항목이다. 명령, RTDE 값, 카메라 영상, depth에서 잰 이동 거리 네 가지가 같은 움직임을 가리켜야 통과한다.
 - A4의 이동 거리 비교는 extrinsics 없이 크기만 비교한다. depth scale, 정렬, 시각 동기를 calibration 전에 확인하는 것이 목적이다.
+- A4 실행 기록(2026-12-10): 사용자 결정으로 현재 자세를 시작 자세로 쓰고, `top_left` stream이 시작되지 않아 나머지 카메라로 진행했다. 관절 공간 보간은 z+에서 경로가 상자 밖(+51.6 mm)으로 휘어 직선 TCP 경로(tick마다 IK)로 바꿨다. depth 이동 거리는 Hand-E 아래쪽 0.10 m만 비교한다(위쪽은 화면 밖으로 잘리고 손목이 섞이기 때문).
 - A3과 A5의 시험은 `tests/`에 정식 시험으로 둔다.
 
 ### 5.3 track B 검증 항목
