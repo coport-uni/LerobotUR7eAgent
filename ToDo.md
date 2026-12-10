@@ -640,3 +640,4 @@ issue #35; a new issue is opened in the new repository once confirmed.
       the Docker Desktop VM because the container shares the host PID
       namespace, which first misled the check); tools, clone, envs and
       token kept, servers back in 93 s with the same results
+- [x] Issue #41 opened for B3/B4 (PR #40)
