@@ -388,3 +388,161 @@ clear caption line per scene.
       in the README GIF
 - [x] Rebuild, check frames (60 s mp4, 14.9 s GIF)
 - [x] PR, merge to main
+
+## Task 14 — Research: Kinex applied to LeRobot (2026-12-09, no branch yet)
+
+User request: find public cases, open-source projects or code that apply
+stacx-lab/kinex to LeRobot, as a first step toward a LeRobot module
+experiment like `inspect_robots_ur7e`. Issue #33.
+- [x] Read the Kinex README, device contract (`docs/devices.md`) and the
+      joint and model templates
+- [x] Search the web, GitHub repositories and code, and the stacx-lab
+      repositories (kinex-sim, kinex-eval, kinex-plugins, kinex-page)
+- [x] Result: no public Kinex + LeRobot integration exists. The only
+      LeRobot reference is FastWAM's own normalizer import
+- [ ] User to choose a direction: A (UR7e joint device), B (LeRobot
+      policy as a model device) or C (kinex-plugins inside Claude Code)
+
+## Task 15 — Research: Robota-RSI applied to LeRobot (2026-12-10, no branch yet)
+
+User request: find public cases, open-source projects or code that apply
+Robota-RSI (robota-ai.github.io/robota-rsi, arXiv 2612.13193) to
+LeRobot, as a first step toward a LeRobot module experiment. Issue #34.
+- [x] Read the project page, `robota-ai/robota` README and the paper
+- [x] Search GitHub repositories and code and the web for LeRobot
+      integrations and related robot-use-agent harnesses
+- [x] Result: no public Robota-RSI + LeRobot integration exists; the
+      Robota code itself is not released yet ("coming in two weeks")
+- [ ] Re-check `robota-ai/robota` after the code release (~2026-12-22)
+- [ ] User to choose a direction: UR7e platform adapter
+      ({capture, state, move, grip, plan}), camera extrinsic
+      calibration first, or wait for the code
+- [x] Follow-up: review Open-RUA/uni-robot-agent (v0.2.0) for UR7e;
+      result commented on #34 (Driver/Body template fits; RGB-only
+      HikVision cameras need a new camera driver and calibration)
+
+## Task 16 — Research: Code as Policies applied to LeRobot (2026-12-10, no branch yet)
+
+User request: find public cases, open-source projects or code that apply
+Code as Policies (google-research/code_as_policies) to LeRobot, as a
+first step toward a code-as-policy module experiment like
+`inspect_robots_ur7e`. Issue #35.
+- [x] Search the web and GitHub for LeRobot / SO-101 / UR code-as-policy
+      projects (rokbenko/caap, IssyPro101/so101-pick-place,
+      kabilankb/so101-gap, capgym/cap-x, 2026 follow-up papers)
+- [x] Review the local `external/inspect-robots/plugins/inspect-robots-capx`
+      (0.4.0) against the `ur7e` embodiment: `bind()` profile fits;
+      Pyroki IK is returned unconverted (embodiment takes degrees, TCP
+      offset 0.18 m); no depth on the HikVision cameras
+- [x] Explain stage 1 (capx + UR7e IK server in degrees + `top_mid`
+      calibration + remote SAM3) and the SAM3 GPU sizing (>= 12 GB,
+      Ampere or newer; gated HF checkpoint)
+- [x] Explain the CaP-X repository (components, API, servers, Franka)
+- [ ] User to decide: SAM3 GPU host, IK approach (analytic UR IK vs
+      PyRoKi + conversion), first task (red cube pick)
+- [x] Follow-up: survey Docker deployment of the perception servers on a
+      LAN GPU PC (no official CaP-X Dockerfile; third-party SAM3 images
+      use other HTTP APIs; spot-compose runs one GPU container per model)
+- [x] Follow-up: RealSense mounting for `capx` (fixed eye-to-hand D435 on
+      a table stand recommended for stage 1; wrist D405 as a later option)
+- [x] Follow-up: hardware / software checklist for `capx` on the current
+      setup (LeRobot 0.7.0 RealSense camera has no depth-to-color
+      alignment or intrinsics API; pyrealsense2 not installed)
+- [x] Follow-up: camera count — one RealSense is enough; `capx` runs
+      `segment`/`plan_grasp` on one bound camera but sends every declared
+      camera image to the LLM each turn (`_observation_content`)
+- [x] Follow-up: calibration target — ChArUco 7x5, 40 mm squares, 30 mm
+      markers, DICT_4X4_50 (280 x 200 mm, A4) on a rigid matte plate;
+      calibrate at 1280x720; 15-25 varied poses; TCP touch check
+- [x] Follow-up: D435 vs D455 — D455 recommended for the fixed 0.7-1.0 m
+      mount (95 mm baseline, about half the depth error, global-shutter
+      RGB matched to the depth FOV); D435 only if mounted closer than 0.6 m
+- [x] RealSense bring-up check (`claude_test/check_realsense.py`): D435i
+      on USB 3.2, 30 fps, 83-84% valid aligned depth; mounted too low
+      (grazing view), aluminium table leaves depth holes; firmware
+      5.15.1.55 (5.17.0.10 recommended)
+- [x] ChArUco A4 PDF (`claude_test/make_charuco_pdf.py` ->
+      `docs/calibration/charuco_7x5_38mm_a4.pdf`): 7x5, 38/28 mm,
+      DICT_4X4_50, 24/24 corners, pitch 38.000 mm
+- [ ] Raise the RealSense to a 45-60 deg downward mount and re-run the check
+- [ ] Commit the check script, photos and PDF on a branch with a PR
+
+## Task 17 — Plan: UR7e code-as-policy (capx) in a separate project (2026-12-10, DRAFT, awaiting user confirmation)
+
+User request: work in parallel with the hardware preparation; clone
+`inspect_robots_ur7e` into a separate project and build the capx path
+there, using the RealSense that is connected now. Planning recorded on
+issue #35; a new issue is opened in the new repository once confirmed.
+- [ ] P0: PR in this repo for the pending #35 files (RealSense check,
+      photos, ChArUco PDF)
+- [ ] P1: new repo scaffold (proposed `coport-uni/LerobotUR7eCapX`,
+      `/workspace/LerobotUR7eCapX`): CLAUDE.md, hooks, ruff, venv 3.12;
+      copy `inspect_robots_ur7e` as `inspect_robots_ur7e_capx`
+      (embodiment `ur7e_capx`); depend on `lerobot_robot_ur7e` and
+      URRobotController without copying them
+- [ ] P2: RealSense module (depth aligned to color, metres, intrinsics);
+      verified on the connected D435i
+- [ ] P3: UR7e `/ik` server (CaP-X protocol, degrees, 0.18 m TCP
+      offset, nearest in-workspace solution); FK round-trip tests
+- [ ] P4: embodiment: RealSense camera + `Observation.extra` (depth,
+      intrinsics, extrinsics), motion-disabled dry-run switch
+- [ ] P5: eye-to-hand calibration script (ChArUco 7x5 38 mm,
+      `calibrateRobotWorldHandEye`); synthetic-data test first
+- [ ] P6: protocol-compatible stand-in perception servers (`/segment`,
+      `/plan`) for runs without the GPU PC
+- [ ] P7: capx dry-run end to end (real camera, Claude, no motion)
+- [ ] P8 (needs user hardware): camera mount + calibration, GPU servers,
+      operator-attended real pick, photos in `docs/verification/`
+- [x] Follow-up (Task 16): GPU PC runtime — Docker recommended (only the
+      NVIDIA driver and Container Toolkit native); one container per
+      model resolves the Python 3.10 vs 3.12 conflict
+- [x] Task 17 decision (user, 2026-12-10): no new repository; the capx
+      package goes under `packages/` in this repo (replaces the P1
+      proposal of `coport-uni/LerobotUR7eCapX`)
+- [x] Task 17 follow-up: GPU PC container access plan — SSH only
+      (host port e.g. 2222 -> 22), SAM3 8114 and Contact-GraspNet 8115
+      reached through SSH port forwarding; key-based login
+- [x] Task 17 decision (user, 2026-12-10): P4 and P7 may move the robot,
+      TCP within 50 mm in x, y and z of the start pose, with camera
+      feedback as the check (replaces the read-only / motion-disabled
+      limit for those phases; enforced by an extra guard box)
+- [x] Task 17 issue: #36 (work starts after the user confirms P0-P3)
+- [x] Task 17 confirmed (user, 2026-12-10): the 50 mm allowance is a
+      +/-50 mm box per axis around the start-pose TCP; GPU server is an
+      RTX 3090 (24 GB, Ampere: fits SAM3 + Contact-GraspNet)
+- [x] Task 17 follow-up: CaP-X `full` profile — not needed now; the
+      `capx` plugin 0.4.0 calls only `/segment`, `/plan` and `/ik`, so
+      OWL-ViT and SAM2 would sit unused; start with `default`
+- [x] Task 17: GPU container connection check (2026-12-10): SSH on the
+      `.env` port works (password login; RTX 3090 24 GB, driver 591.59,
+      CUDA 13.1, Ubuntu 22.04, Python 3.10.12, no uv/docker inside);
+      ports 17042/17044/17046/17048 time out from this container and
+      nothing listens on them inside yet
+- [ ] Task 17: re-test 17042-17048 once a listener and the host
+      firewall / port publishing are in place (or use SSH forwarding)
+- [x] Task 17: re-test with temporary listeners (user-approved,
+      `python3 -m http.server`, 40 s, self-terminating): 17042, 17044,
+      17046 and 17048 all reachable from this container (HTTP 200)
+- [x] Task 17: plan rewritten for the new resources as
+      `docs/capx_development_plan.md` (revision 2: tracks A robot side,
+      B GPU container, C integration; supersedes the P0-P8 list above)
+- [x] Task 17 inputs (user, 2026-12-10): Hugging Face account
+      `coport-uni`, SAM3 gating request pending; on the GPU container
+      only `/workspace` persists, so environments, the CaP-X checkout
+      and `HF_HOME` go under `/workspace`
+- [x] Task 17 proposal (awaiting confirmation): keep the GPU-side work
+      in this repository under `perception/`, CaP-X pinned as the
+      `external/cap-x` submodule; edit and commit only here, copy the
+      working tree over SSH for pre-commit verification, `git pull` on
+      the GPU container after merge
+- [x] Task 17 decision (user, 2026-12-10): no containers inside the GPU
+      container; B runs natively with uv environments, and B4 becomes a
+      setup script plus a start script instead of a Dockerfile
+- [x] Task 17: plan revision 3 in `docs/capx_development_plan.md`
+      (`perception/` folder, `external/cap-x` submodule, native GPU
+      runtime, per-step verification and pass criteria, code flow)
+- [x] Task 17: development specification written as
+      `docs/UR7e_CaPX_개발사양서.md` (Korean, same form as the existing
+      spec): tracks A/B/C, per-item verification, and recording rules
+      R1-R7 (before/after frames, motion video, RTDE log, depth, masks,
+      LLM transcript) for every item that uses a camera or moves the arm
