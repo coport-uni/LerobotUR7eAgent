@@ -131,6 +131,17 @@ then calls `move_joints` at up to 8.1 deg/s, and any move that would
 take the tool tip out of the workspace box is refused before it starts
 ([packages/inspect_robots_ur7e/README.md](packages/inspect_robots_ur7e/README.md)).
 
+### 6. Code as policies with CaP-X (in progress)
+
+A second agent writes Python against perception helpers instead of
+calling move tools: the Inspect Robots `capx` policy with the
+`ur7e_capx` embodiment (a fixed RealSense D435i added to `ur7e`), an
+IK server for the UR7e, and SAM3 / Contact-GraspNet servers on a LAN GPU
+machine ([spec](docs/UR7e_CaPX_개발사양서.md),
+[packages/inspect_robots_ur7e_capx/README.md](packages/inspect_robots_ur7e_capx/README.md),
+[perception/README.md](perception/README.md)). Track A (robot side) is
+verified on the real UR7e; the LLM runs (track C) have not started.
+
 ---
 
 ## How it fits together
@@ -235,6 +246,7 @@ item are under [Verification status](#verification-status).
 | | B09 | Recorded, no pass criterion: 1 of 9 trials picked and placed the lamp (table below) |
 | | B10 | FAIL: every one of 328 moves has a `note`, but 3 of 265 `take_pic` calls do not |
 | 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
+| 4. CaP-X (2026-12-10, in progress) | A1-A6, B1-B4 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. SAM3 server (B2) PASS. Track C not started. Evidence: `docs/verification/2026-12-10_capx_*` |
 
 ### B09: pick the lamp and move it 30 mm
 

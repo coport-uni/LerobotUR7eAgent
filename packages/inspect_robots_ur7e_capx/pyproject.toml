@@ -1,0 +1,29 @@
+[project]
+name = "inspect_robots_ur7e_capx"
+version = "0.1.0"
+description = "UR7e code-as-policy (capx) embodiment, IK server and RealSense support"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "inspect-robots==1.0.0",
+    "inspect-robots-capx==0.4.0",
+    "inspect_robots_ur7e",
+    "numpy",
+    "opencv-python-headless",
+    "pyrealsense2>=2.55.1.6486,<2.57.0",
+]
+
+[project.entry-points."inspect_robots.embodiments"]
+ur7e_capx = "inspect_robots_ur7e_capx.embodiment:Ur7eCapxEmbodiment"
+
+[project.entry-points."inspect_robots.policies"]
+ur7e_capx = "inspect_robots_ur7e_capx.policy:ur7e_capx_policy"
+
+[project.scripts]
+ur7e-ik-server = "inspect_robots_ur7e_capx.ik_server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

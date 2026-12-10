@@ -1,0 +1,37 @@
+UR7e 6-axis arm with a Robotiq Hand-E gripper, mounted on a table.
+Joints, base to tool: joint1 base (positive = counter-clockwise seen
+from above), joint2 shoulder, joint3 elbow, joint4 wrist 1, joint5
+wrist 2, joint6 wrist 3 (tool roll). Angles are absolute degrees; the
+state `joint_pos` is [joint1..joint6, gripper].
+Gripper: 0 = closed, 100 = fully open (about 50 mm stroke).
+Home pose: 27.3, -92.3, -72.0, -81.8, 91.2, 2.8. Each joint may move +/-45 deg from home.
+Workspace: the tool tip must stay inside x 0.30..0.85,
+y -0.15..0.45, z 0.10..0.70 m in
+the base frame (z = 0 is the table surface); elbow and wrists stay
+above z 0.10 m. Moves that leave it are refused before
+they start. At home the tool tip is near x 0.59, y 0.16, z 0.48 m.
+Cameras: top_right, top_mid are fixed ceiling cameras looking down at the table, and `realsense` is a fixed RealSense depth camera; none is on the wrist.
+Depth: `segment()` uses the `realsense` image; `obs["depth"]` is its
+depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
+its 3x3 camera matrix. No camera-to-base calibration is loaded: camera coordinates cannot be turned into base-frame targets yet.
+IK: `solve_ik(position, quaternion_wxyz)` takes the Hand-E tip (the TCP)
+in the base frame, metres, and returns six joint angles in degrees for
+`move_to_joints`, choosing the solution nearest the previous answer (home
+at the start). A target outside the joint range or the workspace raises
+ConnectionError whose text holds `UR7e IK:` and the reason: the server
+is running, the target is refused.
+Motion: `move_to_joints` moves all six joints together in a straight line
+in joint space at up to about 8 deg/s, so the tool tip curves slightly
+(about 1 mm over a 5 cm move); split long or straight-line moves into
+steps of 1-2 cm.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. The state text does not show it:
+when a move did not arrive, print `obs.get("motion_report")`, which is
+None until a stop and then holds `lines` saying whether the controller is
+still stopped (its advice about `move_joints` is for another agent;
+`move_to_joints` always sets all six joints).
+Tracking: the readback trails the setpoint by about 0.15 s, so the state
+at the start of a turn can be up to about 1.3 deg short of the last
+target; that is not a failed move.
+Test box: the TCP must stay within +/-0.050 m of the home TCP (0.590, 0.161, 0.478) m on every axis; a step outside it ends the run, so keep targets a few millimetres inside it.
+
