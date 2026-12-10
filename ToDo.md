@@ -623,3 +623,20 @@ issue #35; a new issue is opened in the new repository once confirmed.
       2 cm), so the attempt-1 overshoot does not carry over directly
 - [x] Root README (section 6, results row) and CLAUDE.md path table
       list the CaP-X package, `perception/` and `external/cap-x`
+- [x] B3 server (2026-12-10): `perception/graspnet` uv env (numpy < 2.4
+      for `np.in1d`, no pyrender), `serve.py` replaces the training-only
+      renderer module (no X11/EGL on the GPU), started on 17044;
+      `check_load.py` plans on the bundled scene, peak 5.27 GiB
+- [x] B3 pre-check from the robot side through the capx `GraspNetClient`:
+      135 grasps on the bundled scene's object, all on it, 4.5 s
+- [ ] B3 live: RealSense frame + SAM3 mask of a printed object
+      (`docs/objects/` STEP/STL, cylinder 35 x 80 mm, cube 40 mm)
+- [x] B4: `perception/setup.sh`; fresh clone set up in 222 s, servers up,
+      B2 same scores on the saved frame, B3 137 grasps on the object
+- [ ] B1/B4 restart: a real container restart (on 2026-12-10 only the
+      server processes ended; PID 1 and /tmp were unchanged)
+- [x] B1/B4 restart (2026-12-10): the operator restarted the container
+      at 06:54:35 (containerd-shim/sshd start time; `ps` PID 1 belongs to
+      the Docker Desktop VM because the container shares the host PID
+      namespace, which first misled the check); tools, clone, envs and
+      token kept, servers back in 93 s with the same results

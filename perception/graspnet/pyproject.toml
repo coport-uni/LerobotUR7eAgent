@@ -1,0 +1,41 @@
+# Environment for the CaP-X Contact-GraspNet server on the GPU container.
+# The server script and the model (with its weights) come from
+# external/cap-x; the server puts contact_graspnet_pytorch and its
+# PointNet++ (pure PyTorch, no compiled ops) on sys.path itself, so only
+# what that code imports is installed here. pyrender is left out on
+# purpose: see serve.py.
+[project]
+name = "ur7e-perception-graspnet"
+version = "0.1.0"
+description = "Contact-GraspNet grasp planning server for the UR7e capx policy"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.7",
+    # contact_grasp_estimator.py calls np.in1d, removed in numpy 2.4
+    # (CaP-X itself locks 1.26.4).
+    "numpy<2.4",
+    "fastapi",
+    "uvicorn",
+    "tyro",
+    "pydantic>=2",
+    "pyyaml",
+    # viser.transforms for the retry viewpoints in the server.
+    "viser>=0.2.0",
+    "trimesh>=4.4.0",
+    "scipy>=1.12",
+    "tqdm",
+    "pillow",
+    "opencv-python-headless<4.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+# The container driver (591.59) reports CUDA 13.1, which runs cu128 wheels.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

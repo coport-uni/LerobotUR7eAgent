@@ -1,6 +1,6 @@
 #!/bin/bash
 # Start the perception servers on the GPU container in the background.
-# Only /workspace survives a container restart, so logs and pid files
+# Only /workspace survives re-creating the container, so logs and pid files
 # live there too. Run again after a restart; a running server is left
 # alone.
 set -euo pipefail
@@ -10,6 +10,7 @@ log_dir=/workspace/logs/perception
 capx_serving="$repo_dir/external/cap-x/capx/serving"
 bind_host=${PERCEPTION_HOST:-0.0.0.0}
 sam3_port=${SAM3_PORT:-17042}
+graspnet_port=${GRASPNET_PORT:-17044}
 
 # shellcheck source=/dev/null
 . /workspace/capx_env.sh
@@ -34,3 +35,6 @@ start_server() {
 
 start_server sam3 "$repo_dir/perception/sam3" \
     "$capx_serving/launch_sam3_server.py" "$sam3_port"
+# Through serve.py: see there why the renderer is replaced.
+start_server graspnet "$repo_dir/perception/graspnet" \
+    "$repo_dir/perception/graspnet/serve.py" "$graspnet_port"

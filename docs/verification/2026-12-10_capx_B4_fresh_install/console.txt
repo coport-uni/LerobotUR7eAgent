@@ -1,0 +1,62 @@
+B4 fresh install on the GPU container (RTX 3090), 2026-12-10. No robot motion.
+Commands and their output as run (setup output trimmed to non-package lines).
+
+$ kill <sam3 pid> <graspnet pid>          # old servers
+stopped graspnet
+stopped sam3
+$ mv /workspace/LerobotUR7eAgent /workspace/Archive/LerobotUR7eAgent_2026-12-10_pre_B4
+$ git clone https://github.com/coport-uni/LerobotUR7eAgent.git   # main at 7130dd6
+  + working-tree files of this change copied in: perception/setup.sh,
+    perception/start_servers.sh, perception/graspnet/{pyproject.toml,uv.lock,serve.py,check_load.py}
+$ bash perception/setup.sh
+Submodule path 'capx/third_party/contact_graspnet_pytorch': checked out 'da3dcfb2f53e43b186083ee4a9d1e232f73efc98'
+Submodule path 'capx/third_party/sam3': checked out '6fe87d64a5beb9084923d7a9e002741178635b09'
+Using CPython 3.12.16
+Creating virtual environment at: .venv          # perception/sam3
+   Built sam3 @ file:///workspace/LerobotUR7eAgent/external/cap-x/capx/third_party/sam3
+Using CPython 3.12.16
+Creating virtual environment at: .venv          # perception/graspnet
+setup done; start the servers with /workspace/LerobotUR7eAgent/perception/start_servers.sh
+setup took 222 s      (uv, Python 3.12, uv cache and HF cache already under /workspace)
+$ bash perception/start_servers.sh
+sam3 started on 0.0.0.0:17042 (log /workspace/logs/perception/sam3.log)
+graspnet started on 0.0.0.0:17044 (log /workspace/logs/perception/graspnet.log)
+both up after 211 s
+GPU memory used: 7467 MiB
+
+Robot side (this repository's .venv), live RealSense frame, b2_sam3/:
+$ python claude_test/verify_capx_perception.py --sam3-url http://GPU:17042 --out-dir .../b2_sam3
+'robot arm': 200 masks, top scores [0.598, 0.438, 0.414], round trip 4.64 s
+'gripper': 200 masks, top scores [0.0, 0.0, 0.0], round trip 1.78 s
+'small bottle': 200 masks, top scores [0.348, 0.202, 0.188], round trip 1.73 s
+
+Same input as B2 (docs/verification/2026-12-10_capx_B2_sam3/input_color.png), b2_same_input.txt:
+'robot arm': top [0.586, 0.416, 0.385]   B2: [0.586, 0.416, 0.385]
+'gripper':   top [0.0, 0.0, 0.0]         B2: [0.0, 0.0, 0.0]
+'small bottle': top [0.566, ...]         B2: 0.57
+
+B3 pre-check scene (contact_graspnet_pytorch test_data/0.npy, object 4; image not kept, third-party):
+$ python claude_test/verify_capx_graspnet.py --graspnet-url http://GPU:17044 --scene scene0.npz --segment-id 4
+plan_s: 5.49, grasps 137, on_object 137 (1.0), scores max 0.294 median 0.191
+before reinstall: 135 grasps, 135 on object, max 0.294 (grasp sampling is random)
+
+--- after the operator's restart request (06:54)
+Container restarted from the host by the operator. Its containerd-shim and sshd started
+Thu Dec 10 06:54:35 / 06:54:38. (`ps` PID 1, /init from 01:05, is the Docker Desktop VM's:
+the container shares the host PID namespace. /tmp kept its files because `docker restart`
+keeps the container's writable layer; only re-creating the container resets it.)
+Checked at 06:54:49 after the restart: uv 0.13.13, cpython 3.12.16 under /workspace/.uv,
+the clone at 7130dd6 with this change, perception/{sam3,graspnet}/.venv, $HF_HOME/token (600).
+sam3.pid pid 13357 gone, graspnet.pid pid 13360 gone
+$ bash perception/start_servers.sh
+sam3 started on 0.0.0.0:17042 (log /workspace/logs/perception/sam3.log)
+graspnet started on 0.0.0.0:17044 (log /workspace/logs/perception/graspnet.log)
+both up after 93 s
+'robot arm': top [0.586, 0.416, 0.385], 4.34 s
+'small bottle': top [0.566, 0.164, 0.161], 1.91 s
+plan_s: 5.97
+scores: {'max': 0.287, 'median': 0.203}
+grasps: 119
+on_object: 118
+on_object_fraction: 0.992
+B1/B4 restart: PASS. Not exercised: re-creating the container (where only /workspace would survive).
