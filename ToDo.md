@@ -641,3 +641,8 @@ issue #35; a new issue is opened in the new repository once confirmed.
       namespace, which first misled the check); tools, clone, envs and
       token kept, servers back in 93 s with the same results
 - [x] Issue #41 opened for B3/B4 (PR #40)
+
+## Task 18 (pointer) — D435i placement and stand (2026-12-15, issue #42)
+
+- [x] Recorded in full on branch docs/d435i-stand (PR #43); drop this
+      pointer when main is merged into this branch
