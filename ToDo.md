@@ -623,3 +623,40 @@ issue #35; a new issue is opened in the new repository once confirmed.
       2 cm), so the attempt-1 overshoot does not carry over directly
 - [x] Root README (section 6, results row) and CLAUDE.md path table
       list the CaP-X package, `perception/` and `external/cap-x`
+
+## Task 18 — D435i placement guide (2026-12-15, no branch, no repo files)
+
+User request: check the CaP-X repository's camera placement advice for
+the D435i, show it visually, and take the D435i depth range into
+account. Output is a private claude.ai page (not in the repo).
+- [x] Progress check of the CaP-X spec: A0-A6, B1, B2, B4 done; B3 live
+      frame and the PR #40 merge still open; C1 can start (A4 and B2 done)
+- [x] CaP-X `docs/real-franka.md`: only "a metric depth camera" and one
+      Franka + ZED extrinsics example; solved as about 30 deg down,
+      0.29 m high, 0.58 m along the axis to x 0.505 m
+- [x] D435i depth stream read on the connected camera (no motion):
+      640x480 fx 386.4 px, baseline 50.0 mm, depth scale 1 mm
+- [x] Depth range: datasheet ideal 0.3-3 m; Min-Z = f*B/126 ~ 0.15 m at
+      640x480; RMS ~ z^2*0.08/(f*B) = 1.7 mm at 0.65 m; datasheet bound
+      (2 % at 2 m) scaled by z^2 reaches the C1/C2 5 mm budget at
+      0.71 m -> recommended range 0.5-0.71 m (spec 6 says 0.5-0.8 m);
+      calculated, not measured per distance
+- [x] Interactive side-view page (tilt/distance sliders, presets,
+      footprint, depth error, CaP-X comparison, install steps)
+- [x] Finding: at 45 deg / 0.65 m aimed at the table centre the Hand-E
+      body is just above the colour view (VFOV 43.1 deg); aim between
+      the object and the TCP instead
+- [ ] Decide whether spec section 6 item 3 changes 0.5-0.8 m to
+      0.5-0.71 m (needs the user's decision and a docs PR)
+- [ ] After the camera is moved: one still frame check (no motion)
+- [x] Issue #42 opened for Task 18
+- [x] Task 18 correction: Min-Z at 640x480 is 0.175 m (datasheet), not
+      0.15 m; accuracy is +/-2 % up to 2 m, so 0.71 m does not guarantee
+      the 5 mm criterion (the z^2 scaling above was wrong)
+- [x] Task 18 decision (user, 2026-12-15): distance range 0.5-0.71 m
+- [x] Task 18: 3D-printed stand design spec for the 3030 profile table,
+      with the user's M3x5, M4x12 and M6x12 screws; -y side, because the
+      front position is off the table (branch docs/d435i-stand)
+- [ ] Task 18: measure slots, screw heads and free space; print; install
+- [ ] Task 18: depth check with the board at 0.5-0.71 m, then C2
+- [x] Task 18: PR #43 opened for the spec change and the stand spec
