@@ -660,3 +660,7 @@ account. Output is a private claude.ai page (not in the repo).
 - [ ] Task 18: measure slots, screw heads and free space; print; install
 - [ ] Task 18: depth check with the board at 0.5-0.71 m, then C2
 - [x] Task 18: PR #43 opened for the spec change and the stand spec
+- [x] Task 18: screw dimensions confirmed from the MISUMI tables the user
+      supplied; printed holes enlarged to M3 3.8, M4 4.8, M6 7.0 mm (the
+      M3 neck under the head is 3.6 mm); 3D assembly view made as a
+      private page
