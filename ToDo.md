@@ -675,3 +675,5 @@ account. Output is a private claude.ai page (not in the repo).
       10.5 mm deep, 3.279 kg/m)
 - [x] Task 18: stand spec revision 3 for that post: P1 is two L brackets,
       P2 a plate on the wide face; M6x12 and spring nuts now 18 each
+- [x] Task 18: placement photo, choice of side, CaP-X comparison and
+      depth limits added to the stand spec in docs/ (MD and PDF)

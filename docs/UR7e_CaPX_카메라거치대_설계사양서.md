@@ -22,6 +22,16 @@
 
 로봇의 **오른쪽(-y)** 에 세우고 +y 방향을 본다. 오른쪽은 로봇 base에서 작업 영역(+x)을 바라볼 때 기준이며, 테이블 앞에서 로봇을 마주 보면 왼쪽이다. 정면은 테이블 앞 모서리 밖이라 쓸 수 없다.
 
+<img src="mounts/photo_position.jpg" alt="실제 테이블 사진에 표시한 거치대 위치" width="620">
+
+2026-12-10 RealSense 사진에 거치대 위치(파랑)를 계산해 그린 것이다. 몇 cm의 오차가 있을 수 있다.
+
+| 후보 | 판단 |
+| --- | --- |
+| 앞쪽(+x) | 권장 거리를 맞추면 x 0.96 m로, 테이블 앞 모서리(x 약 0.76 m) 밖이다 |
+| 왼쪽(+y) | TCP 허용 범위가 y 0.45 m까지라 거치대와 가깝다 |
+| **오른쪽(-y)** | TCP 허용 범위가 y -0.15 m에서 끝나 렌즈와 0.31 m 떨어진다. **채택** |
+
 ![위에서 본 설치 위치](mounts/fig_plan.svg)
 
 ![옆에서 본 설치 위치](mounts/fig_side.svg)
@@ -133,11 +143,31 @@ M3 구멍이 일반적인 3.4보다 큰 것은 볼트 머리 아래 목이 Ø3.6
 | 카메라 뒷면 온도 | 50 °C 이하 |
 | 보드로 depth 재측정 | 0.5-0.71 m에서 오차를 기록 |
 
-depth 정확도 사양은 2 m 이하에서 ±2 %로, 0.65 m면 ±13 mm다. 거리 제한만으로는 C2의 5 mm 기준이 보장되지 않으므로 마지막 항목을 반드시 한다. 모두 통과한 뒤 C2 calibration을 하고, 이후 거치대를 건드리면 C2를 다시 한다.
+모두 통과한 뒤 C2 calibration을 하고, 이후 거치대를 건드리면 C2를 다시 한다.
 
-## 9. 근거와 미확인 사항
+## 9. 거리와 각도를 정한 근거
+
+| 항목 | CaP-X 예시(Franka + ZED) | 이 설계 |
+| --- | --- | --- |
+| 위치 | 로봇 정면, 고정 | 로봇 오른쪽, 고정 |
+| 내려다보는 각도 | 약 30° | 45° |
+| 조준점까지 거리 | 약 0.58 m | 0.65 m |
+| 렌즈 높이 | 0.29 m | 0.54 m |
+
+CaP-X 저장소에는 배치 규칙이 없고 예시 extrinsics 하나만 있다. 각도를 더 세운 것은 작은 시험 물체(원기둥 35, 큐브 40)의 윗면이 보여야 Hand-E로 위에서 집을 자세를 찾기 쉽기 때문이다.
+
+| D435i depth 사양 | 값 | 이 설계에서 |
+| --- | --- | --- |
+| 최소 거리(640 × 480) | 0.175 m | 시작 자세의 Hand-E 윗부분까지 0.38 m |
+| 정확도(HD 해상도, 2 m 이하) | 거리의 ±2 % | 0.65 m에서 ±13 mm |
+| 실측(A2, 0.317 m) | -1.67 % | -5.3 mm |
+
+거리를 0.71 m로 제한하는 것만으로는 C2의 5 mm 기준이 보장되지 않는다. 8장의 depth 재측정을 반드시 한다.
+
+## 10. 근거와 미확인 사항
 
 - 카메라: [RealSense D400 Series Datasheet, 2026-03](https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf) Table 3-52, 3-55, 4-12, 4-15, Figure 10-9.
+- 배치 예시: `external/cap-x/docs/real-franka.md`.
 - 나사: 사용자가 제공한 MISUMI 사양표. [SFB](https://kr.misumi-ec.com/vona2/detail/221000236185/), [E-BOX-GSBCB3-5](https://kr.misumi-ec.com/vona2/detail/110310926999/).
 - 기둥: 사용자가 제공한 30120 중량형 도면과 [DF30120 제품 페이지](https://hitc.kr/shop/item.php?it_id=1589516230)(3.279 kg/m, A6063-T5).
 - 위치와 시야: `docs/verification/2026-12-10_capx_A2_realsense/`, `docs/verification/2026-12-10_capx_A4_motion_attempt3/summary.json`.
