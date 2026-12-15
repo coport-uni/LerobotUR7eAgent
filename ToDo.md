@@ -664,3 +664,9 @@ account. Output is a private claude.ai page (not in the repo).
       supplied; printed holes enlarged to M3 3.8, M4 4.8, M6 7.0 mm (the
       M3 neck under the head is 3.6 mm); 3D assembly view made as a
       private page
+- [x] Task 18 decisions (user, 2026-12-15): base fixed with spring nuts,
+      hole pitch a multiple of 30 mm (90 mm); mounting spot is free; no
+      STEP/STL files, the deliverable is the design spec only
+- [x] Task 18: stand spec revision 2 as MD and PDF with 3D views, part
+      drawings, fastener sections and assembly steps; lens height range
+      corrected to 0.43-0.64 m (700 mm post)
