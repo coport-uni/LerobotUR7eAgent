@@ -670,3 +670,8 @@ account. Output is a private claude.ai page (not in the repo).
 - [x] Task 18: stand spec revision 2 as MD and PDF with 3D views, part
       drawings, fastener sections and assembly steps; lens height range
       corrected to 0.43-0.64 m (700 mm post)
+- [x] Task 18 decision (user, 2026-12-15): the post is the 30120
+      heavy-type profile at hand, 1000 mm, uncut (slot 6.3 mm wide,
+      10.5 mm deep, 3.279 kg/m)
+- [x] Task 18: stand spec revision 3 for that post: P1 is two L brackets,
+      P2 a plate on the wide face; M6x12 and spring nuts now 18 each
