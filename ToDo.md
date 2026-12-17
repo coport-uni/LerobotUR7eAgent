@@ -1049,4 +1049,30 @@ payload estimation.
       holder spec, C2 calibration, then the records; `.claude/settings.json`
       (a local permission change) left out
 - [x] 22 capx tests pass, ruff clean on the 21 changed Python files
-- [ ] PR merged after review
+- [ ] PR #53 merged after #40: tracked in issue #54
+
+## Task 25 — B3 live: GraspNet on a RealSense frame (2026-12-17, issues #41, #55)
+
+User request: start with B3 (spec: RealSense frame and SAM3 mask of a
+real object to `/plan`, grasps drawn on the scene; pass: scored grasp
+candidates on the object; no robot motion).
+
+- [x] GPU container restarted at 00:04 today, servers were down; started
+      with `perception/start_servers.sh`: SAM3 17042 and GraspNet 17044
+      answer (`/docs` 200), GPU memory 6.6 GiB
+- [x] Cylinder out of the gripper, cylinder and cube on the mat (user)
+- [x] `claude_test/verify_capx_graspnet.py` live with SAM3 prompts for
+      both objects; check the grasps sit on the object, record timing
+- [x] B3 live PASS (no motion): "orange cylinder" SAM3 0.898, 2860 px,
+      97 % valid depth, 78 grasps all on the object (scores 0.18-0.23),
+      SAM3 5.7 s, plan 4.1 s; "orange cube" SAM3 0.891, 12 grasps all on
+      it, SAM3 2.3 s, plan 1.9 s. Evidence
+      `docs/verification/2026-12-17_capx_B3_graspnet_{cylinder,cube}/`
+- [x] Commit the B3 evidence: user chose PR #40 (issue #56); then
+      merge feat/capx-graspnet into feat/capx-c2-calibration (PR #53)
+
+- [x] B3 live run recorded in issue #57 (with #55, #41, #56)
+- [x] User asked how the B3 numbers are computed: `claude_test/plot_b3_grasps.py`
+      draws `explain.png` (pipeline, grasp outlines on the frame and in 3D,
+      score histogram with the on-object check) in both B3 run folders;
+      recomputed on-object counts match (78/78, 12/12)

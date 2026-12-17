@@ -11,7 +11,7 @@ another container. Each server gets its own `uv` environment.
 | Server | Port | Status |
 |---|---|---|
 | SAM3 `/segment` | 17042 | Working (spec B2) |
-| Contact-GraspNet `/plan` | 17044 | Working on saved scenes; live RealSense check pending (spec B3) |
+| Contact-GraspNet `/plan` | 17044 | Working (spec B3: saved scenes, and a live RealSense frame on 2026-12-17) |
 
 Ports 17046 and 17048 are spare. The servers have no authentication;
 keep them on the lab network.
