@@ -1076,3 +1076,37 @@ candidates on the object; no robot motion).
       draws `explain.png` (pipeline, grasp outlines on the frame and in 3D,
       score histogram with the on-object check) in both B3 run folders;
       recomputed on-object counts match (78/78, 12/12)
+
+## Task 27 — Merge PR #53 and #59: 720p re-runs first (2026-12-17, user request)
+
+User request: merge what is done so far, then list the remaining steps.
+PR #53 records NOT VERIFIED (the A and B checks not re-run at 1280x720),
+so merging waits for those runs (user decision: run them now, the two
+printed objects stay on the mat; B09 left out).
+
+- [x] Robot to the bench (`ur7e`) home with the embodiment reset
+- [x] `verify_follower.py a01 ... a09` at 1280x720 (all PASS)
+- [x] `verify_record_replay.py` (A11) at 1280x720 (PASS)
+- [x] `verify_agent.py b01 b02 b03 b04 b05 b06 b07a b07b b08 b10` (all PASS)
+- [ ] Photos checked; records; PR #53 Testing updated
+- [ ] Merge PR #53, then PR #59 (after main is merged into it)
+- [ ] Remaining steps listed for the user
+
+Found during the runs (2026-12-17):
+
+- [x] A08 crash diagnosed: the watchdog's control release holds the
+      GIL for ~503 ms (`claude_test/debug_gil_stall.py`,
+      `debug_a08_stall.py`); fix: `camera_max_age_ms` (default 1000)
+      in `ur7e_follower`, unit tests in
+      `packages/lerobot_robot_ur7e/tests/test_camera_age.py` (user
+      decision); A08 PASS after the fix
+- [x] A09 stop check counted two timed joint reads as a send; now
+      counts the servoJ calls accepted during the stop (0, PASS)
+- [x] Joint6 turned to the CaP-X home orientation (-179.976 deg) and
+      checked in images (user request; `rotate_j6_capx.py`)
+- [x] A04 joint6 return: the wrist cable rests elsewhere (ROI 4.2 %,
+      joint error 0.002 deg); masking the cable by opening does not
+      separate it from the gripper turn at 720p; re-run at the CaP-X
+      joint6 orientation, then decide with the user; at -179.976 deg
+      A04 PASSES (0.98 % against 1.0 %, recorded as close)
+
