@@ -1076,3 +1076,104 @@ candidates on the object; no robot motion).
       draws `explain.png` (pipeline, grasp outlines on the frame and in 3D,
       score histogram with the on-object check) in both B3 run folders;
       recomputed on-object counts match (78/78, 12/12)
+
+## Task 26 — C1: `capx` inside the 50 mm box (2026-12-17, DRAFT, awaiting user confirmation)
+
+User request: merge PR #40, then start C1 (spec 5.4: three to five
+instructions such as "raise the gripper 5 cm", several runs each;
+generated code, reached position and the next-turn judgement; pass:
+right direction and distance within 5 mm, no guard violation, correct
+finish; records R1-R5 and R7).
+
+- [x] PR #40 merged (2879b8e); PR #53 retargeted to main (clean);
+      `feat/capx-graspnet` deleted after the merge; issue #41 closed
+- [ ] Branch `feat/capx-c1` from `feat/capx-c2-calibration` (C1 needs
+      its home, box and calibration; PR #53 is still open)
+- [ ] `claude_test/verify_capx_c1.py`, reusing `verify_agent.py`:
+      `ur7e-ik-server --box-m 0.05` (same home and floor), then
+      `inspect-robots run "<instruction>" --policy ur7e_capx
+      --embodiment ur7e_capx -E box_m=0.05 -E extrinsics_file=...` in a
+      pty; R2 frames before and after (3 HikVision + RealSense), R3
+      video, R4 RTDE csv from a read-only client, R5 depth before and
+      after, R7 transcript, code per turn, calls and tokens
+- [ ] Judge each run from RTDE: TCP displacement against the
+      instruction within 5 mm per axis, no box-guard abort, the trial
+      ends with FINISH; the verdict prompt answered from that
+- [ ] Dry check first without motion (`--policy` bind, IK server, box
+      docs the model sees)
+- [ ] Real runs (robot moves, LLM-generated code for the first time):
+      instructions and repeats as the user confirms
+- [ ] Records: `docs/verification/<date>_capx_C1_*`, README rows,
+      claude_test index, issue, PR
+- [x] User confirmed the plan: model Sonnet 5.5; four instructions x 3
+      runs, all at least 20 mm inside the box: (1) up 3 cm, (2) down
+      2 cm, (3) +x 3 cm, (4) -y 2 cm and up 2 cm
+- [x] Branch `feat/capx-c1` from `feat/capx-c2-calibration`; issue #58
+- [x] `ur7e_capx` policy records `llm_usage` (calls, tokens) per trial
+      in the log; capx 0.4.0 kept none (3 tests)
+- [x] `claude_test/verify_capx_c1.py`; dry run PASS (no motion, done,
+      one call, about $0.01); ffmpeg on the loopback devices stopped
+      when the CLI reopened them, so the mp4 is written from the reader
+      threads; the RealSense is held by the CLI, so the frames the LLM
+      saw are saved instead of a RealSense video
+- [x] First up3 run: 27.65 mm (pass), but RTDE showed 29.4 mm reached
+      and then a 2 mm pull-back: the observation after a chunk was read
+      while the arm trailed, and the FINISH hold used it. Fix: the
+      policy marks each motion chunk's last action and the embodiment
+      holds it until the joints are within 0.02 deg (at most 3 s); notes
+      updated; 7 tests (policy, fake-robot settle, docs). Attempt kept
+      in `attempt1_no_settle/`. Rerun 29.34 mm, no pull-back
+- [x] The other 11 runs with the fix
+- [x] C1 series result: 10/12 PASS. Moving runs within 0.71 mm per axis
+      (mean 0.64 mm), rotation <= 0.04 deg, no guard change or abort in
+      any run. FAIL xplus3 r2 (`content_filter` on the first reply) and
+      r3 (tool-call markup three turns in a row, capx stopped); no
+      motion in either. Markup in 17 of 52 turns; 52 calls, about $2.47.
+      Policy errors were first counted as guard violations; rescored
+      from the saved logs (`--rescore`)
+- [x] Photos and videos checked: no people (video change <= 3.4 %)
+- [x] Records: docs/verification README row, spec 5.4 C1 record line
+- [x] User to decide on the two model failures (C1 not fully passed):
+      add a "Replies" sentence to the notes and rerun all 12 runs
+- [x] Commit, PR (after the decision; not merged with a FAIL recorded):
+      superseded by the items below
+- [x] Notes sentence (plain Python, no tool-call markup, stop word alone)
+      with a docs test; series 1 kept in `attempt2_before_reply_note/`
+- [x] Rerun the 12 runs; records
+- [x] Series 2: 11/12 PASS; moving runs within 0.82 / 0.43 / 0.63 mm,
+      mean 0.60 mm; no guard change or abort; markup 10 of 41 turns, no
+      text before a stop word; about $1.12. FAIL down2 r2: content_filter
+      on the first reply, no motion
+- [x] A person behind the fence in down2 r2 (before, top_mid): originals
+      backed up to /workspace/Archive/LerobotUR7eAgent_C1_unblurred_2026-12-17,
+      fence area blurred in all C1 top_mid photos and videos (52 + 26)
+- [x] User to decide on the content_filter failure (C1 still not 12/12):
+      retry a blocked reply once in the policy, then rerun the 12 runs
+- [x] Commit, PR (after that decision): superseded by the items below
+- [x] `Ur7eCapxPolicy`: a `content_filter` reply is requested once more
+      (counted as a call and as `content_filter_retries`); 1 test, 34 pass;
+      series 2 kept in `attempt3_before_filter_retry/`
+- [x] Series 3 (12 runs); records
+- [x] Series 3: 10/12 PASS. FAIL up3 r2: blocked, retried, blocked again;
+      FAIL yminus2_up2 r3: one block recovered, then two markup turns and
+      a KeyError (three code failures). Over 36 runs: the 31 that moved
+      within 0.97 mm, no guard change or abort, all 5 FAILs model or
+      provider side with no motion. Series-3 photos checked (no people),
+      fence area blurred, originals archived
+- [x] User to decide how C1 is judged (the robot side passes every run;
+      Sonnet 5.5 fails about 1 in 7 runs on its own output): one series on
+      Opus 5.5 (`C1_MODEL`); series 3 kept in `attempt4_sonnet_series3/`
+- [x] Series 4 on Opus 5.5 (12 runs); records
+- [x] Series 4 (Opus 5.5): 12/12 PASS, error <= 0.58 mm, no guard change
+      or abort, 26 turns, no markup, about $1.17; photos checked (no
+      people), fence area blurred, originals archived. C1 passes on Opus
+- [x] User request: highlight video of a Sonnet and an Opus success
+      (ceiling cameras only; RealSense left out, user decision):
+      `claude_test/make_c1_video.py` -> `c1_sonnet_vs_opus.mp4` (15.3 s)
+- [x] C1 folder 218 MB: frames re-saved 640 px wide (95 MB); the 955
+      full-size jpgs archived in /workspace/Archive/LerobotUR7eAgent_C1_fullres_jpg_2026-12-17
+- [x] The capx config logs `sam3_url`: the GPU host address replaced by
+      `<gpu-host>` in the 50 C1 inspect logs (originals archived); no API
+      key in any file; no tracked file holds the address
+- [x] User go-ahead: commit, push, PR into `feat/capx-c2-calibration`
+- [ ] Commit, push, PR

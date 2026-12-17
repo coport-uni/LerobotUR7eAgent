@@ -1,0 +1,85 @@
+{
+  "run": "xplus3_r2",
+  "instruction": "gripper를 base 좌표계 +x 방향으로 3 cm 옮겨라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    30.0,
+    0.0,
+    0.0
+  ],
+  "displacement_mm": [
+    0.02,
+    0.01,
+    -0.0
+  ],
+  "error_mm": [
+    -29.98,
+    0.01,
+    -0.0
+  ],
+  "rotation_change_deg": 0.002,
+  "max_offset_from_start_mm": [
+    0.05,
+    0.03,
+    0.04
+  ],
+  "start_joints_deg": [
+    0.001,
+    -94.417,
+    -109.176,
+    -66.411,
+    89.975,
+    -179.976
+  ],
+  "end_joints_deg": [
+    -0.0,
+    -94.419,
+    -109.174,
+    -66.409,
+    89.977,
+    -179.975
+  ],
+  "outcome": "no reason recorded",
+  "final_reply": "",
+  "llm_turns": 0,
+  "usage": {},
+  "cost_usd_estimate": 0.0,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": [
+      {
+        "t": 0,
+        "message": "Provider blocked the response (content_filter)",
+        "type": "PolicyError"
+      }
+    ]
+  },
+  "seconds": 176.6,
+  "cli": {
+    "exit": 1,
+    "gate": true,
+    "verdict_asked": false,
+    "timed_out": false
+  },
+  "hikvision_moved": false,
+  "realsense_changed_percent": 0.0,
+  "realsense_seen_frames": 1,
+  "motion_video_frames": 1798,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": false,
+    "no_guard_violation": true,
+    "finished_done": false
+  },
+  "pass": false,
+  "model_failures": {
+    "turns": 0,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "policy_errors": [
+    "Provider blocked the response (content_filter)"
+  ]
+}

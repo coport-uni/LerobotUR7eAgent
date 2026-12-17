@@ -1,0 +1,73 @@
+{
+  "run": "dry_r1",
+  "instruction": "카메라 영상과 관절 상태를 확인하고, 로봇을 움직이지 말고 끝내라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "displacement_mm": [
+    -0.01,
+    0.01,
+    0.0
+  ],
+  "error_mm": [
+    -0.01,
+    0.01,
+    0.0
+  ],
+  "rotation_change_deg": 0.003,
+  "max_offset_from_start_mm": [
+    0.03,
+    0.03,
+    0.04
+  ],
+  "start_joints_deg": [
+    0.001,
+    -94.419,
+    -109.171,
+    -66.41,
+    89.975,
+    -179.975
+  ],
+  "end_joints_deg": [
+    0.0,
+    -94.419,
+    -109.171,
+    -66.411,
+    89.977,
+    -179.975
+  ],
+  "outcome": "reported done",
+  "final_reply": "FINISH",
+  "llm_turns": 1,
+  "usage": {
+    "input_tokens": 6102,
+    "llm_calls": 1,
+    "output_tokens": 6,
+    "total_tokens": 6108
+  },
+  "cost_usd_estimate": 0.0123,
+  "guard_lines": [
+    "guardrails: clamp + delta-limit + ur7e-workspace + ur7e-capx-box"
+  ],
+  "seconds": 14.1,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "hikvision_moved": false,
+  "realsense_changed_percent": 0.0,
+  "realsense_seen_frames": 2,
+  "motion_video_frames": 172,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": true,
+    "no_guard_violation": true,
+    "finished_done": true
+  },
+  "pass": true
+}

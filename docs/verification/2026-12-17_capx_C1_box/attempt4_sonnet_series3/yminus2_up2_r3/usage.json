@@ -1,0 +1,7 @@
+{
+  "content_filter_retries": 1,
+  "input_tokens": 20518,
+  "llm_calls": 4,
+  "output_tokens": 3228,
+  "total_tokens": 23746
+}
