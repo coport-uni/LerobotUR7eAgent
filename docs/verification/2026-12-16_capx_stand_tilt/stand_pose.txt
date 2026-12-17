@@ -1,0 +1,33 @@
+DEPTH plane: inlier 0.5871926486952151 height 0.5508096876051175 tilt down 44.9254471889014 roll -1.9535122577614046
+depth height 0.551 tilt 44.93 axis->table 0.780
+markers 3
+slot yaw rel camera 0.4628831796460702 n 1 0.0
+cylinder not found in the first-frame window
+grip rows 0 40 n 1729 median [0.0216 0.349  0.3949] zmin/max 0.386 0.404
+grip rows 40 70 n 9 median [0.001  0.3608 0.3545] zmin/max 0.353 0.356
+grip rows 72 105 n 1467 median [0.0215 0.3509 0.3411] zmin/max 0.332 0.351
+camera pos in slot frame = (0,0,0.551)
+(0, 640, np.float64(0.019), np.float64(0.349), np.float64(0.4))
+(8, 640, np.float64(0.019), np.float64(0.35), np.float64(0.395))
+(16, 610, np.float64(0.021), np.float64(0.35), np.float64(0.39))
+(24, 530, np.float64(0.018), np.float64(0.355), np.float64(0.383))
+(32, 611, np.float64(0.019), np.float64(0.359), np.float64(0.377))
+(40, 612, np.float64(0.021), np.float64(0.357), np.float64(0.372))
+(48, 611, np.float64(0.021), np.float64(0.358), np.float64(0.365))
+(56, 595, np.float64(0.022), np.float64(0.36), np.float64(0.359))
+(64, 569, np.float64(0.024), np.float64(0.361), np.float64(0.353))
+(72, 552, np.float64(0.024), np.float64(0.358), np.float64(0.349))
+(80, 528, np.float64(0.025), np.float64(0.354), np.float64(0.346))
+(88, 541, np.float64(0.025), np.float64(0.351), np.float64(0.342))
+(96, 619, np.float64(0.021), np.float64(0.348), np.float64(0.337))
+(104, 607, np.float64(0.022), np.float64(0.344), np.float64(0.335))
+rows>=110: hole 5.9% false-far 0.1%
+table residual mm std 12.338424095557002 p5/p95 [-14.67499395  13.69843442]
+--- image-only orientation
+n 1 21 angle between 62.23831250080309
+vp tilt 13.07 roll 77.79
+depth tilt 44.93 roll -1.95
+board tilt 44.93 roll -1.95
+yaw of axis vs table +y from vp 67.687390390714
+cylinder camera z nan range nan
+fingers not found in the first-frame window

@@ -30,6 +30,12 @@ uv pip install "pyrealsense2>=2.55.1.6486,<2.57.0" opencv-python-headless
 | `embodiment.py` | `Ur7eCapxEmbodiment`, `StartBoxGuard`, `load_extrinsics` (JSON key `camera_to_base`) |
 | `calibration.py` | ChArUco detection and the eye-to-hand solve (board on the Hand-E, camera fixed) |
 
+The TCP box is narrower than the `ur7e` one: x 0.40-0.65, y -0.20-0.00,
+z 0.05-0.30 m (`-E tcp_z_low` moves the floor), chosen on 2026-12-16 so
+every target stays within 0.73 m of the RealSense on its stand. Home is
+the A4 start pose, tool straight down at TCP (0.49, -0.13, 0.15) m. Give
+`ur7e-ik-server` the same `--home-deg` and `--tcp-z-low`.
+
 Embodiment options (`-E key=value`) are those of `ur7e` plus
 `realsense_serial`, `realsense_width` / `realsense_height` (default
 640 x 480), `extrinsics_file`, `box_m` (0 = off) and `hikvision` (the
