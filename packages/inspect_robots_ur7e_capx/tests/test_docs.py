@@ -98,3 +98,26 @@ def test_missing_splice_point_is_an_error() -> None:
     embodiment = _embodiment()
     with pytest.raises(ValueError, match="ur7e docs changed"):
         embodiment._capx_docs("other text", "")
+
+
+def test_tracking_sentence_matches_the_settle_constants() -> None:
+    from inspect_robots_ur7e_capx.embodiment import (
+        settle_timeout_s,
+        settle_tolerance_deg,
+    )
+
+    docs = " ".join(_embodiment().info.docs.split())
+    assert f"within {settle_tolerance_deg:g} deg of it" in docs
+    assert f"at most {settle_timeout_s:g} s" in docs
+    assert "1.3 deg short" not in docs
+
+
+def test_reply_sentence_names_the_stop_words_and_markup() -> None:
+    from inspect_robots_capx.policy import _CONTROL_WORD
+
+    docs = " ".join(_embodiment().info.docs.split())
+    assert "plain Python only" in docs
+    assert "`<invoke>`" in docs
+    for word in ("FINISH", "GIVE_UP"):
+        assert f"{word}" in docs
+        assert _CONTROL_WORD.fullmatch(word)

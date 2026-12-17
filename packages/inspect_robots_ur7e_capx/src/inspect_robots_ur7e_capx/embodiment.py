@@ -14,6 +14,7 @@ What it adds is what the ``capx`` helpers need:
 
 import dataclasses
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -22,13 +23,30 @@ import numpy.typing as npt
 from inspect_robots import Action, Box, CameraSpec, HealthCheck, HealthReport
 from inspect_robots.errors import SafetyAbort
 from inspect_robots.guard import GuardContribution
-from inspect_robots_ur7e.embodiment import Ur7eEmbodiment, joint_labels
+from inspect_robots.types import StepResult
+from inspect_robots_ur7e.embodiment import (
+    Ur7eEmbodiment,
+    dim_labels,
+    joint_labels,
+)
 from inspect_robots_ur7e.kinematics import frame_points
 from inspect_robots_ur7e.workspace import Workspace
 
 from .realsense import RealSenseCamera, list_serials
 
 camera_name = "realsense"
+# Spec C1 (2026-12-17): Sonnet 5.5 wrapped its code in tool-call markup in
+# 17 of 52 turns (one run stopped after three in a row) and twice put text
+# before FINISH; the "Replies" sentence of the notes answers that.
+# Spec C1 (2026-12-17): the observation after a capx motion chunk was
+# read while the arm still trailed the chunk's last target (2.35 mm short
+# on a 3 cm lift), and the FINISH hold then pulled the arm back to that
+# stale state. ``Ur7eCapxPolicy`` marks the last action of each motion
+# chunk with this meta key; ``step()`` then holds that target until the
+# readback reaches it, so the next observation is the settled pose.
+settle_meta_key = "ur7e_capx_settle"
+settle_tolerance_deg = 0.02
+settle_timeout_s = 3.0
 # User decision 2026-12-16: the CaP-X home is the pose A4 started from,
 # tool straight down in front of the RealSense stand. The ``ur7e`` home
 # stays as it is for the B and C checks.
@@ -93,9 +111,13 @@ when a move did not arrive, print `obs.get("motion_report")`, which is
 None until a stop and then holds `lines` saying whether the controller is
 still stopped (its advice about `move_joints` is for another agent;
 `move_to_joints` always sets all six joints).
-Tracking: the readback trails the setpoint by about 0.15 s, so the state
-at the start of a turn can be up to about 1.3 deg short of the last
-target; that is not a failed move.{box}
+Tracking: after the last target a turn queued, the arm is held there
+until every joint is within 0.02 deg of it (at most 3 s), so the state
+at the start of the next turn is the settled pose.
+Replies: write plain Python only; there are no tools, so never wrap the
+code in tool-call markup such as `<invoke>` or `<parameter>`, which fails
+as a SyntaxError. To stop, reply with FINISH or GIVE_UP alone, with no
+other text.{box}
 """
 extrinsics_docs = (
     ' `obs["extrinsics"]` is the 4x4 camera-to-base transform (points in'
@@ -291,6 +313,47 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
                 box=box_text,
             )
         )
+
+    def step(self, action: Action) -> StepResult:
+        """``ur7e`` step; after a chunk's marked last action, settle.
+
+        Returns:
+            The step result, with a fresh observation read after the
+            arm settled when ``action.meta`` carries ``settle_meta_key``.
+        """
+        result = super().step(action)
+        if not action.meta.get(settle_meta_key):
+            return result
+        self.settle()
+        return dataclasses.replace(result, observation=self._observe(None))
+
+    def settle(self) -> bool:
+        """Re-send the last target each tick until the joints reach it.
+
+        Returns:
+            True once every joint is within ``settle_tolerance_deg`` of
+            the last sent target; False after ``settle_timeout_s`` or
+            during a controller stop, which leaves the arm where it is.
+        """
+        assert self.robot is not None and self.robot.driver is not None
+        if self._last_sent is None:
+            return True
+        target = self._last_sent
+        command = {
+            f"{label}.pos": float(value)
+            for label, value in zip(dim_labels, target, strict=True)
+        }
+        joints_target = target[: len(joint_labels)]
+        deadline = time.monotonic() + settle_timeout_s
+        while True:
+            joints = np.degrees(self.robot.driver.joints())
+            if np.max(np.abs(joints - joints_target)) <= settle_tolerance_deg:
+                return True
+            if self.robot.stop_report.active or time.monotonic() > deadline:
+                return False
+            self._wait_tick()
+            self.robot.send_action(command)
+            self._last_step_time = time.monotonic()
 
     def contribute_guards(self, action_space: Box) -> GuardContribution:
         """Workspace guard of ``ur7e``, plus the box guard when enabled."""

@@ -9,7 +9,7 @@ D435i. It registers:
 | Entry point | Name | What |
 |---|---|---|
 | `inspect_robots.embodiments` | `ur7e_capx` | Subclass of the `ur7e` embodiment that adds the RealSense (colour, aligned depth, intrinsics, extrinsics) and an optional +/-`box_m` box around the home TCP |
-| `inspect_robots.policies` | `ur7e_capx` | The stock `capx` policy with UR7e defaults: `camera=realsense`, `max_speed_frac` 0.09, IK at `http://127.0.0.1:8116`, SAM3 / GraspNet URLs from `CAPX_SAM3_URL` / `CAPX_GRASPNET_URL` |
+| `inspect_robots.policies` | `ur7e_capx` | The stock `capx` policy with UR7e defaults: `camera=realsense`, `max_speed_frac` 0.09, IK at `http://127.0.0.1:8116`, SAM3 / GraspNet URLs from `CAPX_SAM3_URL` / `CAPX_GRASPNET_URL`. It also logs each trial's LLM calls and tokens as `llm_usage`, and marks the last action of each motion chunk so the embodiment holds it until the joints are within 0.02 deg (at most 3 s) before the next observation (spec C1) |
 | script | `ur7e-ik-server` | HTTP server answering CaP-X's PyRoKi `/ik` protocol with the analytic UR7e IK, in degrees at the Hand-E tip, inside the embodiment's joint bounds and workspace (`--box-m` adds the box) |
 
 ## Install
@@ -27,7 +27,7 @@ uv pip install "pyrealsense2>=2.55.1.6486,<2.57.0" opencv-python-headless
 | `ik.py` | Closed-form UR IK plus Gauss-Newton polish; picks the allowed solution nearest the seed, or raises `IkError` with the reason |
 | `ik_server.py` | `ur7e-ik-server`; a refused target answers HTTP 422 with `"UR7e IK: <reason>"`, which the policy shows the model |
 | `realsense.py` | `RealSenseCamera`: background reader, depth aligned to colour |
-| `embodiment.py` | `Ur7eCapxEmbodiment`, `StartBoxGuard`, `load_extrinsics` (JSON key `camera_to_base`) |
+| `embodiment.py` | `Ur7eCapxEmbodiment` (with `settle()` after a marked action), `StartBoxGuard`, `load_extrinsics` (JSON key `camera_to_base`) |
 | `calibration.py` | ChArUco detection and the eye-to-hand solve (board on the Hand-E, camera fixed) |
 
 The TCP box is narrower than the `ur7e` one: x 0.40-0.65, y -0.20-0.00,
@@ -44,8 +44,9 @@ ceiling cameras to open, default `top_left,top_right,top_mid`).
 ## Tests and verification
 
 `pytest packages/inspect_robots_ur7e_capx/tests` (IK round trip and
-refusals, synthetic eye-to-hand calibration, and the numbers and names
-in the model notes, spec A6). Real-hardware checks are
+refusals, synthetic eye-to-hand calibration, the numbers and names in
+the model notes, spec A6, the policy's usage record and settle marks,
+and the settle loop against a fake robot). Real-hardware checks are
 `claude_test/verify_capx_realsense.py`, `verify_capx_board_depth.py`
 (A2) and `verify_capx_motion.py` (A4); results in
 `docs/verification/README.md`.
