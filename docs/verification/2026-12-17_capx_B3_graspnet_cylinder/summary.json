@@ -1,0 +1,17 @@
+{
+  "source": "live",
+  "sam3_s": 5.65,
+  "prompt": "orange cylinder",
+  "sam3_score": 0.898,
+  "mask_pixels": 2860,
+  "mask_valid_depth_fraction": 0.97,
+  "plan_s": 4.08,
+  "scores": {
+    "max": 0.226,
+    "median": 0.182
+  },
+  "grasps": 78,
+  "on_object": 78,
+  "on_object_fraction": 1.0,
+  "centre_depth_m_median": 0.542
+}
