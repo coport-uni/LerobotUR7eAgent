@@ -1176,4 +1176,6 @@ finish; records R1-R5 and R7).
       `<gpu-host>` in the 50 C1 inspect logs (originals archived); no API
       key in any file; no tracked file holds the address
 - [x] User go-ahead: commit, push, PR into `feat/capx-c2-calibration`
-- [ ] Commit, push, PR
+- [x] Commit, push, PR: 04cbf1b, d27c7e1 on `feat/capx-c1`, PR #59 into
+      `feat/capx-c2-calibration` (stacked on PR #53)
+- [ ] PR #59 merged after PR #53
