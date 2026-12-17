@@ -695,3 +695,358 @@ account. Output is a private claude.ai page (not in the repo).
       P2 a plate on the wide face; M6x12 and spring nuts now 18 each
 - [x] Task 18: placement photo, choice of side, CaP-X comparison and
       depth limits added to the stand spec in docs/ (MD and PDF)
+
+## Task 19 — Stand check, CaP-X home and workspace (2026-12-16)
+
+User request: check the assembled D435i stand against the spec, take the
+current pose as home, and set the workspace from it.
+- [x] Stand measured from one still frame (no motion): camera about
+      0.56 m above the table, 51 deg down (spec 45), roll 2-3 deg, lens
+      y about -0.61 m (spec -0.46), 0.72 m to the cylinder (spec
+      0.5-0.71); the upper Hand-E is cut off, so spec 8 fails
+- [x] `ur7e_capx` home = J 0.000 -94.418 -109.174 -66.410 89.976
+      -179.976 deg (TCP 0.493/-0.134/0.150 m), also the IK server
+      default; the `ur7e` home is unchanged (B and C scripts use it)
+- [x] Stand moved 132 mm towards +y by the user (the profile slots did
+      not allow 150 mm); RealSense reads about +116 mm, lens y about
+      -0.50 m; cylinder 0.63 m and cube 0.67 m from the lens (spec
+      0.5-0.71); the Hand-E is in view up to its coupling, which touches
+      the top edge; tilt still 50 deg. The RealSense failed to start once
+      (USB I/O error after the cable moved) and worked after a reset
+- [x] Camera tilted by the user: 44.9 deg (spec 45), roll 1.9 deg, lens
+      0.55 m above the mat, y about -0.49 m; the whole Hand-E and the
+      wrist above it in view; cylinder 0.63 m, cube 0.67 m from the lens.
+      Image centre meets the mat at 0.78 m, beyond 0.71. The RealSense
+      again needed a reset after the stand was touched (USB I/O error)
+- [x] `measure_stand_view.py` finds the objects and fingertips itself;
+      the four frames agree (moved +121 / +127 mm, fingertips 186-196 mm)
+- [ ] Spec 8 checks still open: push-and-release, 1 h hold, back
+      temperature, board depth at 0.5-0.71 m
+- [x] `claude_test/measure_stand_view.py` added (writes
+      `stand_pose_moved.txt`); `analyze_stand_pose.py` no longer stops
+      when the first-frame object window is empty
+- [ ] Cause of the 36 mm: the user measured about 100 mm from the flange,
+      which fits the Hand-E body without the fingers (fingers about 45 mm
+      in the RealSense frame); the base plate top reads about 14 mm above
+      the mat (noisy, 7-30 mm), so both the TCP offset (180 mm) and the
+      base height seem to contribute. Re-measure flange face to the
+      fingertip end, and plate top to mat top
+- [x] Printed board squares are about 37 mm, not 38 mm (user): PnP
+      distances shrink by 2.6 %, so the A2 depth error changes from
+      -1.67 % to about +1.0 % (still within 2 %)
+- [x] Board measured by the user: 7 squares 258 mm (36.86 mm each), 5
+      squares 188 mm (37.60 mm each); the RealSense image gives the same
+      x/y scale ratio (0.982 against 0.980), so the print is stretched
+      unevenly. Depth against PnP: -1.06 % at 38 mm, +1.07 % at 37.2 mm
+- [x] Board for C2: reprint at actual size (100 %, 266 x 190 mm) and
+      check both sides, or give `calibration.py` separate x and y sizes
+      (user decision pending)
+- [x] Board for C2: the user reprints
+      `docs/calibration/charuco_7x5_38mm_a4.pdf` at actual size (user
+      decision 2026-12-16); check 7 squares = 266 mm, 5 squares = 190 mm
+- [x] Adjustment guide drawn on the current photos: stand and mat both
+      150 mm towards +y, glove box out of the way, 45 deg; simulated view
+      shows the whole Hand-E
+- [ ] Height difference: fingertips about 0.19 m above the table while
+      the controller reports TCP z 0.150 m; find the cause before
+      lowering `z_low`
+- [x] Workspace around the new home (user decision pending); three
+      tests fail until then because 50 mm moves in y- and z- leave the
+      present box. Proposal revised after the tilt: x 0.40-0.65,
+      y -0.20-0.00, z 0.05-0.30 m (lens 0.59-0.73 m away; y up to +0.20
+      would reach 0.86-0.88 m, beyond the 0.71 m depth limit)
+- [x] CaP-X workspace (user decision 2026-12-16): x 0.40-0.65, y -0.20-
+      0.00, z 0.05-0.30 m in `ur7e_capx` and `ur7e-ik-server`
+      (`capx_workspace`); `ur7e` keeps its box through a new
+      `_make_workspace` hook. 21 of 21 capx tests pass, ruff clean;
+      targets just outside y and z are refused by the IK solver
+- [ ] Hardware check of the new box (a refused move before motion on
+      the real robot) before any commit
+- [ ] The `ur7e` notes still say "z = 0 is the table surface"; the mat
+      lies about 36 mm lower (fix after the height cause is known)
+- [x] Matte mat laid by the user (spec 6 item 4): no depth holes on the
+      mat, 17.1 % bad pixels in the same area before; plane noise 1.0 mm
+- [x] Fingertip height at home: ruler about 186 mm (user), RealSense
+      186-190 mm over the mat, controller TCP z 150 mm, so the mat lies
+      near z = -0.036 m in the base frame, not at z = 0
+- [x] GitHub issue #44 opened
+- [ ] Branch, commit and PR after the user confirms
+- [x] top_left stream: camera .218 answers over RTSP (640x480, 24 fps)
+      but `/dev/video18` accepts no writer (no output capability, no
+      holder); the host must reload v4l2loopback, then setup_camera.sh.
+      top_right and top_mid read 24 fps
+- [x] top_left restored (2026-12-16 06:29): the operator reloaded
+      v4l2loopback and restarted the writers; all three read 24 fps over
+      8 s, no frozen or black frames
+- [x] Reprint failed again (user, 2026-12-16): correct in software.
+      `detect_board(print_scale=...)` scales the board points along x and
+      y before PnP; `measured_print_scale` = (258/266, 188/190). Synthetic
+      test at 0.65 m: board origin off by 23.6 mm without it, 0.06 mm
+      with it; 22 of 22 capx tests pass, ruff clean
+- [x] Board decision (user, 2026-12-16): keep the measured first print
+      (258 x 188 mm) with `measured_print_scale`; no reprint
+- [ ] C2 preparation: glue the board flat on a rigid plate, fix it to the
+      Hand-E (spec 6 item 5), then write the C2 pose script (15-25 poses,
+      operator present; a new kind of motion, needs the user's go-ahead)
+- [x] Calibration details written down (user request 2026-12-16): spec
+      3.4 (board measurement, `measured_print_scale`, mounting, camera
+      pose before C2, mat at z -0.036 m) and `docs/calibration/README.md`
+- [x] Board mounting guide `docs/calibration/board_mount_guide.png`
+      (RealSense frame, side view, holder): plate 300 x 215 mm, PETG
+      holder gripped by the fingers, arm 100 mm towards -y, 60 mm above
+      the tips, 25 deg back; the first idea (48 deg) hits the Hand-E
+- [ ] Check the Hand-E body thickness (assumed 70 mm) before printing
+      the holder, so the plate keeps its 20 mm gap
+- [x] Files from the calibration write-up: new
+      `docs/calibration/README.md` (board, measured print, `print_scale`,
+      mounting) and `docs/calibration/board_mount_guide.png`; spec 3.4 got
+      four bullets (old spec copy in
+      /workspace/Archive/LerobotUR7eAgent_calib-docs_2026-12-16)
+- [x] GitHub issue #46 opened for the C2 board preparation (split
+      from #44)
+
+## Task 20 — Ceiling cameras on the main stream (2026-12-16)
+
+User request: switch the RTSP cameras to the main stream. The sub stream
+was the same view squeezed from 16:9 to 4:3 (scale 2.0 x, 1.5 y).
+- [x] `.env` / `.env.example` `CAMERA_RTSP_PATH` -> `.../channels/01`
+      (old copies in /workspace/Archive); writers restarted, all three
+      1280x720 at about 24 fps through LeRobot
+- [x] `ur7e` embodiment, LeRobot commands, verification scripts and docs
+      use 1280x720; three-camera read keeps the 20 Hz loop (19.9 Hz)
+- [x] GitHub issue #45 opened
+- [ ] Agent run with the larger images: cost, latency, B09 comparison
+- [ ] Branch, commit and PR after the user confirms
+- [x] Resolution choice for the main stream (2026-12-16, research):
+      keep 1280x720 for now; 1920x1080 is the candidate to test, 2691
+      visual tokens an image against 1196 at
+      1280x720; 2560x1440 costs 4784 and its PNGs fill the 128 MB
+      request limit soonest. The new framing was set by the user
+- [ ] Offline comparison 720p / 1080p / 1080p crop (user decision
+      pending)
+- [x] New encoder settings set by the user (Highest, 20 fps, I-frame 20)
+      confirmed on .220 and .219; .218 still sends 24 fps, I-frame 50
+- [x] .218 set the same way by the user: all three send 20 fps, I-frame
+      20, about 5.3-5.6 Mbit/s
+- [x] Repeated frames found: 27 of 160 on every camera, also after two
+      restarts, because ffmpeg guesses 24 fps for the 20 fps stream; a
+      trial of `-fps_mode passthrough` on .218 gave 20.0 fps, 0 of 200
+- [x] Fixed by the user's choice: all three cameras set to 24 fps
+      (I-frame 20, about 5.5 Mbit/s); 24.0 fps read, 0 of 200 frames
+      repeated. `setup_camera.sh` stays unchanged; after the
+      user's restart at 06:48:38 without the trial option all three
+      still read 24.0 fps with 0 of 200 repeated
+- [x] `scripts/camera/README.md`: main and sub stream explained, and a
+      note to keep the cameras at 24 fps (20 fps repeats 1 frame in 6)
+
+## Task 21 — Board holder design spec (2026-12-16, issue #46)
+
+User request: write a design spec for the C2 board holder in the style
+of the stand spec, without CAD; first list what the user must measure.
+- [x] Measurement list for the user: finger closing direction at home,
+      finger pad size and surface, finger opening range, Hand-E body
+      thickness and width, finger length below the body, items on the
+      camera side of the body, flange to fingertip, paper margins,
+      plate material, printer build volume, spare screws. Grip force
+      needs no measurement (driver 0-255, default 128)
+- [x] Measurements from the user
+- [ ] Spec `docs/mounts/UR7e_CaPX_보드홀더_설계사양서.md` (MD and PDF,
+      figures, parts, print settings, assembly, checks)
+- [x] Hand-E dimensions from the Robotiq manual (2026-07-12) Fig. 5-1,
+      5-6, 5-16, 5-17: base to fingertip 146 mm, body 100.5 mm, fingers
+      45.5 mm below the body, open gap 50 mm (66.4 mm outside), body
+      Ø75 near the coupling, coupling 16.9 mm; NBR pad 24 x 20 mm,
+      aluminum finger 21 mm wide. The RealSense photo shows silver
+      fingers, so likely aluminum (to confirm)
+- [x] User answers: fingers close left-right (toward the camera);
+      flange to fingertip re-measured 160 mm (controller TCP 180 mm is
+      20 mm beyond the fingertip ends, part of the 36 mm height gap);
+      printer 200 x 200 x 200; bolts MISUMI SFB-M4X12
+- [x] Paper layout from `charuco_7x5_38mm_a4_real.pdf`: squares
+      266 x 190 mm, margins 15.5 mm left/right, 10 mm top/bottom;
+      scaled print 258 x 188 gives about 19.5 / 11 mm
+- [x] Plate decision: two halves 148.5 x 196 mm with an interlocking
+      (toothed) seam, since A4 does not fit a 200 x 200 bed; paper held
+      by bolts in the left/right margins instead of glue
+- [x] Item 6 question figure `docs/calibration/q6_camera_side_check.png`
+      (cable connector on the camera side, about 110 mm above the tips)
+- [x] User answer to item 6: nothing sticks out (a, b, c all no);
+      fingers are the flat NBR rubber ones. Spare bolt count still open
+- [x] Put the holder spec, figures and PDF under `docs/calibration/`
+      in the same layout as `docs/mounts/` (user request)
+- [x] Spec `docs/calibration/UR7e_CaPX_보드홀더_설계사양서.md` and PDF
+      (13 pages), figures from `claude_test/make_board_holder_figs.py`:
+      plate halves with 7 teeth, H2 seam bar, H1 block (pad pockets
+      25 x 21 x 0.8), clamp strips, 12 M4 bolts, about 326 g, board
+      0.444 m from the lens at 31.6 deg. The spec line above named
+      `docs/mounts/`; the user asked for `docs/calibration/` instead
+- [x] Updated `docs/UR7e_CaPX_개발사양서.md` 3.4 (mounting, mat z
+      -0.016 m from the 160 mm flange-to-tip, C2 TCP z 0.20-0.25 m,
+      never below 0.15 m) and `docs/calibration/README.md`
+- [ ] Print the test coupons, then the parts; assemble and run the
+      spec chapter 10 checks (user)
+
+## Task 22 — While the holder prints: box check, C2 poses, links, snapshot (2026-12-16, issues #44, #46)
+
+User decisions (2026-12-16): 1 go; 2 the C2 poses may move the real
+robot as long as they stay inside the CaP-X workspace (no board yet);
+3 keep the controller TCP (180 mm) for now; 4 fix the links. Later
+request: one still from all four cameras (three RTSP and the RealSense).
+
+- [x] Stand spec image links: `docs/mounts/UR7e_CaPX_카메라거치대_설계사양서.md`
+      linked `mounts/...` after the move; now relative to its folder,
+      all 15 images resolve. Dev spec 6 item 3 points to `docs/mounts/`
+- [x] Snapshot `docs/verification/2026-12-16_scene_snapshot/` with
+      `claude_test/snapshot_cameras.py`: three ceiling cameras saved; a
+      person and a laptop screen in `top_mid` blurred (original kept out
+      of the repo)
+- [x] RealSense off USB since about 07:38 (error -71; re-authorising
+      bus 4 did not help): user to replug, then add its frames
+- [x] Box check on the real robot: targets just outside each face of
+      the CaP-X box are refused before motion and the joints do not move
+      (#44)
+- [x] C2 pose script: 15-25 poses, TCP z 0.15-0.30 m and inside the box,
+      board predicted in view at each pose; first a dry run (IK and
+      projection only), then the real robot through the poses without
+      the board, operator present (#46)
+- [ ] TCP: controller 180 mm kept for now (user); fingertip is 160 mm
+- [x] RealSense replugged by the user; snapshot retaken at 09:55 with all
+      four cameras (90.9 % valid depth)
+- [x] Box check PASS (`claude_test/verify_capx_box.py`): six faces
+      refused 10 mm outside by the IK server and the guard chain,
+      accepted 10 mm inside, joints moved at most 0.002 deg
+- [x] C2 poses (`claude_test/run_c2_poses.py`): 20 poses planned (home
+      TCP is z 0.1497, so the run lifts 50 mm first), driven on the real
+      robot without the board: 20/20 reached, no guard abort
+- [x] Holder spec 10: clear the mat before C2 (the 80 mm cylinder is
+      above the plate edge at home); PDF rebuilt (12 pages)
+- [x] `docs/calibration/q6_camera_side_check.png` is gone from disk but
+      still linked from the holder spec and README (ask the user)
+- [ ] C2 with the board: re-run `--move` once the holder is on, then
+      solve and check (spec C2)
+- [x] q6 figure deleted by mistake (user): redrawn with the same script,
+      holder spec PDF rebuilt (13 pages, figure back)
+- [x] Mat cleared by the user before C2
+- [x] Workspace size drawn on the RealSense frame
+      (`docs/verification/2026-12-16_scene_snapshot/workspace_box.png`);
+      the home TCP lands about 20 mm below the fingertips, as the 180 mm
+      TCP against the 160 mm fingertip predicts (recorded on #46; floor
+      z 0.05 too high to grasp from the mat, noted for #44 after C2)
+- [x] Holder not on yet (RealSense frame 2026-12-16 10:2x): C2 software
+      prepared instead: `run_c2_poses.py --move` captures at 1280x720,
+      saves board/flange pairs (`samples.json`), `--payload-kg` sets and
+      restores the payload, `--solve` writes `camera_to_base.json` with
+      residuals and leave-one-out. Synthetic check: lens within 1.9 mm.
+      Second no-board run at 1280x720: 20/20, joint error <= 0.003 deg
+- [x] Controller payload read: 1.30 kg, CoG (0, 0, 0.00007) m; the CoG
+      is at the flange, against the Hand-E manual's z 59 mm
+- [ ] C2 with the holder: payload for the run (user decision), then
+      `--move --suffix _board`, solve, contact check (5-9 points)
+
+- [x] Payload decision (user, 2026-12-17): keep 1.30 kg, CoG (0, 0, 0)
+      during C2; run `--move` without `--payload-kg` (issue #46)
+
+## Task 23 — Payload estimation (2026-12-17, issue #47)
+
+User request: save the present payload values, then try the controller's
+payload estimation.
+
+- [x] Saved (read-only RTDE, `claude_test/read_payload_state.py`):
+      1.30 kg, CoG (0, 0, 0.00007) m, inertia 0.002384 diagonal; TCP
+      offset from FK (0, 0.001, 0.180) m; at home the TCP force reads
+      (-0.9, -6.2, -42.9) N, so the wrist sensor is not zeroed
+- [ ] Operator runs the estimation on the teach pendant (hold-to-run)
+- [ ] Read the new values, compare with the Hand-E manual (1.068 kg,
+      CoG z 59 mm), keep or restore (user decision)
+- [x] Payload kept as it is (user, 2026-12-17); estimation not run (#47)
+- [x] C2 with the board on the holder (2026-12-17, #46): 24 corners at
+      home, 0.446 m (plan 0.444). `--move --suffix _board`: 20/20 poses,
+      all 24 corners at every pose, home error 0.001 deg
+- [x] First solve with `measured_print_scale` (258/266, 188/190): mean
+      residual 4.1 mm, max 6.8 mm, 1.27 deg; residuals do not follow
+      gravity (plate sag ruled out); PnP reprojection 0.4-1.9 px
+- [x] Cause: the board is printed evenly. A free x/y ratio fits 1.0008
+      (reprojection 0.93 -> 0.42 px); the uniform scale fitted on the
+      hand-eye residual is 0.985 (37.43 mm squares): mean 0.84 mm, max
+      2.38 mm, 0.27 deg, leave-one-out <= 0.92 mm / 0.12 deg; lens at
+      (0.471, -0.514, 0.544) m. User ruler: about 37 mm per square
+- [x] `run_c2_poses.py --solve RUN --fit-scale | --square-scale S`;
+      corners cached in `corners.json`, frames archived outside the repo
+- [x] User: measure 7 squares and 5 squares end to end on the mounted
+      board; then fix `measured_print_scale` (library) to that value
+- [ ] Contact check (spec C2, 5-9 points, mean <= 5 mm): method to agree
+- [x] `docs/calibration/KakaoTalk_20261217_135147346.jpg` shows a person
+      at the right edge: crop or leave out before any commit
+- [x] User measured 263 mm (7 squares) and about 190 mm (5 squares);
+      263 x 190 as separate scales gives 2.50 mm mean, even 263/266 gives
+      0.87 mm mean, 2.06 mm max, 0.27 deg, leave-one-out <= 0.88 mm /
+      0.12 deg. `measured_print_scale` set to (263/266, 263/266); the
+      uneven-print test keeps its own 258 x 188 scale; 22 tests pass
+- [x] Result saved as `docs/calibration/realsense_camera_to_base.json`
+      (lens (0.471, -0.515, 0.545) m); spec 3.4 and
+      `docs/calibration/README.md` updated
+- [x] Person in `KakaoTalk_20261217_135147346.jpg` blurred (original in
+      /workspace/Archive)
+- [x] `claude_test/verify_c2_fingertips.py` written (six TCP points
+      inside the box, fingertips from depth vs FK, mat plane); targets
+      and straight paths pass IK offline
+- [x] Run it once the user has removed the board holder (#46)
+- [x] Gripper opened on the user's request so the holder can come off
+      (2026-12-17): position 68 (holding the 40 mm block) -> 3 (open);
+      it is to be closed again before the fingertip check (#46)
+
+- [x] Tracking note: the gripper open, the board scale change, the
+      calibration file and the fingertip check all belong to issue #46
+      (C2); no separate issue is opened for them
+- [x] Fingertip check tracked in its own issue #48 (part of #46)
+- [x] Holder removed by the user, gripper closed (240, fingers touching);
+      `verify_c2_fingertips.py` run, 6/6 points reached (#48)
+- [x] Result is not a valid check: the camera point sits 54-63 mm
+      nearer along the viewing ray than the FK fingertip (point 4: 14 mm),
+      lateral 5-21 mm. From the camera (47 deg down, -y side) the fingers
+      hide behind the Hand-E body and the black pads give little depth;
+      the lowest slice is the body's front-bottom edge (33 mm towards the
+      camera, 45.5 mm above the tips). Fitted mat plane z -0.0115 m at
+      the work centre (expected -0.016 m), slope 1.4 % along y
+- [ ] Redo with a well-seen target: the orange 35 mm cylinder held in
+      the fingers, sticking out below them; fit its axis and lower rim
+      and compare with the FK TCP axis (user to insert it)
+
+- [x] Tracking note: the fingertip run and the planned cylinder check
+      belong to issue #48 (part of #46); no separate issue is opened
+- [x] Cylinder check opened as its own issue #49 (follows #48, part of #46)
+- [x] Cylinder check (#49, `claude_test/verify_c2_cylinder.py`): the user
+      put the cylinder in, said it sticks out about 52 mm, switched the
+      pendant back to Remote Control; 6/6 points reached
+- [x] Axis (horizontal): error x 0.5 +/- 1.1 mm, y -2.6 +/- 1.0 mm, circle
+      fit RMS 0.9-1.3 mm. Lower end: +23.3 +/- 1.3 mm at every point, the
+      same offset everywhere. At home the lower rim has valid depth and
+      sits 17.5 mm in front of the axis as it should; it is 192 mm from
+      the flange, so the cylinder sticks out about 32 mm below a 160 mm
+      fingertip; the 52 mm reading likely starts at the pad top (about
+      140 mm). The user is asked to re-measure from the fingertip end
+
+- [x] Tracking note: the cylinder run and verify_c2_cylinder.py are the
+      work issue #49 was opened for; results posted there
+- [x] Re-measure the protrusion and recompute the end error: issue #50
+- [x] User re-measured 31 mm from the fingertip end (#50). Recomputed from
+      the saved run (no motion, `recomputed_31mm.json`): error x 0.5,
+      y -2.6, z 2.3 mm mean (spread 1.1 / 1.0 / 1.3), mean norm 4.0 mm,
+      max 4.8 mm: spec C2 mean <= 5 mm passes. With the reprojection
+      (0.42 px) and leave-one-out (<= 0.88 mm) checks, C2 is complete
+
+- [x] Tracking note: the 31 mm recompute and the C2 pass are the work
+      issue #50 was opened for (its three checkboxes); results on #50, #46
+- [ ] Lower the CaP-X box floor before C3: issue #51 (user decision)
+- [x] Box check and C2 run collected in issue #52 for the PR
+
+## Task 24 — Commit and PR (2026-12-17, user request)
+
+- [x] Photos reviewed (101 images, two CAD renders): no people, screens
+      or credentials beyond the blurred ones; no file over 5 MB
+- [x] Branch `feat/capx-c2-calibration` from `feat/capx-graspnet`
+      (PR #40 still open): camera 720p, CaP-X box, stand spec move,
+      holder spec, C2 calibration, then the records; `.claude/settings.json`
+      (a local permission change) left out
+- [x] 22 capx tests pass, ruff clean on the 21 changed Python files
+- [ ] PR merged after review
