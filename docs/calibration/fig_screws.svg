@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20.0" y="30.0" font-size="17" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">M4 × 12 체결부 단면 (MISUMI SFB-M4X12, 길이 12)</text>
+<text x="50.0" y="52.0" font-size="14" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">A. 누름 띠 (6곳)</text>
+<polygon points="85.2,80.2 134.8,80.2 134.8,100.0 85.2,100.0" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<polygon points="29.0,100.0 191.0,100.0 191.0,122.5 29.0,122.5" fill="#9ca3af" stroke="#333" stroke-width="0.6"/>
+<text x="200.0" y="115.2" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">누름 띠 2.5</text>
+<polygon points="29.0,122.5 191.0,122.5 191.0,126.1 29.0,126.1" fill="#fff" stroke="#333" stroke-width="0.6"/>
+<text x="200.0" y="128.3" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">종이 0.4</text>
+<polygon points="29.0,126.1 191.0,126.1 191.0,153.1 29.0,153.1" fill="#3b82f6" stroke="#333" stroke-width="0.6"/>
+<text x="200.0" y="143.6" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">앞판 3.0</text>
+<polygon points="29.0,153.1 191.0,153.1 191.0,181.9 29.0,181.9" fill="#fde68a" stroke="#333" stroke-width="0.6"/>
+<text x="200.0" y="171.5" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">너트 3.2</text>
+<text x="200.0" y="200.3" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">남는 끝 3.2</text>
+<polygon points="92.0,100.0 128.0,100.0 128.0,208.0 92.0,208.0" fill="#11182755" stroke="#111" stroke-width="0.8"/>
+<text x="310.0" y="52.0" font-size="14" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">B. 막대 → 보스 (4곳)</text>
+<polygon points="345.2,80.2 394.8,80.2 394.8,100.0 345.2,100.0" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<polygon points="289.0,100.0 451.0,100.0 451.0,136.0 289.0,136.0" fill="#10b981" stroke="#333" stroke-width="0.6"/>
+<text x="460.0" y="122.0" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">H2 막대 4.0</text>
+<polygon points="289.0,136.0 451.0,136.0 451.0,172.0 289.0,172.0" fill="#93c5fd" stroke="#333" stroke-width="0.6"/>
+<text x="460.0" y="158.0" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">보스 4.0</text>
+<polygon points="289.0,172.0 451.0,172.0 451.0,200.8 289.0,200.8" fill="#fde68a" stroke="#333" stroke-width="0.6"/>
+<text x="460.0" y="190.4" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">너트 3.2</text>
+<text x="460.0" y="208.4" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">남는 끝 0.8</text>
+<polygon points="352.0,100.0 388.0,100.0 388.0,208.0 352.0,208.0" fill="#11182755" stroke="#111" stroke-width="0.8"/>
+<text x="570.0" y="52.0" font-size="14" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">C. 받침 → 막대 (2곳)</text>
+<polygon points="605.2,80.2 654.8,80.2 654.8,100.0 605.2,100.0" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<polygon points="549.0,100.0 711.0,100.0 711.0,145.0 549.0,145.0" fill="#f59e0b" stroke="#333" stroke-width="0.6"/>
+<text x="720.0" y="126.5" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">H1 받침 5.0</text>
+<polygon points="549.0,145.0 711.0,145.0 711.0,170.2 549.0,170.2" fill="#10b981" stroke="#333" stroke-width="0.6"/>
+<text x="720.0" y="161.6" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">H2 막대 + 볼록 2.8</text>
+<polygon points="549.0,170.2 711.0,170.2 711.0,199.0 549.0,199.0" fill="#fde68a" stroke="#333" stroke-width="0.6"/>
+<text x="720.0" y="188.6" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">너트 3.2(육각 자리)</text>
+<text x="720.0" y="207.5" font-size="11" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">남는 끝 1.0</text>
+<polygon points="612.0,100.0 648.0,100.0 648.0,208.0 612.0,208.0" fill="#11182755" stroke="#111" stroke-width="0.8"/>
+<text x="20.0" y="330.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">구멍 Ø4.8, 머리 자리 Ø11(거치대 사양서와 같음). 토크 0.5 N·m 이하(종이와 PETG가 눌려 찢어지지 않게).</text>
+<text x="20.0" y="352.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">B의 너트는 보스 옆 홈으로 밀어 넣고, C의 너트는 막대 앞면의 육각 자리(맞은편 7.1)에 눌러 끼운다.</text>
+<text x="20.0" y="374.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">A의 너트는 판 가장자리 보스의 옆 홈에 넣는다. 볼트 끝은 어느 곳에서도 앞판이나 종이에 닿지 않는다.</text>
+</svg>

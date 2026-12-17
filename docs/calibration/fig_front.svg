@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="640" viewBox="0 0 820 640">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20.0" y="30.0" font-size="17" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">앞에서 본 판 (카메라 쪽, 종이 면)</text>
+<polygon points="68.5,80.0 423.8,80.0 423.8,144.4 396.2,144.4 396.2,208.8 423.8,208.8 423.8,273.2 396.2,273.2 396.2,337.6 423.8,337.6 423.8,402.0 396.2,402.0 396.2,466.4 423.8,466.4 423.8,530.8 68.5,530.8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="237.5" y="552.8" font-size="13" fill="#3b82f6" text-anchor="middle" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">L (로봇 base 쪽, x -)</text>
+<polygon points="751.5,80.0 423.8,80.0 423.8,144.4 396.2,144.4 396.2,208.8 423.8,208.8 423.8,273.2 396.2,273.2 396.2,337.6 423.8,337.6 423.8,402.0 396.2,402.0 396.2,466.4 423.8,466.4 423.8,530.8 751.5,530.8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="582.5" y="552.8" font-size="13" fill="#3b82f6" text-anchor="middle" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">R (x +)</text>
+<polygon points="113.3,89.2 706.7,89.2 706.7,521.6 113.3,521.6" fill="none" stroke="#111" stroke-width="1.0" stroke-dasharray="6,4"/>
+<text x="410.0" y="310.0" font-size="14" fill="#111" text-anchor="middle" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">ChArUco 사각형 영역 258 × 188</text>
+<polygon points="75.4,86.9 103.0,86.9 103.0,523.9 75.4,523.9" fill="#d1d5db" stroke="#4b5563" stroke-width="1.0"/>
+<circle cx="89.2" cy="126.0" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<circle cx="89.2" cy="305.4" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<circle cx="89.2" cy="484.8" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<polygon points="744.6,86.9 717.0,86.9 717.0,523.9 744.6,523.9" fill="#d1d5db" stroke="#4b5563" stroke-width="1.0"/>
+<circle cx="730.8" cy="126.0" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<circle cx="730.8" cy="305.4" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<circle cx="730.8" cy="484.8" r="4.5" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<text x="68.5" y="70.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">누름 띠 C × 2 (M4 × 3씩)</text>
+<polyline points="68.5,570.8 751.5,570.8" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="68.5,570.8 75.5,573.3 75.5,568.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="751.5,570.8 744.5,568.3 744.5,573.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="414.0" y="566.8" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">297</text>
+<polyline points="769.5,80.0 769.5,530.8" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="769.5,80.0 767.0,87.0 772.0,87.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="769.5,530.8 772.0,523.8 767.0,523.8" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="773.5" y="301.4" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">196</text>
+<polyline points="68.5,448.0 113.3,448.0" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="68.5,448.0 75.5,450.5 75.5,445.5" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="113.3,448.0 106.3,445.5 106.3,450.5" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="94.9" y="444.0" font-size="11" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">약 19.5</text>
+<polyline points="548.0,80.0 548.0,89.2" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="548.0,80.0 545.5,87.0 550.5,87.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="548.0,89.2 550.5,82.2 545.5,82.2" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="552.0" y="80.6" font-size="11" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">4</text>
+<polyline points="68.5,149.0 89.2,149.0" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="68.5,149.0 75.5,151.5 75.5,146.5" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="89.2,149.0 82.2,146.5 82.2,151.5" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="82.8" y="145.0" font-size="11" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">9</text>
+<text x="20.0" y="600.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">이음선(톱니)은 종이 아래에 숨는다. 종이는 297 × 196으로 잘라 위아래를 사각형에서 4 mm씩 남긴다.</text>
+<text x="20.0" y="620.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">나사 머리는 사각형 밖 옆 여백에만 있다. 판 위치는 calibration이 구하므로 종이를 맞추는 정밀도는 필요 없다.</text>
+</svg>

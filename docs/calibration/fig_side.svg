@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="1080" viewBox="0 0 820 1080">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20.0" y="30.0" font-size="17" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif" font-weight="700">옆에서 본 조립 (홈 자세, 왼쪽 = 카메라 쪽 -y, 실제 비율)</text>
+<polygon points="560.0,104.0 380.0,104.0 380.0,176.0 560.0,176.0" fill="#d1d5db" stroke="#222" stroke-width="1.0"/>
+<text x="566.0" y="140.0" font-size="12" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">UR 손목</text>
+<polygon points="560.0,176.0 380.0,176.0 380.0,209.6 560.0,209.6" fill="#4b5563" stroke="#222" stroke-width="1.0"/>
+<polygon points="560.0,209.6 560.0,272.0 539.6,332.0 539.6,368.0 549.2,392.0 549.2,450.8 390.8,450.8 390.8,392.0 400.4,368.0 400.4,332.0 380.0,272.0 380.0,209.6" fill="#6b7280" stroke="#222" stroke-width="1.0"/>
+<text x="566.0" y="272.0" font-size="12" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">Hand-E 몸통</text>
+<polygon points="516.1,560.0 516.1,512.0 530.0,488.0 530.0,450.8 549.2,450.8 549.2,492.8 535.8,516.8 535.8,560.0" fill="#e5e7eb" stroke="#222" stroke-width="1.0"/>
+<polygon points="423.9,560.0 423.9,512.0 410.0,488.0 410.0,450.8 390.8,450.8 390.8,492.8 404.2,516.8 404.2,560.0" fill="#e5e7eb" stroke="#222" stroke-width="1.0"/>
+<text x="578.0" y="536.0" font-size="12" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">손가락(고무 패드 안쪽)</text>
+<polygon points="518.0,504.8 422.0,504.8 422.0,658.4 518.0,658.4" fill="#f59e0b" stroke="#222" stroke-width="1.0"/>
+<polygon points="422.0,624.8 271.9,624.8 256.2,658.4 422.0,658.4" fill="#f59e0b" stroke="#222" stroke-width="1.0"/>
+<polygon points="271.1,598.1 230.6,685.1 241.4,690.2 282.0,603.2" fill="#f59e0b" stroke="#222" stroke-width="1.0"/>
+<text x="530.0" y="684.8" font-size="12" fill="#b45309" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">H1 블록 + 팔 + 받침</text>
+<polygon points="306.4,499.7 184.7,760.7 193.4,764.7 315.1,503.7" fill="#10b981" stroke="#222" stroke-width="1.0"/>
+<polyline points="292.8,551.6 446.0,752.0" fill="none" stroke="#047857" stroke-width="0.7"/>
+<text x="410.0" y="766.4" font-size="12" fill="#047857" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">H2 이음 막대</text>
+<polygon points="342.8,416.0 144.0,842.3 126.6,834.2 325.4,407.9" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<polygon points="325.4,407.9 126.6,834.2 120.1,831.2 318.9,404.8" fill="#3b82f6" stroke="#3b82f6" stroke-width="1.0"/>
+<polyline points="317.6,404.2 118.8,830.6" fill="none" stroke="#111" stroke-width="1.6"/>
+<polygon points="315.8,411.4 123.1,824.6 117.7,822.1 310.4,408.8" fill="#9ca3af" stroke="#222" stroke-width="1.0"/>
+<polyline points="161.3,728.6 26.0,920.0" fill="none" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="14.0" y="939.2" font-size="12" fill="#3b82f6" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">판 반쪽 2개(리브 8 + 앞판 3)</text>
+<text x="14.0" y="972.8" font-size="12" fill="#3b82f6" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">+ 종이 + 누름 띠(옆 여백)</text>
+<polyline points="578.0,560.0 110.0,560.0" fill="none" stroke="#16a34a" stroke-width="0.8" stroke-dasharray="5,4"/>
+<text x="578.0" y="552.8" font-size="12" fill="#16a34a" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">손끝 h = 0</text>
+<polyline points="657.2,560.0 657.2,416.0" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="657.2,560.0 659.7,553.0 654.7,553.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="657.2,416.0 654.7,423.0 659.7,423.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="661.2" y="484.0" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">60</text>
+<polyline points="657.2,416.0 342.8,416.0" fill="none" stroke="#0b57d0" stroke-width="0.5" stroke-dasharray="3,3"/>
+<polyline points="390.8,396.8 342.8,396.8" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="390.8,396.8 383.8,394.3 383.8,399.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="342.8,396.8 349.8,399.3 349.8,394.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="370.8" y="392.8" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">틈 20</text>
+<polyline points="657.2,560.0 657.2,842.3" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="657.2,560.0 654.7,567.0 659.7,567.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="657.2,842.3 659.7,835.3 654.7,835.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="661.2" y="697.2" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">118</text>
+<polyline points="657.2,842.3 144.0,842.3" fill="none" stroke="#0b57d0" stroke-width="0.5" stroke-dasharray="3,3"/>
+<polyline points="662.0,1006.4 14.0,1006.4" fill="none" stroke="#111" stroke-width="3"/>
+<text x="566.0" y="992.0" font-size="12" fill="#111" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">매트(손끝 아래 약 186)</text>
+<polyline points="542.0,842.3 542.0,1006.4" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="542.0,842.3 539.5,849.3 544.5,849.3" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="542.0,1006.4 544.5,999.4 539.5,999.4" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="546.0" y="920.4" font-size="11" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">약 68</text>
+<polyline points="283.0,388.1 84.2,814.4" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="283.0,388.1 277.8,393.4 282.3,395.5" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="84.2,814.4 89.4,809.1 84.9,807.0" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="187.6" y="597.3" font-size="12" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">196</text>
+<polyline points="342.8,416.0 342.8,546.0" fill="none" stroke="#0b57d0" stroke-width="0.6" stroke-dasharray="4,3"/>
+<text x="302.8" y="536.0" font-size="13" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">25°</text>
+<polyline points="110.0,140.0 218.0,248.0" fill="none" stroke="#ca8a04" stroke-width="2.2"/>
+<polygon points="218.0,248.0 214.0,236.0 206.0,244.0" fill="#ca8a04" stroke="#ca8a04" stroke-width="1.0"/>
+<text x="100.0" y="132.0" font-size="12" fill="#a16207" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">카메라 시선(45° 아래)</text>
+<polyline points="527.6,624.8 527.6,658.4" fill="none" stroke="#0b57d0" stroke-width="0.9"/>
+<polygon points="527.6,624.8 525.1,631.8 530.1,631.8" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<polygon points="527.6,658.4 530.1,651.4 525.1,651.4" fill="#0b57d0" stroke="#0b57d0" stroke-width="0.5"/>
+<text x="531.6" y="637.6" font-size="11" fill="#0b57d0" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">14</text>
+<text x="20.0" y="1040.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">치수 mm. 손끝 h = 0은 컨트롤러 TCP보다 20 mm 위, 플랜지에서 160 mm 아래.</text>
+<text x="20.0" y="1062.0" font-size="12" fill="#374151" text-anchor="start" font-family="Noto Sans KR, Noto Sans CJK KR, WenQuanYi Zen Hei, sans-serif">판 아래 끝은 홈 자세에서 매트 위 약 70 mm. C2 동안 TCP z 0.15 m 아래로 내리지 않는다.</text>
+</svg>
