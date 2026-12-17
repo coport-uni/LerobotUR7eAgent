@@ -54,7 +54,7 @@ listener off; episodes then end after `--dataset.episode_time_s`:
 ```bash
 ur7e-keys | lerobot-record \
   --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
-  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 640, height: 480, fps: 20, backend: 200}}" \
+  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 1280, height: 720, fps: 20, backend: 200}}" \
   --teleop.type=ur7e_keyboard --teleop.ip_address=192.168.1.238 \
   --dataset.repo_id=local/my_task --dataset.root=/path/to/new_folder \
   --dataset.fps=20 --dataset.num_episodes=1 --dataset.episode_time_s=30 \

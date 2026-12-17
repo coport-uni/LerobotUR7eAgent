@@ -38,8 +38,8 @@ bin_dir = repo_dir / ".venv" / "bin"
 camera_arg = (
     "{"
     + ", ".join(
-        f"{name}: {{type: opencv, index_or_path: {device}, width: 640, "
-        f"height: 480, fps: 20, backend: 200}}"
+        f"{name}: {{type: opencv, index_or_path: {device}, width: 1280, "
+        f"height: 720, fps: 20, backend: 200}}"
         for name, device in cameras.items()
     )
     + "}"

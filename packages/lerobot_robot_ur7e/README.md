@@ -63,7 +63,7 @@ processes on this host only.
 ```bash
 lerobot-teleoperate \
   --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
-  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 640, height: 480, fps: 20, backend: 200}}" \
+  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 1280, height: 720, fps: 20, backend: 200}}" \
   --teleop.type=...
 ```
 

@@ -46,18 +46,27 @@ ffmpeg logs go to `/tmp/rtsp_to_v4l2/cam_<nr>.log`.
 .venv/bin/python claude_test/check_lerobot_cameras.py
 ```
 
-Expected: one line per camera with `shape=(480, 640, 3)`, plus a saved
+Expected: one line per camera with `shape=(720, 1280, 3)`, plus a saved
 frame in `docs/verification/<date>_camera_check/`. The measured read rate follows the
 RTSP source (~24 fps); the LeRobot control loop paces at 20 Hz.
+
+`CAMERA_RTSP_PATH` selects the stream: `.../channels/01` is the main
+stream (1280 x 720, used since 2026-12-16), `.../channels/02` the sub
+stream (640 x 480, the same 16:9 view squeezed to 4:3). The configured
+width and height must match the stream. Datasets recorded at 640 x 480
+do not mix with new ones.
+
+Keep the cameras' Video Frame Rate at 24 fps: ffmpeg assumes 24 fps for
+this stream, and at 20 fps it repeats one frame in six.
 
 ## LeRobot camera config
 
 Always set `backend` to V4L2 (`200`, `cv2.CAP_V4L2`). With the default
 ANY backend OpenCV opens a `/dev/videoN` path through FFMPEG, which
 rejects every property set, and LeRobot 0.7.0 then fails with
-`failed to set capture_width=640 (... width_success=False)`.
+`failed to set capture_width=1280 (... width_success=False)`.
 
 ```
-top_left: {type: opencv, index_or_path: /dev/video18, width: 640,
-           height: 480, fps: 20, backend: 200}
+top_left: {type: opencv, index_or_path: /dev/video18, width: 1280,
+           height: 720, fps: 20, backend: 200}
 ```

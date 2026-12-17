@@ -33,8 +33,8 @@ for name, device in cameras.items():
     # accepts them.
     config = OpenCVCameraConfig(
         index_or_path=Path(device),
-        width=640,
-        height=480,
+        width=1280,
+        height=720,
         fps=20,
         backend=cv2.CAP_V4L2,
     )
