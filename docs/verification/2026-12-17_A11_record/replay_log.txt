@@ -1,0 +1,41 @@
+INFO 2026-12-17 10:34:59 t_replay.py:108 {'dataset': {'episode': 0,
+             'fps': 20,
+             'repo_id': 'local/ur7e_a11',
+             'root': '/tmp/ur7e_a11_dataset_20261217_103400'},
+ 'play_sounds': False,
+ 'robot': {'auto_recover': False,
+           'calibration_dir': None,
+           'camera_max_age_ms': 1000,
+           'cameras': {},
+           'command_timeout_s': 0.5,
+           'control_hz': 20.0,
+           'gripper_enabled': True,
+           'id': 'bench',
+           'ip_address': '192.168.1.238',
+           'joint_limits_lower': [-360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0,
+                                  -360.0],
+           'joint_limits_upper': [360.0, 360.0, 360.0, 360.0, 360.0, 360.0],
+           'lock_dir': '/tmp',
+           'max_recoveries': 0,
+           'max_relative_target': 1.0,
+           'max_start_error': 5.0,
+           'polyscope_x': False,
+           'rtde_frequency': 125.0,
+           'servo_gain': 300.0,
+           'servo_lookahead': 0.1,
+           'use_ext_urcap': False}}
+INFO 2026-12-17 10:34:59 follower.py:189 bench Ur7eFollower connected
+INFO 2026-12-17 10:34:59 ls/utils.py:151 Replaying episode
+INFO 2026-12-17 10:35:11 le_timer.py:617 Cadence summary — whole run · target 20 Hz (50.0 ms budget per tick): 239 ticks, 238 judged
+  effective cadence: 19.85 Hz over 12.0 s measured
+  ticks over the 50.0 ms work budget: 0/238 (0.0%) — work mean 1.2 ms, worst 5.0 ms
+  loop-body steps (share of measured work):
+    read_frame  mean   0.24 ms · worst   0.56 ms ·  14.5% of work · 239 calls
+    observe     mean   0.81 ms · worst   4.57 ms ·  49.6% of work · 239 calls
+    send        mean   0.54 ms · worst 105.62 ms ·  33.1% of work · 239 calls
+  pacing headroom: 48.7 ms slept per tick on average (max 49.4 ms) — near zero means the loop is saturated
+INFO 2026-12-17 10:35:13 follower.py:273 bench Ur7eFollower disconnected

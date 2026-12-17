@@ -497,15 +497,33 @@ def a09(robot):
     half = len(path) // 2
     loop.run([action_from(q) for q in path[:half]])
     driver = robot.driver
+    # Count the servoJ calls the controller accepted during the stop.
+    # Comparing the returned action with loop.obs is not a test of
+    # sending: both are measured poses, read at different times while
+    # the arm brakes (issue #60, 1280x720 frames widen the gap).
+    accepted = []
+    servo_j = driver.servo_j
+
+    def counting_servo_j(*args, **kwargs):
+        result = servo_j(*args, **kwargs)
+        accepted.append(time.monotonic())
+        return result
+
     with driver._servo_lock:
         driver._control.triggerProtectiveStop()
+    driver.servo_j = counting_servo_j
     stopped_at = joint_list(loop.obs)
     survived = 0
-    for q in path[half : half + round(2.0 * control_hz)]:
-        sent = loop.step(action_from(q))
-        survived += 1
-        if sent["joint1.pos"] != loop.obs["joint1.pos"]:
-            print("  action was sent during the stop (FAIL)")
+    try:
+        for q in path[half : half + round(2.0 * control_hz)]:
+            loop.step(action_from(q))
+            survived += 1
+    finally:
+        driver.servo_j = servo_j
+    none_sent = not accepted
+    print(
+        f"  servoJ accepted during the stop: {len(accepted)} ({_pf(none_sent)})"
+    )
     ev.save("stopped_a", loop.obs)
     loop.idle(1.0)
     ev.save("stopped_b", loop.obs)
@@ -524,7 +542,8 @@ def a09(robot):
     loop.run([action_from(q) for q in ramp(target, home, 5.0)])
     loop.hold(home, settle_s)
     print(f"  resumed to target, error {reached:.4f} deg; returned home")
-    ok = still and resumed and reached < arrival_tolerance_deg
+    ok = none_sent and still and resumed
+    ok = ok and reached < arrival_tolerance_deg
     print(f"A09 {_pf(ok)}")
     return ok
 

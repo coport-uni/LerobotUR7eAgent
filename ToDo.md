@@ -1096,14 +1096,14 @@ finish; records R1-R5 and R7).
       pty; R2 frames before and after (3 HikVision + RealSense), R3
       video, R4 RTDE csv from a read-only client, R5 depth before and
       after, R7 transcript, code per turn, calls and tokens
-- [ ] Judge each run from RTDE: TCP displacement against the
+- [x] Judge each run from RTDE: TCP displacement against the
       instruction within 5 mm per axis, no box-guard abort, the trial
       ends with FINISH; the verdict prompt answered from that
-- [ ] Dry check first without motion (`--policy` bind, IK server, box
+- [x] Dry check first without motion (`--policy` bind, IK server, box
       docs the model sees)
-- [ ] Real runs (robot moves, LLM-generated code for the first time):
+- [x] Real runs (robot moves, LLM-generated code for the first time):
       instructions and repeats as the user confirms
-- [ ] Records: `docs/verification/<date>_capx_C1_*`, README rows,
+- [x] Records: `docs/verification/<date>_capx_C1_*`, README rows,
       claude_test index, issue, PR
 - [x] User confirmed the plan: model Sonnet 5.5; four instructions x 3
       runs, all at least 20 mm inside the box: (1) up 3 cm, (2) down
@@ -1179,3 +1179,37 @@ finish; records R1-R5 and R7).
 - [x] Commit, push, PR: 04cbf1b, d27c7e1 on `feat/capx-c1`, PR #59 into
       `feat/capx-c2-calibration` (stacked on PR #53)
 - [ ] PR #59 merged after PR #53
+
+## Task 27 — Merge PR #53 and #59: 720p re-runs first (2026-12-17, user request)
+
+User request: merge what is done so far, then list the remaining steps.
+PR #53 records NOT VERIFIED (the A and B checks not re-run at 1280x720),
+so merging waits for those runs (user decision: run them now, the two
+printed objects stay on the mat; B09 left out).
+
+- [x] Robot to the bench (`ur7e`) home with the embodiment reset
+- [x] `verify_follower.py a01 ... a09` at 1280x720 (all PASS)
+- [x] `verify_record_replay.py` (A11) at 1280x720 (PASS)
+- [x] `verify_agent.py b01 b02 b03 b04 b05 b06 b07a b07b b08 b10` (all PASS)
+- [x] Photos checked; records; PR #53 Testing updated (30c0843)
+- [ ] Merge PR #53, then PR #59 (after main is merged into it)
+- [ ] Remaining steps listed for the user
+
+Found during the runs (2026-12-17):
+
+- [x] A08 crash diagnosed: the watchdog's control release holds the
+      GIL for ~503 ms (`claude_test/debug_gil_stall.py`,
+      `debug_a08_stall.py`); fix: `camera_max_age_ms` (default 1000)
+      in `ur7e_follower`, unit tests in
+      `packages/lerobot_robot_ur7e/tests/test_camera_age.py` (user
+      decision); A08 PASS after the fix
+- [x] A09 stop check counted two timed joint reads as a send; now
+      counts the servoJ calls accepted during the stop (0, PASS)
+- [x] Joint6 turned to the CaP-X home orientation (-179.976 deg) and
+      checked in images (user request; `rotate_j6_capx.py`)
+- [x] A04 joint6 return: the wrist cable rests elsewhere (ROI 4.2 %,
+      joint error 0.002 deg); masking the cable by opening does not
+      separate it from the gripper turn at 720p; re-run at the CaP-X
+      joint6 orientation, then decide with the user; at -179.976 deg
+      A04 PASSES (0.98 % against 1.0 %, recorded as close)
+

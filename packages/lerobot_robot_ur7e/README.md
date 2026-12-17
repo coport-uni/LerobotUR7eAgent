@@ -68,5 +68,9 @@ lerobot-teleoperate \
 ```
 
 Cameras must use `backend: 200` (V4L2); see `scripts/camera/README.md`.
+`get_observation` accepts camera frames up to `camera_max_age_ms`
+(1000 ms) old, not LeRobot's 500 ms: when the servo watchdog stops the
+robot, ur_rtde holds the Python GIL for about 500 ms while it drops the
+control script, and the camera threads miss frames (issue #60).
 Real-robot verification: `claude_test/verify_follower.py`, results in
 `docs/verification/README.md`.

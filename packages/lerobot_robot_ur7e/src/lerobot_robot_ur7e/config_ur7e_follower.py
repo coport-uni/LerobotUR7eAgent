@@ -49,6 +49,12 @@ class Ur7eFollowerConfig(RobotConfig):
             leaves a stop that keeps recurring for the operator.
         cameras: LeRobot camera configs, keyed by the short camera
             name used in observations (for example ``top_left``).
+        camera_max_age_ms: Oldest camera frame ``get_observation``
+            accepts, in milliseconds. When the servo watchdog stops the
+            robot, ur_rtde holds the Python GIL for about 500 ms while
+            it drops the control script (measured 2026-12-17, issue
+            #60), so the camera threads miss frames; LeRobot's 500 ms
+            default then fails the next observation.
         lock_dir: Directory of the per-robot lock file that lets only
             one follower on this host hold the robot at a time.
     """
@@ -78,6 +84,7 @@ class Ur7eFollowerConfig(RobotConfig):
     auto_recover: bool = False
     max_recoveries: int = 0
     cameras: dict[str, CameraConfig] = field(default_factory=dict)
+    camera_max_age_ms: int = 1000
     lock_dir: str = "/tmp"
 
     def __post_init__(self) -> None:
@@ -97,6 +104,7 @@ class Ur7eFollowerConfig(RobotConfig):
             "max_relative_target",
             "max_start_error",
             "command_timeout_s",
+            "camera_max_age_ms",
         ):
             if getattr(self, name) <= 0.0:
                 raise ValueError(f"{name} must be positive")
