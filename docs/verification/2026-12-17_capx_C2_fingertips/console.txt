@@ -1,0 +1,15 @@
+--- point 1: TCP (0.44, -0.17, 0.08)
+mat plane: {'z_at_centre_m': -0.0115, 'slope_x': -0.0032, 'slope_y': -0.014, 'noise_mm': 2.22}
+{"point": 1, "tcp_m": [0.44, -0.17, 0.08], "fk_tip_m": [0.44, -0.17, 0.1], "camera_tip_m": [0.4441, -0.2072, 0.1513], "error_mm": [4.1, -37.2, 51.3], "error_norm_mm": 63.5, "tip_above_mat_mm": 110.2, "blob_points": 5090, "slice_points": 712}
+--- point 2: TCP (0.6, -0.17, 0.08)
+{"point": 2, "tcp_m": [0.6, -0.17, 0.08], "fk_tip_m": [0.6, -0.17, 0.1], "camera_tip_m": [0.585, -0.2048, 0.1499], "error_mm": [-15.0, -34.8, 49.9], "error_norm_mm": 62.7, "tip_above_mat_mm": 110.7, "blob_points": 4772, "slice_points": 707}
+--- point 3: TCP (0.44, -0.03, 0.08)
+{"point": 3, "tcp_m": [0.44, -0.03, 0.08], "fk_tip_m": [0.44, -0.03, 0.1], "camera_tip_m": [0.4456, -0.0649, 0.1407], "error_mm": [5.6, -34.9, 40.7], "error_norm_mm": 53.9, "tip_above_mat_mm": 112.2, "blob_points": 4543, "slice_points": 172}
+--- point 4: TCP (0.6, -0.03, 0.08)
+{"point": 4, "tcp_m": [0.6, -0.03, 0.08], "fk_tip_m": [0.6, -0.03, 0.1], "camera_tip_m": [0.5914, -0.0403, 0.1095], "error_mm": [-8.6, -10.3, 9.5], "error_norm_mm": 16.4, "tip_above_mat_mm": 112.7, "blob_points": 4638, "slice_points": 122}
+--- point 5: TCP (0.52, -0.1, 0.06)
+{"point": 5, "tcp_m": [0.52, -0.1, 0.06], "fk_tip_m": [0.52, -0.1, 0.08], "camera_tip_m": [0.5237, -0.1346, 0.128], "error_mm": [3.7, -34.6, 48.0], "error_norm_mm": 59.3, "tip_above_mat_mm": 91.5, "blob_points": 4552, "slice_points": 560}
+--- point 6: TCP (0.52, -0.1, 0.12)
+{"point": 6, "tcp_m": [0.52, -0.1, 0.12], "fk_tip_m": [0.52, -0.1, 0.14], "camera_tip_m": [0.5029, -0.13, 0.1849], "error_mm": [-17.1, -30.0, 44.9], "error_norm_mm": 56.7, "tip_above_mat_mm": 151.5, "blob_points": 5808, "slice_points": 436}
+--- back home
+mean error per axis [-4.6, -30.3, 40.7] mm, spread [9.4, 9.2, 14.4] mm, mean norm 52.1 mm

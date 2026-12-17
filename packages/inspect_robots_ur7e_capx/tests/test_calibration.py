@@ -10,16 +10,16 @@ import math
 
 import cv2
 import numpy as np
-from inspect_robots_ur7e.embodiment import default_home_deg
 from inspect_robots_ur7e_capx.calibration import (
     detect_board,
     make_board,
     solve_eye_to_hand,
     to_matrix,
 )
+from inspect_robots_ur7e_capx.embodiment import default_capx_home_deg
 from inspect_robots_ur7e_capx.ik import tcp_pose
 
-home = np.array([float(v) for v in default_home_deg.split(",")])
+home = np.array([float(v) for v in default_capx_home_deg.split(",")])
 # Calibration runs at 1280 x 720 (spec 3.4); the matrix is the D435i's
 # measured 1280 x 720 colour intrinsics (2026-12-10).
 image_size = (1280, 720)
@@ -27,6 +27,9 @@ camera_matrix = np.array([[911.2, 0.0, 644.0], [0.0, 910.9, 368.4], [0, 0, 1]])
 no_distortion = np.zeros(5)
 board_px_per_m = 4000
 board_margin_px = 80
+# An uneven print like the 258 x 188 mm reading of 2026-12-16 (97 % x
+# 99 %), so the test keeps covering separate x and y scales.
+uneven_print_scale = (258.0 / 266.0, 188.0 / 190.0)
 wanted_samples = 25
 joint_jitter_deg = 15.0
 max_attempts = 400
@@ -48,8 +51,10 @@ def _look_at(eye: np.ndarray, target: np.ndarray) -> np.ndarray:
     return to_matrix(np.column_stack([right, down, forward]), eye)
 
 
+# The synthetic camera aims at the flange at home, so the jittered poses
+# keep the board in view wherever home is.
 true_camera_to_base = _look_at(
-    np.array([1.35, 0.20, 0.85]), np.array([0.53, 0.13, 0.60])
+    np.array([1.35, 0.20, 0.85]), tcp_pose(home, (0.0, 0.0, 0.0))[:3, 3]
 )
 
 
@@ -188,3 +193,34 @@ def test_noise_stays_within_a_few_millimetres() -> None:
         f"residual mean {result.residual_mm.mean():.3f} mm"
     )
     assert translation_mm < noisy_tolerance_mm
+
+
+def test_print_scale_corrects_an_uneven_print() -> None:
+    """A board printed at 97 % x 99 % sits where detection says it does."""
+    sprite, sprite_from_board = _board_sprite()
+    tilt = np.radians(35.0)
+    rotation = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.0, np.cos(tilt), -np.sin(tilt)],
+            [0.0, np.sin(tilt), np.cos(tilt)],
+        ]
+    )
+    board_to_camera = to_matrix(rotation, [-0.13, -0.08, 0.65])
+    stretch = np.diag([*uneven_print_scale, 1.0, 1.0])
+    image = _render(sprite, sprite_from_board, board_to_camera @ stretch)
+    errors_mm = {}
+    for name, scale in (
+        ("plain", (1.0, 1.0)),
+        ("scaled", uneven_print_scale),
+    ):
+        found = detect_board(
+            image, camera_matrix, no_distortion, print_scale=scale
+        )
+        assert found is not None
+        errors_mm[name] = 1000 * np.linalg.norm(
+            found[0][:3, 3] - board_to_camera[:3, 3]
+        )
+    print(f"board origin error: {errors_mm}")
+    assert errors_mm["scaled"] < tolerance_mm
+    assert errors_mm["plain"] > noisy_tolerance_mm
