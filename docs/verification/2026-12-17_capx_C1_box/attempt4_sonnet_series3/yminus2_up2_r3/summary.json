@@ -1,0 +1,91 @@
+{
+  "run": "yminus2_up2_r3",
+  "instruction": "gripper를 base 좌표계 -y 방향으로 2 cm, 위로 2 cm 옮겨라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    0.0,
+    -20.0,
+    20.0
+  ],
+  "displacement_mm": [
+    -0.0,
+    -0.01,
+    0.0
+  ],
+  "error_mm": [
+    -0.0,
+    19.99,
+    -20.0
+  ],
+  "rotation_change_deg": 0.001,
+  "max_offset_from_start_mm": [
+    0.03,
+    0.04,
+    0.04
+  ],
+  "start_joints_deg": [
+    -0.0,
+    -94.418,
+    -109.174,
+    -66.409,
+    89.977,
+    -179.976
+  ],
+  "end_joints_deg": [
+    0.001,
+    -94.418,
+    -109.174,
+    -66.409,
+    89.977,
+    -179.976
+  ],
+  "outcome": "no reason recorded",
+  "final_reply": ".array(best[1], dtype=float)\n    target = home + np.array([0.0, -0.02, 0.02])\n    n = 4\n    for i in range(1, n + 1):\n        p = home + (target - home) * i / n\n        move_to_joints(solve_ik(p, qb))",
+  "llm_turns": 3,
+  "usage": {
+    "content_filter_retries": 1,
+    "input_tokens": 20518,
+    "llm_calls": 4,
+    "output_tokens": 3228,
+    "total_tokens": 23746
+  },
+  "cost_usd_estimate": 0.0733,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": [
+      {
+        "t": 0,
+        "message": "model code failed in 3 consecutive turns; see transcript stderr",
+        "type": "PolicyError"
+      }
+    ]
+  },
+  "seconds": 164.4,
+  "cli": {
+    "exit": 1,
+    "gate": true,
+    "verdict_asked": false,
+    "timed_out": false
+  },
+  "hikvision_moved": true,
+  "realsense_changed_percent": 0.0,
+  "realsense_seen_frames": 1,
+  "motion_video_frames": 1676,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": false,
+    "no_guard_violation": true,
+    "finished_done": false
+  },
+  "model_failures": {
+    "turns": 3,
+    "tool_markup_turns": 2,
+    "text_before_stop_turns": 0
+  },
+  "policy_errors": [
+    "model code failed in 3 consecutive turns; see transcript stderr"
+  ],
+  "pass": false
+}

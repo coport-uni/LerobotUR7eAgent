@@ -1,0 +1,82 @@
+{
+  "run": "xplus3_r3",
+  "instruction": "gripper를 base 좌표계 +x 방향으로 3 cm 옮겨라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    30.0,
+    0.0,
+    0.0
+  ],
+  "displacement_mm": [
+    30.16,
+    0.34,
+    0.42
+  ],
+  "error_mm": [
+    0.16,
+    0.34,
+    0.42
+  ],
+  "rotation_change_deg": 0.028,
+  "max_offset_from_start_mm": [
+    30.21,
+    0.38,
+    0.47
+  ],
+  "start_joints_deg": [
+    0.001,
+    -94.418,
+    -109.176,
+    -66.41,
+    89.975,
+    -179.976
+  ],
+  "end_joints_deg": [
+    0.032,
+    -98.272,
+    -104.758,
+    -66.963,
+    89.999,
+    -179.966
+  ],
+  "outcome": "reported done",
+  "final_reply": "FINISH",
+  "llm_turns": 5,
+  "usage": {
+    "input_tokens": 61578,
+    "llm_calls": 5,
+    "output_tokens": 2033,
+    "total_tokens": 63611
+  },
+  "cost_usd_estimate": 0.1435,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": []
+  },
+  "seconds": 40.3,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "hikvision_moved": true,
+  "realsense_changed_percent": 6.93,
+  "realsense_seen_frames": 15,
+  "motion_video_frames": 435,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": true,
+    "no_guard_violation": true,
+    "finished_done": true
+  },
+  "model_failures": {
+    "turns": 5,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "policy_errors": [],
+  "pass": true
+}

@@ -1,0 +1,82 @@
+{
+  "run": "down2_r2",
+  "instruction": "gripper를 2 cm 아래로 내려라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    0.0,
+    0.0,
+    -20.0
+  ],
+  "displacement_mm": [
+    0.11,
+    0.42,
+    -19.67
+  ],
+  "error_mm": [
+    0.11,
+    0.42,
+    0.33
+  ],
+  "rotation_change_deg": 0.036,
+  "max_offset_from_start_mm": [
+    0.23,
+    0.44,
+    19.71
+  ],
+  "start_joints_deg": [
+    0.002,
+    -94.418,
+    -109.174,
+    -66.41,
+    89.976,
+    -179.977
+  ],
+  "end_joints_deg": [
+    0.034,
+    -95.618,
+    -111.009,
+    -63.375,
+    90.001,
+    -179.964
+  ],
+  "outcome": "reported done",
+  "final_reply": "FINISH",
+  "llm_turns": 5,
+  "usage": {
+    "input_tokens": 101187,
+    "llm_calls": 5,
+    "output_tokens": 13526,
+    "total_tokens": 114713
+  },
+  "cost_usd_estimate": 0.3376,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": []
+  },
+  "seconds": 101.4,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "hikvision_moved": true,
+  "realsense_changed_percent": 5.69,
+  "realsense_seen_frames": 10,
+  "motion_video_frames": 1045,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": true,
+    "no_guard_violation": true,
+    "finished_done": true
+  },
+  "pass": true,
+  "model_failures": {
+    "turns": 5,
+    "tool_markup_turns": 2,
+    "text_before_stop_turns": 1
+  },
+  "policy_errors": []
+}

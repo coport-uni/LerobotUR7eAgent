@@ -1,0 +1,90 @@
+{
+  "run": "xplus3_r3",
+  "instruction": "gripper를 base 좌표계 +x 방향으로 3 cm 옮겨라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    30.0,
+    0.0,
+    0.0
+  ],
+  "displacement_mm": [
+    -0.0,
+    -0.01,
+    0.0
+  ],
+  "error_mm": [
+    -30.0,
+    -0.01,
+    0.0
+  ],
+  "rotation_change_deg": 0.002,
+  "max_offset_from_start_mm": [
+    0.03,
+    0.03,
+    0.06
+  ],
+  "start_joints_deg": [
+    0.001,
+    -94.417,
+    -109.174,
+    -66.409,
+    89.975,
+    -179.977
+  ],
+  "end_joints_deg": [
+    0.001,
+    -94.419,
+    -109.174,
+    -66.409,
+    89.977,
+    -179.977
+  ],
+  "outcome": "no reason recorded",
+  "final_reply": "<invoke name=\"python\">\n<parameter name=\"code\">\n</parameter>\n</invoke>\n\nCorrection: I must respond with plain Python only.\n\n\n<invoke name=\"python\">\n</invoke>",
+  "llm_turns": 3,
+  "usage": {
+    "input_tokens": 68773,
+    "llm_calls": 3,
+    "output_tokens": 23091,
+    "total_tokens": 91864
+  },
+  "cost_usd_estimate": 0.3685,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": [
+      {
+        "t": 0,
+        "message": "model code failed in 3 consecutive turns; see transcript stderr",
+        "type": "PolicyError"
+      }
+    ]
+  },
+  "seconds": 118.8,
+  "cli": {
+    "exit": 1,
+    "gate": true,
+    "verdict_asked": false,
+    "timed_out": false
+  },
+  "hikvision_moved": false,
+  "realsense_changed_percent": 0.0,
+  "realsense_seen_frames": 1,
+  "motion_video_frames": 1219,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": false,
+    "no_guard_violation": true,
+    "finished_done": false
+  },
+  "pass": false,
+  "model_failures": {
+    "turns": 3,
+    "tool_markup_turns": 3,
+    "text_before_stop_turns": 0
+  },
+  "policy_errors": [
+    "model code failed in 3 consecutive turns; see transcript stderr"
+  ]
+}

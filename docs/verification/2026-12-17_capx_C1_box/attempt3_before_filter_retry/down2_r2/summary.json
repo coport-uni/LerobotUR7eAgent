@@ -1,0 +1,90 @@
+{
+  "run": "down2_r2",
+  "instruction": "gripper를 2 cm 아래로 내려라.",
+  "model": "anthropic/claude-sonnet-5-5",
+  "expected_mm": [
+    0.0,
+    0.0,
+    -20.0
+  ],
+  "displacement_mm": [
+    0.01,
+    -0.01,
+    0.02
+  ],
+  "error_mm": [
+    0.01,
+    -0.01,
+    20.02
+  ],
+  "rotation_change_deg": 0.003,
+  "max_offset_from_start_mm": [
+    0.04,
+    0.03,
+    0.05
+  ],
+  "start_joints_deg": [
+    0.001,
+    -94.417,
+    -109.176,
+    -66.41,
+    89.976,
+    -179.977
+  ],
+  "end_joints_deg": [
+    0.0,
+    -94.418,
+    -109.173,
+    -66.409,
+    89.977,
+    -179.976
+  ],
+  "outcome": "no reason recorded",
+  "final_reply": "ption as e:\n        print(q,'err',e)\n</parameter>\n</invoke>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nwhoa",
+  "llm_turns": 1,
+  "usage": {
+    "input_tokens": 6152,
+    "llm_calls": 1,
+    "output_tokens": 846,
+    "total_tokens": 6998
+  },
+  "cost_usd_estimate": 0.0208,
+  "guard_lines": [],
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": [
+      {
+        "t": 0,
+        "message": "Provider blocked the response (content_filter)",
+        "type": "PolicyError"
+      }
+    ]
+  },
+  "seconds": 21.1,
+  "cli": {
+    "exit": 1,
+    "gate": true,
+    "verdict_asked": false,
+    "timed_out": false
+  },
+  "hikvision_moved": true,
+  "realsense_changed_percent": 0.0,
+  "realsense_seen_frames": 1,
+  "motion_video_frames": 242,
+  "safety_mode": 1,
+  "checks": {
+    "within_5mm": false,
+    "no_guard_violation": true,
+    "finished_done": false
+  },
+  "model_failures": {
+    "turns": 1,
+    "tool_markup_turns": 1,
+    "text_before_stop_turns": 0
+  },
+  "policy_errors": [
+    "Provider blocked the response (content_filter)"
+  ],
+  "pass": false
+}

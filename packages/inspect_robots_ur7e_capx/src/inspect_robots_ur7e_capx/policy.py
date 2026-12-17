@@ -10,14 +10,30 @@ applies and overrides them:
 * ``sam3_url`` / ``graspnet_url``: read from ``CAPX_SAM3_URL`` and
   ``CAPX_GRASPNET_URL`` so the GPU host address stays out of the
   public repository.
+
+It also records the LLM calls and token counts of each trial in the
+log as ``llm_usage``, like ``ur7e_agent`` does; the stock ``capx``
+0.4.0 keeps neither, and spec C1 records the cost of every run (R7).
+And it marks the last action of each motion chunk so the embodiment
+settles there before the next observation (``settle_meta_key``).
+
+A reply the provider blocks (``content_filter``) is requested once more
+before the trial fails (user decision 2026-12-17, spec C1: one block in
+each 12-run series, always on a first reply, never with motion). The
+retry counts as an LLM call and as ``content_filter_retries`` in the
+usage record.
 """
 
+import dataclasses
 import os
 from typing import Any
 
+from inspect_robots.scene import Scene
+from inspect_robots.types import ActionChunk, Observation
+from inspect_robots_agent._llm import ContentFilteredError
 from inspect_robots_capx.policy import CapxPolicy
 
-from .embodiment import camera_name
+from .embodiment import camera_name, settle_meta_key
 
 default_max_speed_frac = 0.09
 default_ik_url = "http://127.0.0.1:8116"
@@ -27,14 +43,77 @@ url_environment = {
 }
 
 
-def ur7e_capx_policy(**kwargs: Any) -> CapxPolicy:
+class Ur7eCapxPolicy(CapxPolicy):
+    """``capx`` that adds the trial's LLM usage to the log record.
+
+    The totals sum the ``usage`` counters the chat client parses from
+    every completion (``input_tokens`` includes cached input). They
+    reach the log as ``record.metadata["llm_usage"]``, the key
+    ``ur7e_agent`` uses, so one reader serves both policies.
+
+    This relies on two private names of ``CapxPolicy`` 0.4.0, the chat
+    client ``_client`` and the call counter ``_calls_used``, and on
+    ``ContentFilteredError`` from ``inspect_robots_agent._llm`` 0.30.0;
+    both plugins are pinned in this repository (``external/inspect-robots``).
+    """
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.usage_totals: dict[str, int | float] = {}
+        complete = self._client.complete
+
+        def counted_complete(*args: Any, **options: Any) -> Any:
+            try:
+                message = complete(*args, **options)
+            except ContentFilteredError:
+                self._calls_used += 1
+                self.usage_totals["content_filter_retries"] = (
+                    self.usage_totals.get("content_filter_retries", 0) + 1
+                )
+                message = complete(*args, **options)
+            for key, value in (message.usage or {}).items():
+                self.usage_totals[key] = self.usage_totals.get(key, 0) + value
+            return message
+
+        self._client.complete = counted_complete  # type: ignore[method-assign]
+
+    def act(self, observation: Observation) -> ActionChunk:
+        """Stock ``act``, with the last motion action marked to settle.
+
+        Terminal hold chunks (FINISH, GIVE_UP) are returned unchanged.
+        """
+        chunk = super().act(observation)
+        if chunk.terminal is not None or not chunk.actions:
+            return chunk
+        actions = list(chunk.actions)
+        last = actions[-1]
+        actions[-1] = dataclasses.replace(
+            last, meta={**dict(last.meta), settle_meta_key: True}
+        )
+        return dataclasses.replace(chunk, actions=actions)
+
+    def reset(self, scene: Scene) -> None:
+        """Start a trial with the stock reset and empty usage totals."""
+        super().reset(scene)
+        self.usage_totals = {}
+
+    def on_trial_end(self, record: Any, log_dir: str, run_id: str) -> None:
+        """Write the trial's calls and token totals to the log record."""
+        if self._calls_used:
+            record.metadata["llm_usage"] = {
+                "llm_calls": self._calls_used,
+                **self.usage_totals,
+            }
+
+
+def ur7e_capx_policy(**kwargs: Any) -> Ur7eCapxPolicy:
     """Registry factory for ``--policy ur7e_capx``.
 
     Args:
         **kwargs: The ``-P key=value`` options of ``--policy capx``.
 
     Returns:
-        A ``CapxPolicy`` with the UR7e defaults filled in.
+        A ``Ur7eCapxPolicy`` with the UR7e defaults filled in.
     """
     kwargs.setdefault("camera", camera_name)
     kwargs.setdefault("max_speed_frac", default_max_speed_frac)
@@ -42,4 +121,4 @@ def ur7e_capx_policy(**kwargs: Any) -> CapxPolicy:
     for key, variable in url_environment.items():
         if key not in kwargs and os.environ.get(variable):
             kwargs[key] = os.environ[variable]
-    return CapxPolicy(**kwargs)
+    return Ur7eCapxPolicy(**kwargs)
