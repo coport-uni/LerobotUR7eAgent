@@ -623,3 +623,101 @@ issue #35; a new issue is opened in the new repository once confirmed.
       2 cm), so the attempt-1 overshoot does not carry over directly
 - [x] Root README (section 6, results row) and CLAUDE.md path table
       list the CaP-X package, `perception/` and `external/cap-x`
+- [x] B3 server (2026-12-10): `perception/graspnet` uv env (numpy < 2.4
+      for `np.in1d`, no pyrender), `serve.py` replaces the training-only
+      renderer module (no X11/EGL on the GPU), started on 17044;
+      `check_load.py` plans on the bundled scene, peak 5.27 GiB
+- [x] B3 pre-check from the robot side through the capx `GraspNetClient`:
+      135 grasps on the bundled scene's object, all on it, 4.5 s
+- [ ] B3 live: RealSense frame + SAM3 mask of a printed object
+      (`docs/objects/` STEP/STL, cylinder 35 x 80 mm, cube 40 mm)
+- [x] B4: `perception/setup.sh`; fresh clone set up in 222 s, servers up,
+      B2 same scores on the saved frame, B3 137 grasps on the object
+- [ ] B1/B4 restart: a real container restart (on 2026-12-10 only the
+      server processes ended; PID 1 and /tmp were unchanged)
+- [x] B1/B4 restart (2026-12-10): the operator restarted the container
+      at 06:54:35 (containerd-shim/sshd start time; `ps` PID 1 belongs to
+      the Docker Desktop VM because the container shares the host PID
+      namespace, which first misled the check); tools, clone, envs and
+      token kept, servers back in 93 s with the same results
+- [x] Issue #41 opened for B3/B4 (PR #40)
+
+## Task 18 — D435i placement guide (2026-12-15, no branch, no repo files)
+
+User request: check the CaP-X repository's camera placement advice for
+the D435i, show it visually, and take the D435i depth range into
+account. Output is a private claude.ai page (not in the repo).
+- [x] Progress check of the CaP-X spec: A0-A6, B1, B2, B4 done; B3 live
+      frame and the PR #40 merge still open; C1 can start (A4 and B2 done)
+- [x] CaP-X `docs/real-franka.md`: only "a metric depth camera" and one
+      Franka + ZED extrinsics example; solved as about 30 deg down,
+      0.29 m high, 0.58 m along the axis to x 0.505 m
+- [x] D435i depth stream read on the connected camera (no motion):
+      640x480 fx 386.4 px, baseline 50.0 mm, depth scale 1 mm
+- [x] Depth range: datasheet ideal 0.3-3 m; Min-Z = f*B/126 ~ 0.15 m at
+      640x480; RMS ~ z^2*0.08/(f*B) = 1.7 mm at 0.65 m; datasheet bound
+      (2 % at 2 m) scaled by z^2 reaches the C1/C2 5 mm budget at
+      0.71 m -> recommended range 0.5-0.71 m (spec 6 says 0.5-0.8 m);
+      calculated, not measured per distance
+- [x] Interactive side-view page (tilt/distance sliders, presets,
+      footprint, depth error, CaP-X comparison, install steps)
+- [x] Finding: at 45 deg / 0.65 m aimed at the table centre the Hand-E
+      body is just above the colour view (VFOV 43.1 deg); aim between
+      the object and the TCP instead
+- [ ] Decide whether spec section 6 item 3 changes 0.5-0.8 m to
+      0.5-0.71 m (needs the user's decision and a docs PR)
+- [ ] After the camera is moved: one still frame check (no motion)
+- [x] Issue #42 opened for Task 18
+- [x] Task 18 correction: Min-Z at 640x480 is 0.175 m (datasheet), not
+      0.15 m; accuracy is +/-2 % up to 2 m, so 0.71 m does not guarantee
+      the 5 mm criterion (the z^2 scaling above was wrong)
+- [x] Task 18 decision (user, 2026-12-15): distance range 0.5-0.71 m
+- [x] Task 18: 3D-printed stand design spec for the 3030 profile table,
+      with the user's M3x5, M4x12 and M6x12 screws; -y side, because the
+      front position is off the table (branch docs/d435i-stand)
+- [ ] Task 18: measure slots, screw heads and free space; print; install
+- [ ] Task 18: depth check with the board at 0.5-0.71 m, then C2
+- [x] Task 18: PR #43 opened for the spec change and the stand spec
+- [x] Task 18: screw dimensions confirmed from the MISUMI tables the user
+      supplied; printed holes enlarged to M3 3.8, M4 4.8, M6 7.0 mm (the
+      M3 neck under the head is 3.6 mm); 3D assembly view made as a
+      private page
+- [x] Task 18 decisions (user, 2026-12-15): base fixed with spring nuts,
+      hole pitch a multiple of 30 mm (90 mm); mounting spot is free; no
+      STEP/STL files, the deliverable is the design spec only
+- [x] Task 18: stand spec revision 2 as MD and PDF with 3D views, part
+      drawings, fastener sections and assembly steps; lens height range
+      corrected to 0.43-0.64 m (700 mm post)
+- [x] Task 18 decision (user, 2026-12-15): the post is the 30120
+      heavy-type profile at hand, 1000 mm, uncut (slot 6.3 mm wide,
+      10.5 mm deep, 3.279 kg/m)
+- [x] Task 18: stand spec revision 3 for that post: P1 is two L brackets,
+      P2 a plate on the wide face; M6x12 and spring nuts now 18 each
+- [x] Task 18: placement photo, choice of side, CaP-X comparison and
+      depth limits added to the stand spec in docs/ (MD and PDF)
+
+## Task 25 — B3 live: GraspNet on a RealSense frame (2026-12-17, issues #41, #55)
+
+User request: start with B3 (spec: RealSense frame and SAM3 mask of a
+real object to `/plan`, grasps drawn on the scene; pass: scored grasp
+candidates on the object; no robot motion).
+
+- [x] GPU container restarted at 00:04 today, servers were down; started
+      with `perception/start_servers.sh`: SAM3 17042 and GraspNet 17044
+      answer (`/docs` 200), GPU memory 6.6 GiB
+- [x] Cylinder out of the gripper, cylinder and cube on the mat (user)
+- [x] `claude_test/verify_capx_graspnet.py` live with SAM3 prompts for
+      both objects; check the grasps sit on the object, record timing
+- [x] B3 live PASS (no motion): "orange cylinder" SAM3 0.898, 2860 px,
+      97 % valid depth, 78 grasps all on the object (scores 0.18-0.23),
+      SAM3 5.7 s, plan 4.1 s; "orange cube" SAM3 0.891, 12 grasps all on
+      it, SAM3 2.3 s, plan 1.9 s. Evidence
+      `docs/verification/2026-12-17_capx_B3_graspnet_{cylinder,cube}/`
+- [x] Commit the B3 evidence: user chose PR #40 (issue #56); then
+      merge feat/capx-graspnet into feat/capx-c2-calibration (PR #53)
+
+- [x] B3 live run recorded in issue #57 (with #55, #41, #56)
+- [x] User asked how the B3 numbers are computed: `claude_test/plot_b3_grasps.py`
+      draws `explain.png` (pipeline, grasp outlines on the frame and in 3D,
+      score histogram with the on-object check) in both B3 run folders;
+      recomputed on-object counts match (78/78, 12/12)

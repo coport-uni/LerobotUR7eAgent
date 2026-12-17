@@ -40,7 +40,7 @@ Host address, credentials and tokens live only in the gitignored `.env`.
 | GPU runtime | Native inside the GPU container, which is already a container: no Docker inside it. One `uv` environment per model under `/workspace`; a setup script and a start script give reproducibility |
 | Ports | SAM3 17042, Contact-GraspNet 17044; 17046 and 17048 spare |
 | Code flow | Edit and commit only on the robot-side container. Before verification, copy the working tree's `perception/` to the GPU clone over SSH; after merge, `git pull` on the GPU clone. No GitHub credentials on the GPU container |
-| Depth camera | One fixed D435i (eye-to-hand), 0.5-0.8 m from the workspace centre, 45-60 degrees downward |
+| Depth camera | One fixed D435i (eye-to-hand), 0.5-0.71 m from the workspace centre, 45-60 degrees downward |
 | IK | Own server with the CaP-X `/ik` protocol, analytic UR solution, answers in degrees at the Hand-E tip (0.18 m TCP offset). Runs on the robot side |
 | Motion before calibration | A4 and C1 may move the TCP inside a +/-50 mm box per axis around the start (home) pose |
 | LLM | Claude through the existing `ANTHROPIC_API_KEY` |

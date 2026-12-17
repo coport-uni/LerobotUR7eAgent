@@ -65,5 +65,10 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:robota-ai.github.io)"
+    ]
   }
 }

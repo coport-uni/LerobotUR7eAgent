@@ -1,0 +1,17 @@
+{
+  "source": "live",
+  "sam3_s": 2.31,
+  "prompt": "orange cube",
+  "sam3_score": 0.891,
+  "mask_pixels": 2217,
+  "mask_valid_depth_fraction": 0.986,
+  "plan_s": 1.91,
+  "scores": {
+    "max": 0.209,
+    "median": 0.178
+  },
+  "grasps": 12,
+  "on_object": 12,
+  "on_object_fraction": 1.0,
+  "centre_depth_m_median": 0.639
+}
