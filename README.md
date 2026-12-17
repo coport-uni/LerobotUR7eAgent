@@ -7,13 +7,14 @@ support is added as **plugin packages**; LeRobot itself is installed
 unmodified from PyPI. An LLM agent (Inspect Robots) drives the same
 robot class through a workspace-checked embodiment.
 
-![LLM agent picks up the yellow lamp and moves it toward +y on the real UR7e](docs/verification/2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02/b09_pass.gif)
+![Claude Opus 5.5 writes Python that moves the UR7e gripper 3 cm along base +x](docs/verification/2026-12-17_capx_C1_box/xplus3_r1/c1_opus_xplus3.gif)
 
-*B09 on the real robot: Claude Sonnet 5.5, through the Inspect Robots
-agent and this repository's `ur7e_follower`, grasps the lamp, moves it
-about 23 mm to the left (+y) and sets it down upright (the last 7 min
-of the 12.5-min trial in 15 s). A 1-minute captioned version for presentations:
-[`b09_pass_1min.mp4`](docs/verification/2026-12-01_B09_agent_pick_place_attempt4_calls80_recover_cont/trial02/b09_pass_1min.mp4).*
+*CaP-X spec C1 on the real robot: Claude Opus 5.5, through the Inspect
+Robots `capx` policy and the `ur7e_capx` embodiment, writes the Python
+that moves the gripper 3 cm along base +x: +30.2 mm, error 0.5 mm, 2 LLM
+turns, 26 s (thinking at 8x, motion at 1x; all 12 C1 runs on Opus 5.5
+passed). The tool-calling agent's lamp pick-and-place (B09) is in
+[Results](#b09-pick-the-lamp-and-move-it-30-mm).*
 
 ---
 
@@ -139,8 +140,11 @@ calling move tools: the Inspect Robots `capx` policy with the
 IK server for the UR7e, and SAM3 / Contact-GraspNet servers on a LAN GPU
 machine ([spec](docs/UR7e_CaPX_개발사양서.md),
 [packages/inspect_robots_ur7e_capx/README.md](packages/inspect_robots_ur7e_capx/README.md),
-[perception/README.md](perception/README.md)). Track A (robot side) is
-verified on the real UR7e; the LLM runs (track C) have not started.
+[perception/README.md](perception/README.md)). Tracks A (robot side)
+and B (perception servers) are verified on the real UR7e. Track C: C1
+(LLM-written moves inside a 50 mm box) passed 12/12 on Opus 5.5, C2
+(RealSense hand-eye calibration) passed at 4.0 mm mean position error,
+and C3 (pick the cube and move it 30 mm) is next.
 
 ---
 
@@ -236,17 +240,19 @@ display.
 
 ## Results
 
-All runs on the real UR7e, 2026-12-01. Details and evidence for every
-item are under [Verification status](#verification-status).
+All runs on the real UR7e. A01-A09, A11, B01-B08 and B10 were re-run
+on 2026-12-17 with the cameras at 1280x720 (issue #60); A10, B09 and
+C01-C04 are from 2026-12-01. Details and evidence for every item are
+under [Verification status](#verification-status).
 
 | Phase | Items | Outcome |
 |---|---|---|
 | 1. LeRobot integration | A01-A11 | 11 of 11 PASS: observation, servoJ hold and moves, limits, start-pose check, gripper, watchdog, protective stop, keyboard over a terminal, record and replay |
 | 2. LLM agent | B01-B08 | 8 of 8 PASS: reset, a single-joint move, speed cap, range and workspace refusal, table refusal, long waits, `give_up` and operator `/stop`, what the LLM sees |
 | | B09 | Recorded, no pass criterion: 1 of 9 trials picked and placed the lamp (table below) |
-| | B10 | FAIL: every one of 328 moves has a `note`, but 3 of 265 `take_pic` calls do not |
+| | B10 | 2026-12-17 re-run PASS: all 14 moves have a `note` (B09 not re-run). 2026-12-01 with B09: FAIL, all 328 moves noted but 3 of 265 `take_pic` calls not |
 | 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
-| 4. CaP-X (2026-12-10, in progress) | A1-A6, B1-B4 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. SAM3 server (B2) PASS. Track C not started. Evidence: `docs/verification/2026-12-10_capx_*` |
+| 4. CaP-X (2026-12-10 to 12-17, in progress) | A1-A6, B1-B4, C1-C2 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 next (issue #61, waits for the lower box floor, #51). Evidence: `docs/verification/2026-12-1*_capx_*` |
 
 ### B09: pick the lamp and move it 30 mm
 
@@ -308,7 +314,7 @@ flowchart LR
         A1["A01-A09<br/>robot class"] --> A2["A10<br/>keyboard"] --> A3["A11<br/>record / replay"]
     end
     subgraph P2["Phase 2: LLM agent"]
-        B1["B01-B08<br/>reset, move, speed, range,<br/>table, wait, stop, record"] --> B["B09<br/>pick-and-place 3 x 3<br/>1 pass"] --> B10["B10<br/>notes: FAIL"]
+        B1["B01-B08<br/>reset, move, speed, range,<br/>table, wait, stop, record"] --> B["B09<br/>pick-and-place 3 x 3<br/>1 pass"] --> B10["B10<br/>notes: FAIL with B09,<br/>PASS on the re-run"]
     end
     subgraph P3["Phase 3: Integration"]
         C["C01-C04<br/>4 PASS"]
@@ -324,33 +330,33 @@ flowchart LR
     class B10 fail
 ```
 
-| Test | What | Result (2026-12-01) |
+| Test | What | Result (2026-12-17 re-run at 1280x720 unless dated) |
 |---|---|---|
 | A01 | `get_observation` at 20 Hz for 60 s | PASS: 3600/3600 frames, joints within 0.0049 deg of a separate RTDE client |
-| A02 | Hold the pose with servoJ for 60 s | PASS: drift 0.0018 deg, 0.00-0.03 % changed pixels |
-| A03 | Joint 1 +10 deg and back | PASS: +10.0006 deg, return error 0.0007 deg |
-| A04 | Joints 2-4 +5 deg, joints 5-6 +20 deg, each and back | PASS: errors <= 0.0022 deg |
-| A05 | Target beyond the limit, oversized step | PASS: 1 deg first step, stopped at the limit |
-| A06 | First action 10 deg away | PASS: `StartPoseError`, no motion |
-| A07 | Gripper open / close while moving | PASS: 3.7 -> 100 -> 3.7, loop 50.4 ms |
-| A08 | Actions stop mid-move | PASS: servoStop after 0.499 s |
-| A09 | Protective stop mid-move, unlock, resume | PASS: loop alive, nothing sent while stopped |
-| A10 | Keyboard teleop over a terminal | PASS: J1 +10.0008 / -9.9976 / +0.0013 deg, 19.86 Hz |
-| A11 | Record one episode, replay it | PASS: 239 frames, replay end 0.0029 deg from the recording |
-| B01 | Agent run: reset to home, first observation | PASS: home within 0.0014 deg, state and 3 camera images |
-| B02 | "joint 1을 +10 degree 돌려라" | PASS: `move_joints`, +9.9992 deg, 3 LLM calls |
-| B03 | One joint 30 deg: waypoints and speed | PASS: 75 waypoints as computed, peak 8.23 deg/s (bound 9.0) |
-| B04 | Angle beyond the declared range | PASS: refused at the bound and the box, TCP always inside |
-| B05 | Target below the table | PASS: refused before execution, joints moved 0.004 deg |
-| B06 | Hold 30 s+ between moves, then resume | PASS: 42 s still, frames unchanged, resume 7.83 deg/s |
-| B07 | `give_up`, and operator `/stop` mid-move | PASS: at rest 0.38 s after `/stop`, logs saved |
-| B08 | What the LLM saw vs independent capture | PASS: state within 0.005 deg, images identical |
-| B09 | Pick the yellow lamp, move it 30 mm right / left | Recorded (no pass criterion), three series of three (user decision): Sonnet 5.5 at 40 calls 0/3, Sonnet 5.5 at 80 calls with stop recovery 1/3 (+y, 47 calls, $0.92), Haiku 5.5 at 80 calls 0/3; 1 pass, 8 fail. Tables in [`docs/verification/2026-12-01_B09_comparison/`](docs/verification/2026-12-01_B09_comparison/README.md) |
-| B10 | Every move has a `note` | FAIL (final rerun with B09; `take_pic` counts, user decision): all 328 moves noted, 3 of 265 `take_pic` calls without a note (B09 attempt 1) |
-| C01 | `lerobot-replay`, then at once the agent (B02) | PASS: replay +10.0042 deg, agent connected 5.5 s later, +10.0001 deg; no error line, no stop |
-| C02 | Start one path while the other runs (both orders) | PASS: refused at start with `RobotBusyError`; running side moved 0.0031 / 0.0051 deg |
-| C03 | Same out-of-limit target (J1 home+25, limit home+15) from both | PASS: stops 42.2989 / 42.2994 deg, all joints within 0.0027 deg |
-| C04 | Observation of both paths at the same pose | PASS: same 7 state names and order, values within 0.0018 deg, frames 0.00-0.10 % |
+| A02 | Hold the pose with servoJ for 60 s | PASS: drift 0.0013 deg |
+| A03 | Joint 1 +10 deg and back | PASS: +10.0000 deg, errors <= 0.0013 deg |
+| A04 | Joints 2-4 +5 deg, joints 5-6 +20 deg, each and back | PASS: errors <= 0.0025 deg; joint 6 return 0.98 % in the gripper area against 1.0 % (close: the wrist cable moves) |
+| A05 | Target beyond the limit, oversized step | PASS: 1.000 deg first step, stopped at +3.001 deg for a +3.0 limit |
+| A06 | First action 10 deg away | PASS: `StartPoseError`, no motion (drift 0.0018 deg) |
+| A07 | Gripper open / close while moving | PASS: 3.7 -> 100 -> 3.7 while moving |
+| A08 | Actions stop mid-move | PASS: servoStop 0.501 s after the last action, creep 0.0016 deg (after `camera_max_age_ms`, issue #60) |
+| A09 | Protective stop mid-move, unlock, resume | PASS: loop alive, 0 servoJ accepted while stopped, resumed within 0.0015 deg |
+| A10 | Keyboard teleop over a terminal | PASS (2026-12-01): J1 +10.0008 / -9.9976 / +0.0013 deg, 19.86 Hz |
+| A11 | Record one episode, replay it | PASS: 239 frames, replay end 0.0024 deg from the recorded last state |
+| B01 | Agent run: reset to home, first observation | PASS: home within 0.0015 deg from 182.8 deg away (joint 6 at the CaP-X orientation) |
+| B02 | "joint 1을 +10 degree 돌려라" | PASS: `move_joints`, +10.0017 deg, other joints within 0.0066 deg |
+| B03 | One joint 30 deg: waypoints and speed | PASS: peak 8.19 deg/s (bound 9.0), end +29.9992 deg |
+| B04 | Angle beyond the declared range | PASS: stopped at 58.503 deg inside the declared 72.30, the refusal names the bound |
+| B05 | Target below the table | PASS: refused before execution, joints moved 0.0045 deg |
+| B06 | Hold 30 s+ between moves, then resume | PASS: 39.3 s still at +5 deg, back within 0.0000 deg |
+| B07 | `give_up`, and operator `/stop` mid-move | PASS: `give_up` with 0.0013 deg drift; at rest 0.40 s after `/stop` |
+| B08 | What the LLM saw vs independent capture | PASS: state within 0.0027 / 0.0015 deg of RTDE, images match |
+| B09 | Pick the yellow lamp, move it 30 mm right / left | (2026-12-01) Recorded (no pass criterion), three series of three (user decision): Sonnet 5.5 at 40 calls 0/3, Sonnet 5.5 at 80 calls with stop recovery 1/3 (+y, 47 calls, $0.92), Haiku 5.5 at 80 calls 0/3; 1 pass, 8 fail. Tables in [`docs/verification/2026-12-01_B09_comparison/`](docs/verification/2026-12-01_B09_comparison/README.md) |
+| B10 | Every move has a `note` | PASS: 14 moves in the re-run transcripts, all noted (B09 not re-run). 2026-12-01 final rerun with B09: FAIL (`take_pic` counts, user decision), all 328 moves noted, 3 of 265 `take_pic` calls without a note (B09 attempt 1) |
+| C01 | `lerobot-replay`, then at once the agent (B02) | PASS (2026-12-01): replay +10.0042 deg, agent connected 5.5 s later, +10.0001 deg; no error line, no stop |
+| C02 | Start one path while the other runs (both orders) | PASS (2026-12-01): refused at start with `RobotBusyError`; running side moved 0.0031 / 0.0051 deg |
+| C03 | Same out-of-limit target (J1 home+25, limit home+15) from both | PASS (2026-12-01): stops 42.2989 / 42.2994 deg, all joints within 0.0027 deg |
+| C04 | Observation of both paths at the same pose | PASS (2026-12-01): same 7 state names and order, values within 0.0018 deg, frames 0.00-0.10 % |
 
 B and C items use real `claude-sonnet-5-5` calls through the Inspect Robots
 CLI. A10 and A11 type real key presses into a pseudo-terminal, the same

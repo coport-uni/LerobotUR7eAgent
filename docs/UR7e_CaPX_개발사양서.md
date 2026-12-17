@@ -1,6 +1,6 @@
 # UR7e code-as-policy(CaP-X) 연동 개발사양서
 
-2026-12-10 작성, 1판. 관련 issue: #36(개발), #35(사전 조사).
+2026-12-10 작성, 1판. 2026-12-17 갱신: B2, B3, B4, C1, C2 결과와 SAM3 가중치 상태 반영. 관련 issue: #36(개발), #35(사전 조사).
 선행 문서: `docs/UR7e_LeRobot_agent_개발사양서.md`(이하 기존 사양서).
 
 ## 1. 개요
@@ -33,7 +33,7 @@ LLM이 매 turn Python code를 작성하고, 그 code가 인식 함수와 IK 함
 | GPU | RTX 3090 24 GB, driver 591.59, CUDA 13.1 | 2026-12-10 SSH 접속 확인 |
 | GPU 실행 환경 | Ubuntu 22.04 container, Python 3.10.12, Docker 없음, `/workspace`만 재시작 후 유지 | 2026-12-10 확인, 운영자 설명 |
 | GPU service 포트 | 17042, 17044, 17046, 17048 | 2026-12-10 임시 listener로 로봇 쪽에서 접속 확인 |
-| SAM3 가중치 | Hugging Face gated, 접근 요청 대기 중 | 2026-12-10 token 유효, download는 403 |
+| SAM3 가중치 | Hugging Face gated, 접근 승인됨 | 2026-12-10 처음에는 download 403, 승인 뒤 B2에서 download와 load 확인(첫 load 132.9 s, 3.36 GiB) |
 | LLM | Claude, 기존 `ANTHROPIC_API_KEY` | 기존 사양서 3.5 |
 
 접속 주소, 비밀번호, token은 gitignore된 `.env`에만 둔다.
@@ -236,6 +236,9 @@ inspect-robots --policy capx
 
 - B2와 B3의 입력 frame은 로봇이 정지한 장면을 RealSense로 찍은 것이다. 로봇은 움직이지 않지만 카메라를 쓰므로 입력과 결과 image를 모두 남긴다.
 - B2의 가중치 download와 모델 load는 SAM3 접근 승인 뒤에 수행한다. 환경 준비는 그 전에 할 수 있다.
+- B2 실행 기록(2026-12-10): RealSense frame 한 장과 문장 세 개로 로봇 쪽에서 호출했다. 'small bottle' 0.57로 병에, 'robot arm' 0.59로 UR7e에 mask가 붙었고, 'gripper'는 Hand-E가 화면 밖이라 0.00이었다. warm 왕복 1.7-1.8 s로 2 s 기준 안, 첫 load 132.9 s, VRAM 3.36 GiB(최대 4.62 GiB). 근거는 `docs/verification/2026-12-10_capx_B2_sam3/`.
+- B4 실행 기록(2026-12-10): 기존 clone을 옮겨 두고 빈 directory에서 `setup.sh`(222 s, cache 있음)와 `start_servers.sh`(211 s)로 다시 설치했다. 같은 B2 frame에서 점수가 같았고(robot arm 0.586, small bottle 0.566), test scene의 `/plan`은 파지 137개가 모두 물체 위였다. 운영자가 container를 재시작한 뒤에도 도구와 환경이 남아 있었고 `start_servers.sh`가 93 s 만에 두 server를 같은 결과로 다시 띄웠다. container를 새로 만드는 경우는 확인하지 않았다. 근거는 `docs/verification/2026-12-10_capx_B4_fresh_install/`.
+- B3 실행 기록(2026-12-17, 로봇 정지): 인쇄 물체 두 개를 매트에 두고 RealSense frame 한 장으로 plugin client를 거쳐 SAM3와 Contact-GraspNet을 호출했다. 'orange cylinder'는 SAM3 0.898, 파지 78개가 모두 원기둥 위, 최고 점수 0.226. 'orange cube'는 SAM3 0.891, 파지 12개가 모두 큐브 위, 최고 점수 0.209. 두 문장 모두 다른 물체가 화면에 있어도 맞는 물체를 골랐다. 로봇 쪽에서 잰 SAM3 시간은 5.7 s와 2.3 s로, 원기둥 쪽은 B2의 2 s 기준을 넘었다(원인은 확인하지 않았다). `/plan`은 4.1 s와 1.9 s. 근거는 `docs/verification/2026-12-17_capx_B3_graspnet_cylinder/`, `..._cube/`.
 
 ### 5.4 track C 검증 항목
 

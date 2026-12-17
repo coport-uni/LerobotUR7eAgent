@@ -1178,7 +1178,7 @@ finish; records R1-R5 and R7).
 - [x] User go-ahead: commit, push, PR into `feat/capx-c2-calibration`
 - [x] Commit, push, PR: 04cbf1b, d27c7e1 on `feat/capx-c1`, PR #59 into
       `feat/capx-c2-calibration` (stacked on PR #53)
-- [ ] PR #59 merged after PR #53
+- [x] PR #59 merged after PR #53 (f05d478)
 
 ## Task 27 — Merge PR #53 and #59: 720p re-runs first (2026-12-17, user request)
 
@@ -1192,8 +1192,8 @@ printed objects stay on the mat; B09 left out).
 - [x] `verify_record_replay.py` (A11) at 1280x720 (PASS)
 - [x] `verify_agent.py b01 b02 b03 b04 b05 b06 b07a b07b b08 b10` (all PASS)
 - [x] Photos checked; records; PR #53 Testing updated (30c0843)
-- [ ] Merge PR #53, then PR #59 (after main is merged into it)
-- [ ] Remaining steps listed for the user
+- [x] Merge PR #53, then PR #59 (after main is merged into it): 81ccc0f, f05d478
+- [x] Remaining steps listed for the user
 
 Found during the runs (2026-12-17):
 
@@ -1213,3 +1213,60 @@ Found during the runs (2026-12-17):
       joint6 orientation, then decide with the user; at -179.976 deg
       A04 PASSES (0.98 % against 1.0 %, recorded as close)
 
+
+## Task 28 — CaP-X C3: pick the cube and move it 30 mm (2026-12-17, user request, draft)
+
+User decision: C3 is the orange cube picked up and moved 30 mm left or
+right (base y, as B09 moved the lamp), 10 trials. The new box floor
+(#51) follows from a mat height the user measures and shares.
+
+Before the floor height:
+
+- [x] Draft confirmed by the user ("진행해보자" and the three decisions); issue #61; branch `feat/capx-c3` from main
+- [ ] Commit the Task 26/27 checkbox flips on that branch
+- [ ] Model notes: the home tool quaternion [0, 0.7071, 0.7071, 0]
+      (w, x, y, z: gripper pointing down) and a correct IK refusal hint
+- [ ] `claude_test/verify_capx_c3.py` from `verify_capx_c1.py`: one
+      instruction per trial (direction alternating +y / -y), the
+      `ur7e_capx` workspace without the 50 mm box, per-trial records
+      (4 cameras before/after, motion.mp4, rtde.csv, turns.md,
+      inspect_log.json, summary.json), results table; cube position
+      before and after from SAM3 + depth + `realsense_camera_to_base.json`
+
+After the user's measurement (#51):
+
+- [ ] New floor in `capx_z_m` (`ur7e_capx`, `ur7e-ik-server`), the
+      model notes and the `ur7e` "z = 0 is the table" note
+- [ ] Hardware: a move below the new floor refused before motion
+      (`claude_test/verify_capx_box.py`)
+- [ ] Trial 1 with the operator: check the Hand-E approach depth
+      against Contact-GraspNet's Franka assumption
+- [ ] 10 trials on Opus 5.5, operator present, video per trial
+- [ ] Results: success count, failures by cause, LLM calls, time,
+      tokens and cost; comparison with the B09 baseline
+- [ ] Photos checked; `docs/verification/README.md` row; spec C3 note;
+      PR with the console output
+
+Decisions (2026-12-17, user):
+
+- Success in two stages: the spec C3 success (lifted, held 2 s) and a
+  move success (set down 30 +/- 10 mm along the instructed direction,
+  measured in the base frame from the RealSense)
+- Positions as in B09: the cube placed once, trials alternate +y / -y
+  so it goes back and forth; re-placed only when a failure leaves it
+  out of place
+- Per trial at most 30 LLM calls and 900 s
+
+Added during the task (2026-12-17, user requests):
+
+- [x] Docs brought up to date (user decision): CaP-X spec header, SAM3
+      weight status, B2 / B3 / B4 run records; verification README C2
+      row now names the calibration in use (263/266); LeRobot spec
+      gains `camera_max_age_ms` and the 2026-12-17 A and B re-run
+      records; root README results tables use the 2026-12-17 values
+- [x] README hero replaced by the C1 Opus 5.5 "+x 3 cm" run (user
+      decision: C2 has no video, only stills): `c1_opus_xplus3.gif`
+      from `claude_test/make_c1_readme_gif.py`; frames checked, fence
+      area already blurred, no one in view
+- [x] Commit the docs and GIF on `feat/capx-c3` (with the user's go-ahead): user go-ahead 2026-12-17
+- [ ] After C3: README hero becomes a passing C3 trial video (user request), recorded with the C3 results
