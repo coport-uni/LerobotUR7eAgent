@@ -59,7 +59,9 @@ gripper_low, gripper_high = 0.0, 100.0
 gripper_max_step = 5.0
 
 control_hz = 20.0
-camera_height, camera_width = 480, 640
+# The main RTSP stream. The 640 x 480 sub stream is the same 16:9 view
+# squeezed into 4:3, which distorts directions for the agent.
+camera_height, camera_width = 720, 1280
 # Moving home is a controller moveJ, kept slow (about 11 deg/s).
 home_speed_rad_s = 0.2
 home_accel_rad_s2 = 0.5
@@ -175,7 +177,7 @@ class Ur7eEmbodiment(EmbodimentBase):
         joint_limits_upper: str = "",
     ) -> None:
         self.home_deg = _parse_joints(str(home_deg))
-        self.workspace = Workspace(z_low=float(tcp_z_low))
+        self.workspace = self._make_workspace(float(tcp_z_low))
         reason = self.workspace.violation(self.home_deg)
         if reason is not None:
             raise ValueError(f"home pose outside the workspace: {reason}")
@@ -265,6 +267,10 @@ class Ur7eEmbodiment(EmbodimentBase):
         )
 
     # -- optional hooks ------------------------------------------------
+
+    def _make_workspace(self, tcp_z_low: float) -> Workspace:
+        """The TCP box for this embodiment; subclasses may narrow it."""
+        return Workspace(z_low=tcp_z_low)
 
     def connect_operator_session(self, session: Any) -> None:
         """Keep the CLI's operator session for the readiness gate."""

@@ -3,7 +3,7 @@
 The ``capx`` policy sends ``{"target_pose_wxyz_xyz": [w, x, y, z, px,
 py, pz], "prev_cfg": [...] | null}`` and reads ``joint_positions``. This
 server answers in degrees at the Hand-E tip, inside the same joint
-bounds (home +/- range) and workspace box as the ``ur7e`` embodiment,
+bounds (home +/- range) and workspace box as the ``ur7e_capx`` embodiment,
 so a target the robot would refuse is refused here first, with the
 reason in the HTTP 422 body that the policy shows the model.
 
@@ -22,14 +22,17 @@ from typing import Any
 
 import numpy as np
 from inspect_robots_ur7e.embodiment import (
-    default_home_deg,
     default_range_deg,
     hardware_limit_deg,
 )
 from inspect_robots_ur7e.kinematics import joint_count
-from inspect_robots_ur7e.workspace import Workspace
 
-from .embodiment import StartBoxGuard
+from .embodiment import (
+    StartBoxGuard,
+    capx_workspace,
+    capx_z_m,
+    default_capx_home_deg,
+)
 from .ik import IkError, Ur7eIk, pose_from_wxyz_xyz, tcp_pose
 
 default_host = "127.0.0.1"
@@ -127,7 +130,7 @@ def build_server(
     port: int = default_port,
     home_deg: Sequence[float] | None = None,
     range_deg: float = default_range_deg,
-    tcp_z_low: float = Workspace.z_low,
+    tcp_z_low: float = capx_z_m[0],
     box_m: float = 0.0,
 ) -> ThreadingHTTPServer:
     """Create (but do not start) the IK server.
@@ -139,10 +142,10 @@ def build_server(
     home = list(
         home_deg
         if home_deg is not None
-        else [float(v) for v in default_home_deg.split(",")]
+        else [float(v) for v in default_capx_home_deg.split(",")]
     )
     lower, upper = joint_bounds(home, range_deg)
-    workspace = Workspace(z_low=tcp_z_low)
+    workspace = capx_workspace(tcp_z_low)
     solver = Ur7eIk(lower, upper, workspace)
     box = None
     if box_m > 0:
@@ -158,11 +161,11 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument(
         "--home-deg",
-        default=default_home_deg,
+        default=default_capx_home_deg,
         help="six comma-separated home joint angles, degrees",
     )
     parser.add_argument("--range-deg", type=float, default=default_range_deg)
-    parser.add_argument("--tcp-z-low", type=float, default=Workspace.z_low)
+    parser.add_argument("--tcp-z-low", type=float, default=capx_z_m[0])
     parser.add_argument(
         "--box-m",
         type=float,

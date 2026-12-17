@@ -7,9 +7,10 @@ from collections.abc import Iterator
 import numpy as np
 import pytest
 from inspect_robots_capx._servers import PyrokiClient
-from inspect_robots_ur7e.embodiment import default_home_deg, default_range_deg
+from inspect_robots_ur7e.embodiment import default_range_deg
 from inspect_robots_ur7e.kinematics import frame_points
 from inspect_robots_ur7e.workspace import Workspace
+from inspect_robots_ur7e_capx.embodiment import default_capx_home_deg
 from inspect_robots_ur7e_capx.ik import (
     IkError,
     Ur7eIk,
@@ -19,7 +20,7 @@ from inspect_robots_ur7e_capx.ik import (
 )
 from inspect_robots_ur7e_capx.ik_server import build_server, joint_bounds
 
-home = [float(v) for v in default_home_deg.split(",")]
+home = [float(v) for v in default_capx_home_deg.split(",")]
 random_poses = 2000
 max_position_error_m = 1e-4  # spec A3: under 0.1 mm
 max_orientation_error_deg = 0.01  # spec A3: under 0.01 degree

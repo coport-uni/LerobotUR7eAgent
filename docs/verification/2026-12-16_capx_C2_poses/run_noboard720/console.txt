@@ -1,0 +1,44 @@
+home joints [-0.001, -94.418, -109.173, -66.41, 89.978, -179.976]
+--- lift 50 mm
+--- pose 1/20 turn [0.0, 0.0, 0.0] at [0.44, -0.1, 0.25]
+{"pose": 1, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.1, 0.25], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 2/20 turn [-10.0, 0.0, 20.0] at [0.44, -0.1, 0.2]
+{"pose": 2, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.1, 0.2], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 3/20 turn [0.0, -20.0, 0.0] at [0.44, -0.17, 0.25]
+{"pose": 3, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.17, 0.25], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 4/20 turn [0.0, -20.0, 20.0] at [0.52, -0.03, 0.2]
+{"pose": 4, "joint_error_deg": 0.002, "tcp_m": [0.52, -0.03, 0.2], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 5/20 turn [20.0, -20.0, 0.0] at [0.44, -0.1, 0.25]
+{"pose": 5, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.1, 0.25], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 6/20 turn [20.0, 0.0, -10.0] at [0.44, -0.03, 0.25]
+{"pose": 6, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.03, 0.25], "tcp_error_mm": 0.0, "board_detected": false, "corners": 0}
+--- pose 7/20 turn [0.0, 0.0, -20.0] at [0.44, -0.1, 0.2]
+{"pose": 7, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.1, 0.2], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 8/20 turn [-20.0, 0.0, 0.0] at [0.44, -0.17, 0.25]
+{"pose": 8, "joint_error_deg": 0.003, "tcp_m": [0.44, -0.17, 0.25], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 9/20 turn [-20.0, 20.0, 20.0] at [0.44, -0.17, 0.25]
+{"pose": 9, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.17, 0.25], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 10/20 turn [10.0, 20.0, 10.0] at [0.44, -0.17, 0.25]
+{"pose": 10, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.17, 0.25], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 11/20 turn [20.0, 10.0, 10.0] at [0.44, -0.17, 0.2]
+{"pose": 11, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.17, 0.2], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 12/20 turn [20.0, 0.0, 20.0] at [0.44, -0.03, 0.2]
+{"pose": 12, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.03, 0.2], "tcp_error_mm": 0.03, "board_detected": false, "corners": 0}
+--- pose 13/20 turn [20.0, -20.0, 20.0] at [0.44, -0.17, 0.25]
+{"pose": 13, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.17, 0.25], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 14/20 turn [-20.0, -20.0, 10.0] at [0.44, -0.1, 0.2]
+{"pose": 14, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.1, 0.2], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 15/20 turn [0.0, -20.0, -20.0] at [0.44, -0.1, 0.2]
+{"pose": 15, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.1, 0.2], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 16/20 turn [20.0, -20.0, -20.0] at [0.52, -0.03, 0.25]
+{"pose": 16, "joint_error_deg": 0.001, "tcp_m": [0.52, -0.03, 0.25], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 17/20 turn [-20.0, -10.0, -20.0] at [0.52, -0.1, 0.25]
+{"pose": 17, "joint_error_deg": 0.001, "tcp_m": [0.52, -0.1, 0.25], "tcp_error_mm": 0.0, "board_detected": false, "corners": 0}
+--- pose 18/20 turn [-20.0, 20.0, -10.0] at [0.44, -0.1, 0.2]
+{"pose": 18, "joint_error_deg": 0.002, "tcp_m": [0.44, -0.1, 0.2], "tcp_error_mm": 0.01, "board_detected": false, "corners": 0}
+--- pose 19/20 turn [0.0, 20.0, -20.0] at [0.52, -0.1, 0.2]
+{"pose": 19, "joint_error_deg": 0.002, "tcp_m": [0.52, -0.1, 0.2], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- pose 20/20 turn [20.0, 20.0, -20.0] at [0.44, -0.1, 0.25]
+{"pose": 20, "joint_error_deg": 0.001, "tcp_m": [0.44, -0.1, 0.25], "tcp_error_mm": 0.02, "board_detected": false, "corners": 0}
+--- back home
+home error 0.001 deg

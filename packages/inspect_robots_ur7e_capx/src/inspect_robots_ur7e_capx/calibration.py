@@ -13,7 +13,10 @@ board plays OpenCV's camera, the flange its gripper, and the real
 camera its world. The result the ``capx`` helpers use is the inverse,
 ``camera_to_base``.
 
-The board must match ``claude_test/make_charuco_pdf.py``.
+The board must match ``claude_test/make_charuco_pdf.py``. Printers here
+shrink it unevenly even at "actual size", so detection takes the
+measured print scale along the board's x (7 squares) and y (5 squares)
+and scales the object points before PnP.
 """
 
 import json
@@ -32,6 +35,14 @@ board_dictionary = cv2.aruco.DICT_4X4_50
 # A pose with fewer interior corners than this is too ill-posed for PnP.
 min_corners = 6
 min_samples = 3
+# The board on the C2 holder, measured by the user on 2026-12-17: 7
+# squares 263 mm against 266 mm in the PDF (5 squares about 190 mm). The
+# 20 C2 views fit an x/y ratio of 1.0008 and an even scale of 0.985 on the
+# robot motion, so the print is even: the longer 7-square length sets
+# both axes. The uneven 258 x 188 mm read on 2026-12-16 gave a 4.1 mm
+# mean hand-eye residual against 0.87 mm with this value.
+measured_print_scale = (263.0 / 266.0, 263.0 / 266.0)
+no_print_scale = (1.0, 1.0)
 
 
 def make_board(square_m: float = board_square_m) -> cv2.aruco.CharucoBoard:
@@ -62,8 +73,17 @@ def detect_board(
     camera_matrix: npt.NDArray[np.float64],
     distortion: npt.ArrayLike,
     board: cv2.aruco.CharucoBoard | None = None,
+    print_scale: tuple[float, float] = no_print_scale,
 ) -> tuple[npt.NDArray[np.float64], int] | None:
     """Board pose in the camera frame, or None if too few corners.
+
+    Args:
+        image_rgb: Colour image, RGB.
+        camera_matrix: 3 x 3 intrinsics of that image.
+        distortion: Distortion coefficients of that image.
+        board: Board definition; the printed PDF board by default.
+        print_scale: Printed size over the PDF size along the board's
+            x and y axes, e.g. ``measured_print_scale``.
 
     Returns:
         ``(board_to_camera, corner_count)``: the 4 x 4 transform taking
@@ -76,6 +96,9 @@ def detect_board(
     if ids is None or len(ids) < min_corners:
         return None
     object_points, image_points = board.matchImagePoints(corners, ids)
+    object_points = object_points.reshape(-1, 3) * np.array(
+        [print_scale[0], print_scale[1], 1.0], dtype=np.float32
+    )
     ok, rvec, tvec = cv2.solvePnP(
         object_points,
         image_points,
@@ -168,6 +191,7 @@ def save_result(
     *,
     square_m: float,
     samples: int,
+    print_scale: tuple[float, float] = no_print_scale,
     note: str = "",
 ) -> None:
     """Write the result as the JSON the ``ur7e_capx`` embodiment reads."""
@@ -178,6 +202,7 @@ def save_result(
         "residual_mm_max": round(float(result.residual_mm.max()), 3),
         "residual_deg_mean": round(float(result.residual_deg.mean()), 4),
         "square_m": square_m,
+        "print_scale_xy": [round(v, 5) for v in print_scale],
         "samples": samples,
         "note": note,
     }

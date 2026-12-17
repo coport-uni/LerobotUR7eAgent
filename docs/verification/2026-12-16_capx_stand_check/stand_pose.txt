@@ -1,0 +1,37 @@
+DEPTH plane: inlier 0.6477432166159366 height 0.5622194378309134 tilt down 50.918685137244324 roll -2.81560906994364
+depth height 0.562 tilt 50.92 axis->table 0.724
+markers 7
+board PnP height 0.574 tilt 51.45 axis->table 0.734
+reproj 0.9496409
+depth vs pnp % median -1.0364620861175566 n 28
+slot yaw rel camera -1.0466769149973203 n 89 0.9642490021525163
+cylinder n 1538 median [0.00236389 0.51023728 0.05253461] zmax 0.08251663217743703
+cyl px u 332 359 v 149 214
+grip rows 0 40 n 2695 median [0.0138 0.4817 0.2758] zmin/max 0.256 0.299
+grip rows 40 70 n 1733 median [0.0148 0.4732 0.25  ] zmin/max 0.233 0.262
+grip rows 72 105 n 757 median [0.0135 0.4699 0.2117] zmin/max 0.114 0.234
+camera pos in slot frame = (0,0,0.562)
+(0, 491, np.float64(0.014), np.float64(0.482), np.float64(0.292))
+(8, 555, np.float64(0.014), np.float64(0.484), np.float64(0.283))
+(16, 605, np.float64(0.013), np.float64(0.484), np.float64(0.276))
+(24, 629, np.float64(0.012), np.float64(0.482), np.float64(0.269))
+(32, 624, np.float64(0.012), np.float64(0.479), np.float64(0.263))
+(40, 620, np.float64(0.011), np.float64(0.475), np.float64(0.258))
+(48, 616, np.float64(0.011), np.float64(0.474), np.float64(0.25))
+(56, 581, np.float64(0.01), np.float64(0.473), np.float64(0.243))
+(64, 498, np.float64(0.012), np.float64(0.471), np.float64(0.236))
+(72, 473, np.float64(0.013), np.float64(0.47), np.float64(0.228))
+(80, 383, np.float64(0.01), np.float64(0.47), np.float64(0.221))
+(88, 358, np.float64(0.006), np.float64(0.47), np.float64(0.212))
+(96, 364, np.float64(0.006), np.float64(0.47), np.float64(0.203))
+(104, 345, np.float64(0.005), np.float64(0.469), np.float64(0.194))
+rows>=110: hole 10.4% false-far 8.3%
+table residual mm std 11.014097007553227 p5/p95 [-11.36452454  10.33719351]
+--- image-only orientation
+n 62 10 angle between 89.89785715965289
+vp tilt 50.71 roll -1.57
+depth tilt 50.92 roll -2.82
+board tilt 51.45 roll -3.77
+yaw of axis vs table +y from vp -1.0886362286293692
+cylinder camera z 0.717 range 0.7214272542415584
+finger bottom row 111 W [0.0128644  0.46852407 0.1919024 ]

@@ -819,7 +819,7 @@ def b10(receive, cams):
 class Recorder:
     """Three ceiling cameras side by side into one mp4 (ffmpeg)."""
 
-    view_size = "480:360"
+    view_size = "480:270"
     video_fps = 10
 
     def __init__(self, path):

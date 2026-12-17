@@ -154,7 +154,7 @@ config 항목은 다음과 같다.
 | --- | --- |
 | 경로 | RTSP, ffmpeg, v4l2loopback 장치, LeRobot의 `opencv` 카메라 |
 | 이식 대상 | `1__setup_camera.sh`, `rtsp_to_v4l2_teardown.sh`, `goto_preset_all_ipcamera.py` |
-| 설정 | 640 × 480, 20 fps |
+| 설정 | 1280 × 720(main stream, 2026-12-16 변경, 이전 640 × 480), 20 fps |
 | key 이름 | `top_left`, `top_right` |
 | 변경 사항 | 카메라 IP와 장치 번호, 계정 정보는 스크립트에서 분리해 환경 파일로 이동 |
 

@@ -1,0 +1,12 @@
+mat plane: lens 0.549 m above mat, tilt 50.23 deg, roll -2.03
+finger points 1438 median (cam-centred, z over mat) [0.027 0.354 0.232] lowest finger z 0.215
+lens in base xy (x along image right): [ 0.466 -0.499]  before: [0.478 -0.615] moved y +116 mm
+cylinder pixels 1847 distance from lens 0.629 m top height mm 82 base xy [ 0.486 -0.106]
+cube pixels 2036 distance from lens 0.666 m top height mm 44 base xy [ 0.602 -0.105]
+image centre ray hits mat at distance 0.714
+markers 10 board scale x/y from image 0.9823  ruler 7 sq 258 / 5 sq 188 -> 36.86 37.6 ratio 0.9802
+orthogonality check r1.r2 0.0026
+square 38.00 mm: depth vs PnP median -1.06 %
+square 36.86 mm: depth vs PnP median +2.00 %
+square 37.20 mm: depth vs PnP median +1.07 %
+square 37.60 mm: depth vs PnP median -0.00 %

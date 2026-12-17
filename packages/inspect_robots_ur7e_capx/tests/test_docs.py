@@ -8,11 +8,13 @@ model with a stale sentence.
 import numpy as np
 import pytest
 from inspect_robots_capx._motion import MotionQueue
-from inspect_robots_ur7e.embodiment import default_home_deg
-from inspect_robots_ur7e_capx.embodiment import Ur7eCapxEmbodiment
+from inspect_robots_ur7e_capx.embodiment import (
+    Ur7eCapxEmbodiment,
+    default_capx_home_deg,
+)
 from inspect_robots_ur7e_capx.ik import Ur7eIk, tcp_pose
 
-home = np.array([float(v) for v in default_home_deg.split(",")])
+home = np.array([float(v) for v in default_capx_home_deg.split(",")])
 # Claimed in the docs: "up to about 8 deg/s" and "about 1 mm over a 5 cm
 # move"; the bounds below are the rounding those words allow.
 claimed_speed_deg_s = 8.0

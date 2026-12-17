@@ -1,0 +1,14 @@
+--- point 1: TCP (0.44, -0.17, 0.08)
+{"point": 1, "tcp_m": [0.44, -0.17, 0.08], "orange_px": 1348, "fit_points": 673, "camera_axis_xy_m": [0.4421, -0.1705], "fk_axis_xy_m": [0.44, -0.17], "axis_error_xy_mm": [2.1, -0.5], "camera_end_z_m": 0.0688, "fk_end_z_m": 0.048, "end_error_z_mm": 20.8, "error_norm_mm": 20.9, "circle_fit_rms_mm": 1.33}
+--- point 2: TCP (0.6, -0.17, 0.08)
+{"point": 2, "tcp_m": [0.6, -0.17, 0.08], "orange_px": 2682, "fit_points": 711, "camera_axis_xy_m": [0.5985, -0.1734], "fk_axis_xy_m": [0.6, -0.17], "axis_error_xy_mm": [-1.5, -3.4], "camera_end_z_m": 0.0714, "fk_end_z_m": 0.048, "end_error_z_mm": 23.4, "error_norm_mm": 23.7, "circle_fit_rms_mm": 1.18}
+--- point 3: TCP (0.44, -0.03, 0.08)
+{"point": 3, "tcp_m": [0.44, -0.03, 0.08], "orange_px": 2086, "fit_points": 850, "camera_axis_xy_m": [0.4398, -0.0321], "fk_axis_xy_m": [0.44, -0.03], "axis_error_xy_mm": [-0.2, -2.1], "camera_end_z_m": 0.0728, "fk_end_z_m": 0.048, "end_error_z_mm": 24.8, "error_norm_mm": 24.9, "circle_fit_rms_mm": 1.24}
+--- point 4: TCP (0.6, -0.03, 0.08)
+{"point": 4, "tcp_m": [0.6, -0.03, 0.08], "orange_px": 2567, "fit_points": 870, "camera_axis_xy_m": [0.6008, -0.0334], "fk_axis_xy_m": [0.6, -0.03], "axis_error_xy_mm": [0.8, -3.4], "camera_end_z_m": 0.0712, "fk_end_z_m": 0.048, "end_error_z_mm": 23.2, "error_norm_mm": 23.5, "circle_fit_rms_mm": 0.87}
+--- point 5: TCP (0.52, -0.1, 0.08)
+{"point": 5, "tcp_m": [0.52, -0.1, 0.08], "orange_px": 2137, "fit_points": 658, "camera_axis_xy_m": [0.521, -0.103], "fk_axis_xy_m": [0.52, -0.1], "axis_error_xy_mm": [1.0, -3.0], "camera_end_z_m": 0.0726, "fk_end_z_m": 0.048, "end_error_z_mm": 24.6, "error_norm_mm": 24.8, "circle_fit_rms_mm": 1.05}
+--- point 6: TCP (0.52, -0.1, 0.14)
+{"point": 6, "tcp_m": [0.52, -0.1, 0.14], "orange_px": 2583, "fit_points": 966, "camera_axis_xy_m": [0.5208, -0.1033], "fk_axis_xy_m": [0.52, -0.1], "axis_error_xy_mm": [0.8, -3.3], "camera_end_z_m": 0.131, "fk_end_z_m": 0.108, "end_error_z_mm": 23.0, "error_norm_mm": 23.3, "circle_fit_rms_mm": 1.1}
+--- back home
+mean error x, y, z [0.5, -2.6, 23.3] mm, spread [1.1, 1.0, 1.3] mm, mean norm 23.5 mm

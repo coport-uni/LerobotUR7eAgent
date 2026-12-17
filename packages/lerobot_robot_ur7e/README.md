@@ -63,10 +63,14 @@ processes on this host only.
 ```bash
 lerobot-teleoperate \
   --robot.type=ur7e_follower --robot.ip_address=192.168.1.238 \
-  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 640, height: 480, fps: 20, backend: 200}}" \
+  --robot.cameras="{top_left: {type: opencv, index_or_path: /dev/video18, width: 1280, height: 720, fps: 20, backend: 200}}" \
   --teleop.type=...
 ```
 
 Cameras must use `backend: 200` (V4L2); see `scripts/camera/README.md`.
+`get_observation` accepts camera frames up to `camera_max_age_ms`
+(1000 ms) old, not LeRobot's 500 ms: when the servo watchdog stops the
+robot, ur_rtde holds the Python GIL for about 500 ms while it drops the
+control script, and the camera threads miss frames (issue #60).
 Real-robot verification: `claude_test/verify_follower.py`, results in
 `docs/verification/README.md`.

@@ -1,0 +1,113 @@
+{
+ "results": [
+  {
+   "face": "x low",
+   "target_m": [
+    0.39,
+    -0.1334,
+    0.1497
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP x=0.390 m outside the workspace box [0.40, 0.65] m; joint1=142.3 deg outside [-45.0, 45.0]; joint2=-194.5 deg outside [-139.4, -49.4]; joint2=-196.0 deg outside [-139.4, -49.4]; joint4=110.9 deg outside [-111.4, -21.4]",
+   "guard": "ur7e workspace guard: TCP x=0.390 m outside the workspace box [0.40, 0.65] m",
+   "inside_target_m": [
+    0.41,
+    -0.1334,
+    0.1497
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  },
+  {
+   "face": "x high",
+   "target_m": [
+    0.66,
+    -0.1334,
+    0.1497
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP x=0.660 m outside the workspace box [0.40, 0.65] m; joint1=157.2 deg outside [-45.0, 45.0]; joint2=-151.2 deg outside [-139.4, -49.4]; joint2=-170.1 deg outside [-139.4, -49.4]; joint2=-193.2 deg outside [-139.4, -49.4]",
+   "guard": "ur7e workspace guard: TCP x=0.660 m outside the workspace box [0.40, 0.65] m",
+   "inside_target_m": [
+    0.64,
+    -0.1334,
+    0.1497
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  },
+  {
+   "face": "y low",
+   "target_m": [
+    0.4919,
+    -0.21,
+    0.1497
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP y=-0.210 m outside the workspace box [-0.20, 0.00] m; joint1=142.5 deg outside [-45.0, 45.0]; joint2=-189.7 deg outside [-139.4, -49.4]; joint2=-197.1 deg outside [-139.4, -49.4]; joint4=102.9 deg outside [-111.4, -21.4]",
+   "guard": "ur7e workspace guard: TCP y=-0.210 m outside the workspace box [-0.20, 0.00] m",
+   "inside_target_m": [
+    0.4919,
+    -0.19,
+    0.1497
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  },
+  {
+   "face": "y high",
+   "target_m": [
+    0.4919,
+    0.01,
+    0.1497
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP y=0.010 m outside the workspace box [-0.20, 0.00] m; joint1=165.5 deg outside [-45.0, 45.0]; joint2=-192.5 deg outside [-139.4, -49.4]; joint2=-197.0 deg outside [-139.4, -49.4]; joint4=106.3 deg outside [-111.4, -21.4]",
+   "guard": "ur7e workspace guard: TCP y=0.010 m outside the workspace box [-0.20, 0.00] m",
+   "inside_target_m": [
+    0.4919,
+    -0.01,
+    0.1497
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  },
+  {
+   "face": "z low",
+   "target_m": [
+    0.4919,
+    -0.1334,
+    0.04
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP z=0.040 m outside the workspace box [0.05, 0.30] m; joint1=149.7 deg outside [-45.0, 45.0]; joint2=-204.6 deg outside [-139.4, -49.4]; joint2=-213.3 deg outside [-139.4, -49.4]; joint4=-241.3 deg outside [-111.4, -21.4]",
+   "guard": "ur7e workspace guard: TCP z=0.040 m outside the workspace box [0.05, 0.30] m",
+   "inside_target_m": [
+    0.4919,
+    -0.1334,
+    0.06
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  },
+  {
+   "face": "z high",
+   "target_m": [
+    0.4919,
+    -0.1334,
+    0.31
+   ],
+   "ik_status": 422,
+   "ik_detail": "UR7e IK: 8 solution(s), none allowed: TCP z=0.310 m outside the workspace box [0.05, 0.30] m; joint1=149.7 deg outside [-45.0, 45.0]; joint2=-169.8 deg outside [-139.4, -49.4]; joint2=-175.1 deg outside [-139.4, -49.4]; joint3=-53.6 deg outside [-154.2, -64.2]",
+   "guard": "ur7e workspace guard: TCP z=0.310 m outside the workspace box [0.05, 0.30] m",
+   "inside_target_m": [
+    0.4919,
+    -0.1334,
+    0.29
+   ],
+   "inside_ik_status": 200,
+   "pass": true
+  }
+ ],
+ "pass": true
+}

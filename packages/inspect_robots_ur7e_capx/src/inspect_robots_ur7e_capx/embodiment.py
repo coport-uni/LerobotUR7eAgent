@@ -24,10 +24,36 @@ from inspect_robots.errors import SafetyAbort
 from inspect_robots.guard import GuardContribution
 from inspect_robots_ur7e.embodiment import Ur7eEmbodiment, joint_labels
 from inspect_robots_ur7e.kinematics import frame_points
+from inspect_robots_ur7e.workspace import Workspace
 
 from .realsense import RealSenseCamera, list_serials
 
 camera_name = "realsense"
+# User decision 2026-12-16: the CaP-X home is the pose A4 started from,
+# tool straight down in front of the RealSense stand. The ``ur7e`` home
+# stays as it is for the B and C checks.
+default_capx_home_deg = "0.000,-94.418,-109.174,-66.410,89.976,-179.976"
+# User decision 2026-12-16: the CaP-X TCP box around that home. It keeps
+# the RealSense within 0.59-0.73 m of every target (the depth limit is
+# 0.71 m) and 0.29 m from the stand. z is in the base frame; the matte
+# mat lies about 36 mm below z = 0, so z 0.05 leaves 86 mm above it.
+capx_x_m = (0.40, 0.65)
+capx_y_m = (-0.20, 0.00)
+capx_z_m = (0.05, 0.30)
+
+
+def capx_workspace(z_low: float = capx_z_m[0]) -> Workspace:
+    """The ``ur7e_capx`` TCP box; ``z_low`` overrides its floor."""
+    return Workspace(
+        x_low=capx_x_m[0],
+        x_high=capx_x_m[1],
+        y_low=capx_y_m[0],
+        y_high=capx_y_m[1],
+        z_low=z_low,
+        z_high=capx_z_m[1],
+    )
+
+
 axis_names = "xyz"
 extrinsics_shape = (4, 4)
 
@@ -144,6 +170,10 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
     """``ur7e`` with a RealSense for the ``capx`` code-as-policy policy.
 
     Args:
+        home_deg: Six comma-separated home joint angles in degrees;
+            give the IK server the same value when it is changed.
+        tcp_z_low: Floor of the TCP box, metres in the base frame;
+            give the IK server the same value when it is changed.
         realsense_serial: RealSense serial; empty takes the only one.
         realsense_width: RealSense stream width, pixels.
         realsense_height: RealSense stream height, pixels.
@@ -153,11 +183,13 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             0 (default) turns it off.
         hikvision: Comma-separated ceiling cameras to open (default all
             three); leave one out when its stream is down.
-        **kwargs: Every ``ur7e`` embodiment argument.
+        **kwargs: Every other ``ur7e`` embodiment argument.
     """
 
     def __init__(
         self,
+        home_deg: str = default_capx_home_deg,
+        tcp_z_low: float = capx_z_m[0],
         realsense_serial: str = "",
         realsense_width: int = 640,
         realsense_height: int = 480,
@@ -166,7 +198,7 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
         hikvision: str = "top_left,top_right,top_mid",
         **kwargs: Any,
     ) -> None:
-        super().__init__(**kwargs)
+        super().__init__(home_deg=home_deg, tcp_z_low=tcp_z_low, **kwargs)
         wanted = [n.strip() for n in str(hikvision).split(",") if n.strip()]
         unknown = set(wanted) - set(self.camera_devices)
         if unknown:
@@ -219,6 +251,10 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             ),
             docs=docs,
         )
+
+    def _make_workspace(self, tcp_z_low: float) -> Workspace:
+        """The CaP-X box instead of the ``ur7e`` one."""
+        return capx_workspace(tcp_z_low)
 
     def _capx_docs(self, base_docs: str, box_text: str) -> str:
         """Model-facing notes: ``ur7e`` limits plus what ``capx`` sees.

@@ -1,0 +1,226 @@
+{
+ "plan": "2026-12-16T09:56:58",
+ "results": [
+  {
+   "pose": 1,
+   "joint_error_deg": 0.002,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 2,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.02,
+   "board_detected": false
+  },
+  {
+   "pose": 3,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 4,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.52,
+    -0.03,
+    0.2
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 5,
+   "joint_error_deg": 0.002,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 6,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.03,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 7,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.02,
+   "board_detected": false
+  },
+  {
+   "pose": 8,
+   "joint_error_deg": 0.002,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 9,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 10,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.25
+   ],
+   "tcp_error_mm": 0.0,
+   "board_detected": false
+  },
+  {
+   "pose": 11,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.2
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 12,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.03,
+    0.2
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 13,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.17,
+    0.25
+   ],
+   "tcp_error_mm": 0.0,
+   "board_detected": false
+  },
+  {
+   "pose": 14,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 15,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.02,
+   "board_detected": false
+  },
+  {
+   "pose": 16,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.52,
+    -0.03,
+    0.25
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 17,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.52,
+    -0.1,
+    0.25
+   ],
+   "tcp_error_mm": 0.0,
+   "board_detected": false
+  },
+  {
+   "pose": 18,
+   "joint_error_deg": 0.002,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.02,
+   "board_detected": false
+  },
+  {
+   "pose": 19,
+   "joint_error_deg": 0.001,
+   "tcp_m": [
+    0.52,
+    -0.1,
+    0.2
+   ],
+   "tcp_error_mm": 0.01,
+   "board_detected": false
+  },
+  {
+   "pose": 20,
+   "joint_error_deg": 0.002,
+   "tcp_m": [
+    0.44,
+    -0.1,
+    0.25
+   ],
+   "tcp_error_mm": 0.03,
+   "board_detected": false
+  }
+ ],
+ "home_error_deg": 0.002
+}

@@ -75,7 +75,7 @@ flowchart TB
 | Action | 7 absolute values `joint1..joint6` (deg), `gripper` (0 closed .. 100 open) |
 | Range | home +/-45 deg per joint (home = `27.30, -92.27, -72.03, -81.83, 91.21, 2.84`) |
 | State | `joint_pos`, the same 7 values |
-| Cameras | `top_left`, `top_right`, `top_mid`, 480 x 640 RGB |
+| Cameras | `top_left`, `top_right`, `top_mid`, 720 x 1280 RGB |
 | Control | 20 Hz, self-paced |
 | Workspace box | TCP x 0.30..0.85, y -0.15..0.45, z 0.10..0.70 m (base frame, table at z = 0) |
 

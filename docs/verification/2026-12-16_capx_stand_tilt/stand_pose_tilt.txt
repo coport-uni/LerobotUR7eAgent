@@ -1,0 +1,7 @@
+mat plane: lens 0.551 m above it, tilt 44.93 deg, roll -1.89 deg, inliers 0.59
+fingertips: 458 px, 196 mm above the mat; lens in base xy [ 0.471 -0.488] (first frame [ 0.478 -0.615]), moved y +127 mm
+highest image row with gripper pixels: 0
+orange object at px (336, 281): 0.629 m from the lens, top 83 mm, base xy [ 0.49  -0.098]
+orange object at px (438, 301): 0.667 m from the lens, top 42 mm, base xy [ 0.607 -0.096]
+image centre ray meets the mat at 0.780 m
+board: fewer than 4 markers in view; skipped
