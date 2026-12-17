@@ -302,7 +302,9 @@ class Ur7eFollower(Robot):
             obs["gripper.pos"] = self._last_gripper_percent
 
         for name, cam in self.cameras.items():
-            obs[name] = cam.read_latest()
+            obs[name] = cam.read_latest(
+                max_age_ms=self.config.camera_max_age_ms
+            )
         return obs
 
     # -- action ---------------------------------------------------------
