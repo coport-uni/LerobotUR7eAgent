@@ -72,6 +72,13 @@ list_prices = {
         "cache_write": 5.0,
         "output": 20.0,
     },
+    # Prompts up to 100K tokens; five times this beyond.
+    "anthropic/claude-haiku-5-5": {
+        "input": 0.10,
+        "cache_read": 0.01,
+        "cache_write": 0.125,
+        "output": 0.50,
+    },
 }
 price_per_mtok = list_prices[model]
 # (key, instruction, expected TCP displacement in base mm)

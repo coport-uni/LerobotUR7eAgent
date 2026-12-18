@@ -1427,3 +1427,28 @@ Added during the task (2026-12-17, user requests):
 - [x] Docs (user request 2026-12-18): README hero (C3 trial 7), C3
       results section, spec C3 record, verification README row
 - [x] PR #62 for `feat/capx-c3`, merge to main (user request 2026-12-18)
+
+## Task 29 — CaP-X C3 on Haiku 5.5 (2026-12-18, user request)
+
+Same conditions as the final-note Opus 5.5 and Sonnet 5.5 series (final
+notes, RealSense + 480 px top_mid, +y / -y alternating, 30 calls, 900 s).
+
+- [x] Haiku 5.5 list prices in `claude_test/verify_capx_c1.py`
+- [x] `claude_test/place_cube.py`: cube back at the Opus start position
+      (0.528, -0.186); it drifted to y -0.230 and the box ends at -0.25
+- [x] 10 trials into `2026-12-18_capx_C3_pick_haiku/`, stops released
+      automatically
+- [x] Results against Opus 5.5 and Sonnet 5.5, failures by cause
+- [x] Photos checked and redacted (see `redact_c3_evidence.py`),
+      documents, PR
+- [x] Result: 1/10 on both stages (trial 9), $0.14 for the series. The
+      first pass grasped and carried the cube 30 mm in 10/10; nine had no
+      2 s hold, trial 7 went -y for +y, seven repeated the motion without
+      looking (protective stops in 1, 3, 4 and 6)
+- [x] First real use of the automatic recovery: 4 of 4 worked
+- [x] Correction to Task 28: `plan_grasp` is not unused any more. Haiku
+      called it in trials 4, 7 and 9 and took the finger direction from it
+      in trial 9
+- [x] Trial 9 looked at again: the cube stood at 2 deg and the planner's
+      10 deg turned it, so `plan_grasp` did not help; the trial passed
+      because it held the cube (documents corrected)

@@ -1,0 +1,69 @@
+{
+  "trial": "trial01",
+  "instruction": "주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 +y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.",
+  "direction": "+y",
+  "model": "anthropic/claude-haiku-5-5",
+  "cube_before": {
+    "found": true,
+    "score": 0.941,
+    "centre_m": [
+      0.529,
+      -0.1866
+    ],
+    "median_m": [
+      0.5295,
+      -0.1887
+    ],
+    "top_z_m": 0.0299,
+    "top_points": 1092,
+    "yaw_deg": -0.7
+  },
+  "cube_after": {
+    "found": false,
+    "score": 0.053
+  },
+  "cube_moved": null,
+  "hold": {
+    "grasp_low_z_m": -0.0014,
+    "grasp_low_t_s": 28.53,
+    "hold_s": 0.73,
+    "hold_z_m": 0.0349,
+    "lift_m": 0.0364,
+    "frame_saved": true
+  },
+  "lift_hold": false,
+  "move_ok": false,
+  "outcome": "gave up",
+  "llm_turns": 6,
+  "usage": {
+    "input_tokens": 48329,
+    "llm_calls": 6,
+    "output_tokens": 6573,
+    "total_tokens": 54902
+  },
+  "cost_usd_estimate": 0.0081,
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": []
+  },
+  "policy_errors": [],
+  "model_failures": {
+    "turns": 6,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "cleanup": {
+    "skipped": "safety mode 3; the operator must release it"
+  },
+  "seconds": 65.4,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "realsense_seen_frames": 343,
+  "motion_video_frames": 730,
+  "safety_mode": 3
+}
