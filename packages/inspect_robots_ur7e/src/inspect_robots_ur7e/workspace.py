@@ -65,7 +65,7 @@ class Workspace:
             if not low <= value <= high:
                 return (
                     f"TCP {axis}={value:.3f} m outside the workspace box "
-                    f"[{low:.2f}, {high:.2f}] m"
+                    f"[{low:.3f}, {high:.3f}] m"
                 )
         lowest = float(points[first_checked_frame:-1, 2].min())
         if lowest < self.arm_z_low:

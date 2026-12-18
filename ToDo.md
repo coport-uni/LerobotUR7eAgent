@@ -1235,10 +1235,15 @@ Before the floor height:
 
 After the user's measurement (#51):
 
-- [ ] New floor in `capx_z_m` (`ur7e_capx`, `ur7e-ik-server`), the
-      model notes and the `ur7e` "z = 0 is the table" note
-- [ ] Hardware: a move below the new floor refused before motion
-      (`claude_test/verify_capx_box.py`)
+- [x] New floor in `capx_z_m` (`ur7e_capx`, `ur7e-ik-server`), the
+      model notes and the `ur7e` "z = 0 is the table" note: TCP z -0.027
+      m, the operator's jogged point (user decision); the capx notes'
+      workspace sentence replaced (floor in mm, TCP 20 mm beyond the
+      fingertips, mat height); the `ur7e` sentence itself left as it is
+- [x] Hardware: a move below the new floor refused before motion
+      (`claude_test/verify_capx_box.py`): PASS twice, robot moved
+      0.0029 deg at most; refusal text now names the bound with three
+      decimals (`[-0.027, 0.300]`)
 - [ ] Trial 1 with the operator: check the Hand-E approach depth
       against Contact-GraspNet's Franka assumption
 - [ ] 10 trials on Opus 5.5, operator present, video per trial
@@ -1270,3 +1275,26 @@ Added during the task (2026-12-17, user requests):
       area already blurred, no one in view
 - [x] Commit the docs and GIF on `feat/capx-c3` (with the user's go-ahead): user go-ahead 2026-12-17
 - [ ] After C3: README hero becomes a passing C3 trial video (user request), recorded with the C3 results
+- [x] Floor point recorded without motion (`capture_floor_point.py`),
+      then lifted straight up and moved to the CaP-X home
+      (`lift_to_capx_home.py`, user decision); tests 42 passed, ruff clean
+- [x] y range wider? (user question: RealSense looks along +y):
+      projected mat points stay in the image for y -0.25..+0.10
+- [x] y range -0.20..0.00 -> -0.25..+0.05 (user decision 2026-12-18):
+      `capx_y_m`, notes, package README, spec; tests 42 passed
+- [x] Hardware: refusal check with the new y faces (`verify_capx_box.py`):
+      PASS, robot moved 0.0020 deg
+- [x] Hardware (user request): move the TCP to both y edges and the
+      centre (10 mm inside, x 0.52, TCP z 0.05 via z 0.15), check that
+      the RealSense still segments the gripper (SAM3) with valid depth,
+      and that the camera-measured shift between positions matches FK
+      (`claude_test/verify_capx_y_edges.py`)
+- [x] That check, attempt 1 FAIL by its own method ("gripper" scored
+      0.0 and took the whole arm; the mat patch overlapped the cube), so
+      the shift comparison was dropped; attempt 2 PASS: arm end found,
+      mat depth within 2.4 mm of the calibration at 0.59-0.79 m, cube
+      found and still where the arm does not cover it; the arm at y -0.24
+      covers 99 % of the cube (perceive with the arm away from the camera)
+- [x] Commit the floor and y-range work on `feat/capx-c3` (user
+      go-ahead 2026-12-18); robot confirmed at the CaP-X home first
+      (0.0017 deg, no motion needed)

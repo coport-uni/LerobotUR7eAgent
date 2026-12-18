@@ -10,7 +10,10 @@ import pytest
 from inspect_robots_capx._motion import MotionQueue
 from inspect_robots_ur7e_capx.embodiment import (
     Ur7eCapxEmbodiment,
+    capx_z_m,
     default_capx_home_deg,
+    mat_z_m,
+    tcp_beyond_fingertip_m,
 )
 from inspect_robots_ur7e_capx.ik import Ur7eIk, tcp_pose
 
@@ -43,7 +46,7 @@ def test_cameras_sentence_lists_only_opened_cameras() -> None:
 def test_home_tip_matches_forward_kinematics() -> None:
     embodiment = _embodiment()
     x, y, z = tcp_pose(home, embodiment.workspace.tcp_offset_m)[:3, 3]
-    expected = f"At home the tool tip is near x {x:.2f}, y {y:.2f}, z {z:.2f}"
+    expected = f"At home the TCP is near x {x:.2f}, y {y:.2f}, z {z:.2f}"
     assert expected in embodiment.info.docs
 
 
@@ -51,7 +54,7 @@ def test_tool_agent_sentences_are_replaced() -> None:
     docs = _embodiment().info.docs
     assert "sleep 1 s" not in docs
     assert "A `controller:` line under the" not in docs
-    assert docs.count("At home the tool tip") == 1
+    assert docs.count("At home the") == 1
 
 
 def test_capx_speed_is_about_eight_degrees_per_second() -> None:
@@ -121,3 +124,31 @@ def test_reply_sentence_names_the_stop_words_and_markup() -> None:
     for word in ("FINISH", "GIVE_UP"):
         assert f"{word}" in docs
         assert _CONTROL_WORD.fullmatch(word)
+
+
+def test_workspace_sentence_gives_the_floor_in_millimetres() -> None:
+    """The floor is printed to the millimetre and z = 0 is not the table.
+
+    The ``ur7e`` sentence rounds z to centimetres (-0.027 would read
+    -0.03, below the real floor) and calls z = 0 the table surface.
+    """
+    docs = " ".join(_embodiment().info.docs.split())
+    assert f"z {capx_z_m[0]:.3f}..{capx_z_m[1]:.2f} m" in docs
+    assert "z = 0 is the table" not in docs
+    assert docs.count("Workspace:") == 1
+
+
+def test_fingertip_sentence_matches_the_constants() -> None:
+    """TCP-to-fingertip offset and the fingertip clearance at the floor."""
+    docs = " ".join(_embodiment().info.docs.split())
+    assert f"send TCP z = h - {tcp_beyond_fingertip_m:.3f}" in docs
+    clearance_mm = (capx_z_m[0] + tcp_beyond_fingertip_m - mat_z_m) * 1000
+    assert clearance_mm > 0
+    assert f"about {clearance_mm:.0f} mm above it" in docs
+
+
+def test_floor_follows_tcp_z_low() -> None:
+    """``-E tcp_z_low`` moves the floor in the notes too."""
+    raised_floor_m = 0.05
+    docs = " ".join(_embodiment(tcp_z_low=raised_floor_m).info.docs.split())
+    assert f"z {raised_floor_m:.3f}..{capx_z_m[1]:.2f} m" in docs

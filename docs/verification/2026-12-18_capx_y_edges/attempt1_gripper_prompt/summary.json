@@ -1,0 +1,155 @@
+{
+ "rows": [
+  {
+   "point": "centre",
+   "tcp_m": [
+    0.52,
+    -0.1,
+    0.05
+   ],
+   "gripper": {
+    "score": 0.0,
+    "pixels": 38287,
+    "valid_depth": 0.945,
+    "base_m": [
+     0.4947,
+     -0.1365,
+     0.3262
+    ]
+   },
+   "cube": {
+    "score": 0.922,
+    "pixels": 2001,
+    "valid_depth": 0.995,
+    "base_m": [
+     0.5868,
+     -0.0895,
+     0.0152
+    ]
+   },
+   "mat": {
+    "pixel": [
+     454,
+     315
+    ],
+    "distance_m": 0.678,
+    "valid": 1.0,
+    "z_m": -0.0055,
+    "z_std_mm": 4.09
+   }
+  },
+  {
+   "point": "y_low",
+   "tcp_m": [
+    0.52,
+    -0.24,
+    0.05
+   ],
+   "gripper": {
+    "score": 0.0,
+    "pixels": 77031,
+    "valid_depth": 0.932,
+    "base_m": [
+     0.4832,
+     -0.2593,
+     0.3518
+    ]
+   },
+   "cube": {
+    "score": 0.068,
+    "pixels": 1447,
+    "valid_depth": 1.0,
+    "base_m": [
+     -0.1329,
+     0.6078,
+     0.0099
+    ]
+   },
+   "mat": {
+    "pixel": [
+     473,
+     431
+    ],
+    "distance_m": 0.587,
+    "valid": 1.0,
+    "z_m": -0.009,
+    "z_std_mm": 0.72
+   }
+  },
+  {
+   "point": "y_high",
+   "tcp_m": [
+    0.52,
+    0.04,
+    0.05
+   ],
+   "gripper": {
+    "score": 0.0,
+    "pixels": 72662,
+    "valid_depth": 0.937,
+    "base_m": [
+     0.235,
+     -0.0336,
+     -0.0195
+    ]
+   },
+   "cube": {
+    "score": 0.941,
+    "pixels": 2006,
+    "valid_depth": 1.0,
+    "base_m": [
+     0.5868,
+     -0.0896,
+     0.0159
+    ]
+   },
+   "mat": {
+    "pixel": [
+     440,
+     227
+    ],
+    "distance_m": 0.783,
+    "valid": 1.0,
+    "z_m": -0.0125,
+    "z_std_mm": 0.89
+   }
+  }
+ ],
+ "shifts": {
+  "y_low": {
+   "camera_mm": [
+    -11.5,
+    -122.8,
+    25.6
+   ],
+   "tcp_mm": [
+    0.0,
+    -140.0,
+    0.0
+   ],
+   "error_mm": 32.9
+  },
+  "y_high": {
+   "camera_mm": [
+    -259.7,
+    102.9,
+    -345.7
+   ],
+   "tcp_mm": [
+    0.0,
+    140.0,
+    0.0
+   ],
+   "error_mm": 434.0
+  }
+ },
+ "cube_drift_mm": 668.1,
+ "checks": {
+  "gripper_found": false,
+  "cube_found": false,
+  "mat_height": false,
+  "mat_valid": true,
+  "cube_still": false,
+  "shift_matches": false
+ }
+}

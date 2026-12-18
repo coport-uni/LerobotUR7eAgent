@@ -1,0 +1,129 @@
+{
+ "rows": [
+  {
+   "point": "centre",
+   "tcp_m": [
+    0.52,
+    -0.1,
+    0.05
+   ],
+   "arm": {
+    "score": 0.895,
+    "pixels": 37912,
+    "valid_depth": 0.953,
+    "base_m": [
+     0.4945,
+     -0.1364,
+     0.327
+    ]
+   },
+   "cube": {
+    "score": 0.918,
+    "pixels": 2005,
+    "valid_depth": 0.996,
+    "base_m": [
+     0.5869,
+     -0.0899,
+     0.0151
+    ]
+   },
+   "mat": {
+    "pixel": [
+     312,
+     315
+    ],
+    "distance_m": 0.693,
+    "valid": 1.0,
+    "z_m": -0.0139,
+    "z_std_mm": 1.12
+   },
+   "cube_covered_by_arm": 0.0
+  },
+  {
+   "point": "y_low",
+   "tcp_m": [
+    0.52,
+    -0.24,
+    0.05
+   ],
+   "arm": {
+    "score": 0.93,
+    "pixels": 76314,
+    "valid_depth": 0.926,
+    "base_m": [
+     0.483,
+     -0.2596,
+     0.3519
+    ]
+   },
+   "cube": {
+    "score": 0.058,
+    "pixels": 185,
+    "valid_depth": 0.297,
+    "base_m": [
+     0.9131,
+     0.3193,
+     0.0126
+    ]
+   },
+   "mat": {
+    "pixel": [
+     308,
+     430
+    ],
+    "distance_m": 0.592,
+    "valid": 1.0,
+    "z_m": -0.0096,
+    "z_std_mm": 0.83
+   },
+   "cube_covered_by_arm": 0.992
+  },
+  {
+   "point": "y_high",
+   "tcp_m": [
+    0.52,
+    0.04,
+    0.05
+   ],
+   "arm": {
+    "score": 0.918,
+    "pixels": 13573,
+    "valid_depth": 0.967,
+    "base_m": [
+     0.5148,
+     0.0073,
+     0.2417
+    ]
+   },
+   "cube": {
+    "score": 0.941,
+    "pixels": 2005,
+    "valid_depth": 1.0,
+    "base_m": [
+     0.5866,
+     -0.0898,
+     0.0168
+    ]
+   },
+   "mat": {
+    "pixel": [
+     315,
+     228
+    ],
+    "distance_m": 0.787,
+    "valid": 1.0,
+    "z_m": -0.0125,
+    "z_std_mm": 0.84
+   },
+   "cube_covered_by_arm": 0.0
+  }
+ ],
+ "cube_drift_mm": 0.9,
+ "checks": {
+  "arm_found": true,
+  "mat_height": true,
+  "mat_valid": true,
+  "cube_found_where_visible": true,
+  "cube_still": true
+ }
+}

@@ -1,5 +1,8 @@
 # Purpose: hardware check of the CaP-X workspace box set on 2026-12-16
-# (issue #44, Task 22): x 0.40-0.65, y -0.20-0.00, z 0.05-0.30 m. On the
+# (issue #44, Task 22): x 0.40-0.65, y -0.20-0.00, z 0.05-0.30 m; the
+# floor lowered to z -0.027 on 2026-12-17 (issue #51; the box comes from
+# `capx_z_m`, so the faces below follow it); y widened to -0.25..0.05 on
+# 2026-12-18 (issue #61, `capx_y_m`). On the
 # real UR7e at the CaP-X home, for a target 10 mm outside each of the six
 # faces (home orientation):
 #   1. the IK server (`ur7e-ik-server`, real HTTP on a local port) answers

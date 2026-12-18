@@ -51,13 +51,27 @@ settle_timeout_s = 3.0
 # tool straight down in front of the RealSense stand. The ``ur7e`` home
 # stays as it is for the B and C checks.
 default_capx_home_deg = "0.000,-94.418,-109.174,-66.410,89.976,-179.976"
-# User decision 2026-12-16: the CaP-X TCP box around that home. It keeps
-# the RealSense within 0.59-0.73 m of every target (the depth limit is
-# 0.71 m) and 0.29 m from the stand. z is in the base frame; the matte
-# mat lies about 36 mm below z = 0, so z 0.05 leaves 86 mm above it.
+# User decision 2026-12-16: the CaP-X TCP box around that home, first
+# chosen to keep the RealSense within 0.59-0.73 m of every target and
+# 0.29 m from the stand. z is in the base frame.
+# User decision 2026-12-17 (issue #51): the floor is the lowest TCP point
+# the operator jogged the robot to as safe, controller TCP z -0.0272 m
+# (FK -0.0271, `docs/verification/2026-12-17_capx_floor_point/`), rounded
+# up to -0.027. The old floor 0.05 kept the fingertips 77 mm above the
+# mat, too high to grasp the 40 mm cube for spec C3.
+# User decision 2026-12-18 (issue #61): y widened from -0.20..0.00 along
+# the RealSense's viewing direction (it looks towards +y). Mat points stay
+# in its image for y -0.25..+0.10; at +0.05 they are 0.80 m away.
 capx_x_m = (0.40, 0.65)
-capx_y_m = (-0.20, 0.00)
-capx_z_m = (0.05, 0.30)
+capx_y_m = (-0.25, 0.05)
+capx_z_m = (-0.027, 0.30)
+# The controller TCP (180 mm from the flange) lies 20 mm beyond the Hand-E
+# fingertips (160 mm, measured 2026-12-16), so the fingertips sit 20 mm
+# above the TCP when the tool points down. The mat top is at about
+# z -0.0115 m from the C2 calibration at the work centre (-0.016 from the
+# ruler and FK estimate).
+tcp_beyond_fingertip_m = 0.020
+mat_z_m = -0.012
 
 
 def capx_workspace(z_low: float = capx_z_m[0]) -> Workspace:
@@ -79,9 +93,21 @@ extrinsics_shape = (4, 4)
 # it there (cameras, stops, tracking) is written for the tool-calling
 # ``ur7e_agent`` and is replaced below with what holds under ``capx``.
 base_docs_end = "At home the tool tip is near"
-home_tip_docs = (
-    "At home the tool tip is near x {x:.2f}, y {y:.2f}, z {z:.2f} m.\n"
+# The ``ur7e`` workspace sentence prints z with two decimals and calls
+# z = 0 the table; under ``capx`` it is replaced from here on.
+base_docs_workspace = "Workspace:"
+workspace_docs = (
+    "Workspace: the TCP must stay inside x {ws.x_low:.2f}..{ws.x_high:.2f},"
+    " y {ws.y_low:.2f}..{ws.y_high:.2f}, z {ws.z_low:.3f}..{ws.z_high:.2f} m"
+    " in the base frame; elbow and wrists stay above z {ws.arm_z_low:.2f}"
+    " m. Moves that leave it are refused before they start. The TCP is"
+    " {beyond_mm:.0f} mm beyond the Hand-E fingertips, so with the tool"
+    " pointing down the fingertips are {beyond_mm:.0f} mm above the TCP: to"
+    " put them at height h, send TCP z = h - {beyond:.3f}. The mat top is"
+    " at about z {mat:.3f} m; at the floor the fingertips are about"
+    " {clearance_mm:.0f} mm above it.\n"
 )
+home_tip_docs = "At home the TCP is near x {x:.2f}, y {y:.2f}, z {z:.2f} m.\n"
 ceiling_docs = (
     "Cameras: {names} {verb} fixed ceiling camera{plural} looking down at"
     " the table, and `{camera}` is a fixed RealSense depth camera; none is"
@@ -95,8 +121,8 @@ capx_docs = """\
 Depth: `segment()` uses the `{camera}` image; `obs["depth"]` is its
 depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
 its 3x3 camera matrix.{extrinsics}
-IK: `solve_ik(position, quaternion_wxyz)` takes the Hand-E tip (the TCP)
-in the base frame, metres, and returns six joint angles in degrees for
+IK: `solve_ik(position, quaternion_wxyz)` takes the TCP position in the
+base frame, metres, and returns six joint angles in degrees for
 `move_to_joints`, choosing the solution nearest the previous answer (home
 at the start). A target outside the joint range or the workspace raises
 ConnectionError whose text holds `UR7e IK:` and the reason: the server
@@ -285,11 +311,20 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             ValueError: If the ``ur7e`` docs no longer contain the
                 sentence this text is spliced at.
         """
-        if base_docs_end not in base_docs:
-            raise ValueError(
-                f"ur7e docs changed: {base_docs_end!r} not found; "
-                "update the ur7e_capx docs"
-            )
+        for splice in (base_docs_workspace, base_docs_end):
+            if splice not in base_docs:
+                raise ValueError(
+                    f"ur7e docs changed: {splice!r} not found; "
+                    "update the ur7e_capx docs"
+                )
+        ws = self.workspace
+        workspace = workspace_docs.format(
+            ws=ws,
+            beyond=tcp_beyond_fingertip_m,
+            beyond_mm=tcp_beyond_fingertip_m * 1000,
+            mat=mat_z_m,
+            clearance_mm=(ws.z_low + tcp_beyond_fingertip_m - mat_z_m) * 1000,
+        )
         x, y, z = frame_points(self.home_deg, self.workspace.tcp_offset_m)[-1]
         names = list(self.camera_devices)
         ceiling = ceiling_docs.format(
@@ -300,7 +335,8 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             top_left=top_left_docs if "top_left" in names else "",
         )
         return (
-            base_docs.split(base_docs_end)[0]
+            base_docs.split(base_docs_workspace)[0]
+            + workspace
             + home_tip_docs.format(x=x, y=y, z=z)
             + ceiling
             + capx_docs.format(
