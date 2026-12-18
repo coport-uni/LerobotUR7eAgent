@@ -9,6 +9,9 @@ launcher registers a stand-in ``scene_renderer`` whose ``SceneRenderer``
 raises if anything ever builds it, puts CaP-X and the model on
 ``sys.path``, and runs the unmodified server script with the command
 line it was given (``--host``, ``--port``).
+
+GraspNet off since 2026-12-18 (user decision): ``start_servers.sh`` no
+longer starts this server; kept as the record of spec B3.
 """
 
 import runpy

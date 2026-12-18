@@ -457,9 +457,10 @@ def main():
         os.environ.setdefault(
             "CAPX_SAM3_URL", f"http://{os.environ['IP']}:17042"
         )
-        os.environ.setdefault(
-            "CAPX_GRASPNET_URL", f"http://{os.environ['IP']}:17044"
-        )
+        # GraspNet off (see ur7e_capx policy.py):
+        # os.environ.setdefault(
+        #     "CAPX_GRASPNET_URL", f"http://{os.environ['IP']}:17044"
+        # )
     from inspect_robots_capx._servers import Sam3Client
 
     sam3 = Sam3Client(os.environ["CAPX_SAM3_URL"])

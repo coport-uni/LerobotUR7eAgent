@@ -15,6 +15,7 @@ from inspect_robots_ur7e_capx.policy import (
     Ur7eCapxPolicy,
     default_ceiling_image_width,
     default_ik_url,
+    remove_plan_grasp,
     ur7e_capx_policy,
 )
 
@@ -174,3 +175,25 @@ def test_zero_width_keeps_the_images() -> None:
 def test_negative_width_is_refused() -> None:
     with pytest.raises(ValueError, match="ceiling_image_width"):
         make_policy(ceiling_image_width=-1)
+
+
+def test_plan_grasp_is_neither_offered_nor_callable() -> None:
+    policy = make_policy()
+    policy._sandbox = types.SimpleNamespace(
+        _namespace={},
+        reset=lambda: policy._sandbox._namespace.update(
+            plan_grasp=object(), segment=object()
+        ),
+    )
+    policy.reset(Scene(id="one", instruction="raise the gripper"))
+    prompt = policy._messages[0]["content"]
+    assert "plan_grasp" not in prompt
+    # The helpers around it stay documented and bound.
+    assert "segment(text: str)" in prompt
+    assert "solve_ik(position" in prompt
+    assert set(policy._sandbox._namespace) == {"segment"}
+
+
+def test_changed_helper_docs_are_an_error() -> None:
+    with pytest.raises(ValueError, match="plan_grasp"):
+        remove_plan_grasp("segment(text: str) -> list[dict]\n    Segment.\n")

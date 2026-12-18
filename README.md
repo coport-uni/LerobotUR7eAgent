@@ -138,7 +138,7 @@ take the tool tip out of the workspace box is refused before it starts
 A second agent writes Python against perception helpers instead of
 calling move tools: the Inspect Robots `capx` policy with the
 `ur7e_capx` embodiment (a fixed RealSense D435i added to `ur7e`), an
-IK server for the UR7e, and SAM3 / Contact-GraspNet servers on a LAN GPU
+IK server for the UR7e, and a SAM3 server on a LAN GPU
 machine ([spec](docs/UR7e_CaPX_개발사양서.md),
 [packages/inspect_robots_ur7e_capx/README.md](packages/inspect_robots_ur7e_capx/README.md),
 [perception/README.md](perception/README.md)). Tracks A (robot side)
@@ -308,8 +308,9 @@ model notes on the way; the two repeats used the final notes throughout.
 - **Sonnet costs half as much; Opus is about 8 s faster** and needs
   fewer calls. Ten trials each do not separate their success rates.
 - **No trial called Contact-GraspNet** (`plan_grasp`): both models
-  grasped straight down at the cube centre from SAM3 and depth, so the
-  grasp server has not been exercised in a pick.
+  grasped straight down at the cube centre from SAM3 and depth. The
+  grasp server was never tried in a pick, and it has been switched off
+  since (user decision, 2026-12-18).
 - B09 above is not a like-for-like baseline: another object (the lamp),
   ceiling cameras without depth, and move tools instead of code.
 

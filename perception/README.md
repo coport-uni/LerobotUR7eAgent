@@ -11,10 +11,17 @@ another container. Each server gets its own `uv` environment.
 | Server | Port | Status |
 |---|---|---|
 | SAM3 `/segment` | 17042 | Working (spec B2) |
-| Contact-GraspNet `/plan` | 17044 | Working (spec B3: saved scenes, and a live RealSense frame on 2026-12-17) |
+| Contact-GraspNet `/plan` | 17044 | Switched off on 2026-12-18 (user decision: barely used in the spec C3 picks). Worked in spec B3: saved scenes, and a live RealSense frame on 2026-12-17 |
 
 Ports 17046 and 17048 are spare. The servers have no authentication;
 keep them on the lab network.
+
+Switched off means: `setup.sh` no longer fetches or installs
+Contact-GraspNet, `start_servers.sh` no longer starts it, and the
+`ur7e_capx` policy no longer offers `plan_grasp`. The lines are commented
+out and marked `GraspNet off`; `perception/graspnet/` is kept as it was
+for spec B3. A GraspNet server started before the change keeps running
+until it is stopped on the GPU machine.
 
 ## One-time setup on the GPU container
 
@@ -36,9 +43,8 @@ bash /workspace/LerobotUR7eAgent/perception/setup.sh
 2. installs `uv` from its release tarball into `/workspace/.local/bin`
    after checking the published SHA-256 (the container has no `pip`);
 3. `uv python install 3.12` (CaP-X declares Python 3.10-3.12);
-4. fetches only `external/cap-x` and its `sam3` and
-   `contact_graspnet_pytorch` submodules (shallow);
-5. `uv sync --frozen` in `perception/sam3` and `perception/graspnet`.
+4. fetches only `external/cap-x` and its `sam3` submodule (shallow);
+5. `uv sync --frozen` in `perception/sam3`.
 
 SAM3 also needs a read token of an account with access to
 `facebook/sam3` in `$HF_HOME/token` (mode 600); `setup.sh` only warns
@@ -54,10 +60,11 @@ first load. The Contact-GraspNet weights ship inside its repository.
 Servers bind `0.0.0.0` (override with `PERCEPTION_HOST`), log to
 `/workspace/logs/perception/<name>.log` and write a pid file next to
 it. A server whose pid is still alive is left alone, so after a
-restart the same command brings both back. SAM3 takes about 85 s to
+restart the same command brings SAM3 back. SAM3 takes about 85 s to
 load.
 
-GraspNet starts through `perception/graspnet/serve.py`, not the CaP-X
+When switched on, GraspNet starts through
+`perception/graspnet/serve.py`, not the CaP-X
 script directly: `contact_graspnet_pytorch/data.py` imports its
 training-time scene renderer (pyrender, then pyglet, which needs X11 or
 EGL) at module level, and the GPU container has neither. `serve.py`

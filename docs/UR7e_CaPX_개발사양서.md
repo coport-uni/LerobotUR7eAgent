@@ -168,7 +168,7 @@ inspect-robots --policy capx
 | server | 포트 | 요청 | 응답 |
 | --- | --- | --- | --- |
 | SAM3 | 17042 | `POST /segment`: image, 문장 | mask, box, 점수 |
-| Contact-GraspNet | 17044 | `POST /plan`: depth, intrinsics, mask | 카메라 좌표계 파지 자세, 점수 |
+| Contact-GraspNet(2026-12-18부터 사용 중지) | 17044 | `POST /plan`: depth, intrinsics, mask | 카메라 좌표계 파지 자세, 점수 |
 
 - server code는 CaP-X의 `capx/serving/`을 쓴다. 기본 바인딩이 `127.0.0.1`이므로 로봇 쪽에서 닿도록 바꿔 띄운다.
 - 17046과 17048은 예비다.
@@ -263,6 +263,7 @@ inspect-robots --policy capx
 - C3 실패 분류: 1차의 실패 3회(2, 5, 6번)는 모두 내려가는 중에 손가락이 큐브에 닿아 난 protective stop이다. 열린 Hand-E(약 49 mm)와 큐브(40 mm) 사이 여유는 한쪽 약 4.7 mm인데, 45°로 보는 RealSense에서는 윗면 근처 점에 카메라 쪽 옆면이 섞여 5, 6번에서 조준점이 카메라 쪽으로 치우쳤다(6번은 7.3 mm). 큐브를 물었던 TCP를 기준으로 재면 윗면 점의 중앙값은 최대 6.3 mm, 높이 95 백분위 아래 8 mm 구간의 2-98 백분위 중점은 최대 2.7 mm 어긋났다(3회). 최종 note로 실행한 24회에서 이 중점과 큐브를 놓은 TCP의 차이는 최대 3.7 mm였다. 이 방법을 note에 적은 뒤 24회(1차 7-10번, 2차 20회) 모두 성공했고 정지는 없었다.
 - C3 이동 정확도: 성공한 27회 모두 RTDE로 팔은 y로 30.0-30.1 mm, 위로 50.0-50.1 mm 움직였다. 큐브 이동의 변동계수(Opus 6.2 %, Sonnet 10.4 %)는 카메라 측정 오차와 손가락을 여닫을 때 큐브가 밀린 것이며, 모델이 명령한 거리의 차이가 아니다. 기록의 `lift_m`(35-41 mm)은 하강 중 최저점 10 mm 안에 처음 든 점을 기준으로 해 실제보다 작다.
 - C3에서 확인하지 못한 것: 모든 시도에서 LLM이 `plan_grasp`를 쓰지 않고 SAM3와 depth로 구한 중심을 수직으로 집었다. 그래서 Contact-GraspNet 자세와 Hand-E 접근 깊이의 보정은 검증되지 않았다. 물체 한 종류, y 방향 두 위치 부근에서만 시험했다. B09(램프, 천장 카메라, 1/9)와는 물체, 센서, 방식이 달라 성공률을 직접 비교할 수 없다.
+- Contact-GraspNet 사용 중지(2026-12-18, 사용자 결정): C3에서 한 번도 쓰이지 않아 코드에서 주석 처리했다. `ur7e_capx` policy는 system prompt와 실행 공간에서 `plan_grasp`를 빼고(`remove_plan_grasp`), note의 Franka 자세 설명, `CAPX_GRASPNET_URL`, GPU 쪽 설치와 시작도 끈다. 되살릴 때는 `GraspNet off` 표시가 있는 줄을 푼다. B3 시험 스크립트와 `perception/graspnet/`은 기록으로 남긴다. 실패가 확인되어 끈 것은 아니며, Hand-E로 시험한 적이 없다.
 - C3의 정지 대응: 2, 5, 6번은 Dashboard로 해제하고 그리퍼를 연 뒤 수직으로 올려 home으로 보냈다(`claude_test/recover_from_stop.py`). 2차부터는 사용자 결정으로 스크립트가 묻지 않고 같은 순서로 복구하게 했으나, 정지가 없어 이 자동 경로는 쓰이지 않았다. 근거는 `docs/verification/2026-12-18_capx_C3_*/`.
 - C3은 시도마다 R3 영상을 남긴다. 성공한 시도와 대표적인 실패 시도는 영상을 그대로 보관한다.
 - C3의 기준선 측정 방식은 기존 사양서 B09를 따른다.

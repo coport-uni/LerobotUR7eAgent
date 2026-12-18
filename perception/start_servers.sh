@@ -10,7 +10,8 @@ log_dir=/workspace/logs/perception
 capx_serving="$repo_dir/external/cap-x/capx/serving"
 bind_host=${PERCEPTION_HOST:-0.0.0.0}
 sam3_port=${SAM3_PORT:-17042}
-graspnet_port=${GRASPNET_PORT:-17044}
+# GraspNet off (user decision 2026-12-18, barely used in spec C3):
+# graspnet_port=${GRASPNET_PORT:-17044}
 
 # shellcheck source=/dev/null
 . /workspace/capx_env.sh
@@ -35,6 +36,7 @@ start_server() {
 
 start_server sam3 "$repo_dir/perception/sam3" \
     "$capx_serving/launch_sam3_server.py" "$sam3_port"
-# Through serve.py: see there why the renderer is replaced.
-start_server graspnet "$repo_dir/perception/graspnet" \
-    "$repo_dir/perception/graspnet/serve.py" "$graspnet_port"
+# GraspNet off. It starts through serve.py: see there why the renderer is
+# replaced.
+# start_server graspnet "$repo_dir/perception/graspnet" \
+#     "$repo_dir/perception/graspnet/serve.py" "$graspnet_port"

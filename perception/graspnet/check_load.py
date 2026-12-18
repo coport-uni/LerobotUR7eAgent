@@ -5,6 +5,9 @@ HTTP server is started. It builds the model the way CaP-X's
 ``launch_contact_graspnet_server.py`` does (same config, same
 checkpoint), then plans grasps for every object of the scene that ships
 with contact_graspnet_pytorch, and prints time, memory and the result.
+
+GraspNet off since 2026-12-18 (user decision): ``start_servers.sh`` no
+longer starts this server; kept as the record of spec B3.
 """
 
 import time
