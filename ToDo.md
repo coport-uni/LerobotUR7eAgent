@@ -1426,4 +1426,4 @@ Added during the task (2026-12-17, user requests):
       originals in `/workspace/Archive/LerobotUR7eAgent_C3_originals_2026-12-18/`
 - [x] Docs (user request 2026-12-18): README hero (C3 trial 7), C3
       results section, spec C3 record, verification README row
-- [ ] PR for `feat/capx-c3`, merge to main (user request 2026-12-18)
+- [x] PR #62 for `feat/capx-c3`, merge to main (user request 2026-12-18)
