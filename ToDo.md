@@ -1449,3 +1449,6 @@ notes, RealSense + 480 px top_mid, +y / -y alternating, 30 calls, 900 s).
 - [x] Correction to Task 28: `plan_grasp` is not unused any more. Haiku
       called it in trials 4, 7 and 9 and took the finger direction from it
       in trial 9
+- [x] Trial 9 looked at again: the cube stood at 2 deg and the planner's
+      10 deg turned it, so `plan_grasp` did not help; the trial passed
+      because it held the cube (documents corrected)
