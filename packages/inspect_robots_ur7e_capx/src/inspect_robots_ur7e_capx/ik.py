@@ -111,6 +111,59 @@ def pose_from_wxyz_xyz(
     return pose
 
 
+def wxyz_from_rotation(rotation: npt.ArrayLike) -> npt.NDArray[np.float64]:
+    """The w-x-y-z unit quaternion of a 3 x 3 rotation matrix.
+
+    Uses the largest of the four candidate divisors, so it stays exact
+    near half turns, where the tool-down poses of the UR7e lie (w = 0).
+    Of the two equal quaternions it returns the one with w >= 0; when w
+    is zero, the one whose largest component is positive.
+    """
+    r = np.asarray(rotation, dtype=np.float64)
+    trace = r[0, 0] + r[1, 1] + r[2, 2]
+    candidates = (trace, r[0, 0], r[1, 1], r[2, 2])
+    largest = int(np.argmax(candidates))
+    if largest == 0:
+        s = 2.0 * math.sqrt(1.0 + trace)
+        q = [
+            s / 4,
+            (r[2, 1] - r[1, 2]) / s,
+            (r[0, 2] - r[2, 0]) / s,
+            (r[1, 0] - r[0, 1]) / s,
+        ]
+    elif largest == 1:
+        s = 2.0 * math.sqrt(1.0 + r[0, 0] - r[1, 1] - r[2, 2])
+        q = [
+            (r[2, 1] - r[1, 2]) / s,
+            s / 4,
+            (r[0, 1] + r[1, 0]) / s,
+            (r[0, 2] + r[2, 0]) / s,
+        ]
+    elif largest == 2:
+        s = 2.0 * math.sqrt(1.0 + r[1, 1] - r[0, 0] - r[2, 2])
+        q = [
+            (r[0, 2] - r[2, 0]) / s,
+            (r[0, 1] + r[1, 0]) / s,
+            s / 4,
+            (r[1, 2] + r[2, 1]) / s,
+        ]
+    else:
+        s = 2.0 * math.sqrt(1.0 + r[2, 2] - r[0, 0] - r[1, 1])
+        q = [
+            (r[1, 0] - r[0, 1]) / s,
+            (r[0, 2] + r[2, 0]) / s,
+            (r[1, 2] + r[2, 1]) / s,
+            s / 4,
+        ]
+    quaternion = np.array(q) / np.linalg.norm(q)
+    lead = (
+        quaternion[0]
+        if abs(quaternion[0]) > quaternion_norm_floor
+        else (quaternion[int(np.argmax(np.abs(quaternion)))])
+    )
+    return quaternion if lead >= 0 else -quaternion
+
+
 def pose_error(
     reached: npt.NDArray[np.float64], target: npt.NDArray[np.float64]
 ) -> tuple[float, float]:

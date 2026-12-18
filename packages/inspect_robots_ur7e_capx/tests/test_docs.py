@@ -10,12 +10,26 @@ import pytest
 from inspect_robots_capx._motion import MotionQueue
 from inspect_robots_ur7e_capx.embodiment import (
     Ur7eCapxEmbodiment,
+    calibration_check_max_mm,
+    calibration_check_mean_mm,
     capx_z_m,
     default_capx_home_deg,
+    franka_fingertip_depth_m,
+    hand_e_open_width_m,
     mat_z_m,
+    occluding_tcp_y_m,
+    reference_object_width_m,
     tcp_beyond_fingertip_m,
+    top_face_band_m,
+    top_face_median_lean_mm,
+    top_face_midpoint_error_mm,
 )
-from inspect_robots_ur7e_capx.ik import Ur7eIk, tcp_pose
+from inspect_robots_ur7e_capx.ik import (
+    Ur7eIk,
+    pose_from_wxyz_xyz,
+    tcp_pose,
+    wxyz_from_rotation,
+)
 
 home = np.array([float(v) for v in default_capx_home_deg.split(",")])
 # Claimed in the docs: "up to about 8 deg/s" and "about 1 mm over a 5 cm
@@ -152,3 +166,89 @@ def test_floor_follows_tcp_z_low() -> None:
     raised_floor_m = 0.05
     docs = " ".join(_embodiment(tcp_z_low=raised_floor_m).info.docs.split())
     assert f"z {raised_floor_m:.3f}..{capx_z_m[1]:.2f} m" in docs
+
+
+calibration_file = "docs/calibration/realsense_camera_to_base.json"
+rotation_tolerance = 1e-9
+# Rotations to round-trip: identity, the tool-down home, half turns about
+# each axis (w = 0) and an arbitrary one.
+half_turns_wxyz = (
+    [0.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 0.0],
+    [0.0, 0.0, 0.0, 1.0],
+)
+arbitrary_wxyz = [0.3, -0.5, 0.7, 0.4]
+
+
+def _calibrated(**kwargs) -> Ur7eCapxEmbodiment:
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / calibration_file
+    return _embodiment(extrinsics_file=str(path), **kwargs)
+
+
+def test_quaternion_round_trips_through_the_rotation() -> None:
+    home_rotation = tcp_pose(home, _embodiment().workspace.tcp_offset_m)[:3, :3]
+    cases = [np.eye(3), home_rotation]
+    cases += [
+        pose_from_wxyz_xyz(q, np.zeros(3))[:3, :3]
+        for q in (*half_turns_wxyz, arbitrary_wxyz)
+    ]
+    for rotation in cases:
+        quaternion = wxyz_from_rotation(rotation)
+        back = pose_from_wxyz_xyz(quaternion, np.zeros(3))[:3, :3]
+        assert np.allclose(back, rotation, atol=rotation_tolerance)
+        assert quaternion[0] >= 0
+
+
+def test_grasp_sentence_gives_the_home_quaternion_and_axes() -> None:
+    embodiment = _embodiment()
+    rotation = tcp_pose(home, embodiment.workspace.tcp_offset_m)[:3, :3]
+    quaternion = wxyz_from_rotation(rotation)
+    text = "[" + ", ".join(f"{v:.4f}" for v in quaternion) + "]"
+    docs = " ".join(embodiment.info.docs.split())
+    assert f"quaternion_wxyz {text}" in docs
+    # The CaP-X home points the tool down with TCP x along base +y.
+    assert "TCP x along base +y, y along base +x, z along base -z" in docs
+    assert f"{franka_fingertip_depth_m:.4f} m along the pose's z" in docs
+    assert "close along the TCP x axis" in docs
+
+
+def test_calibration_accuracy_is_stated_only_when_calibrated() -> None:
+    uncalibrated = " ".join(_embodiment().info.docs.split())
+    calibrated = " ".join(_calibrated().info.docs.split())
+    accuracy = (
+        f"{calibration_check_mean_mm:.1f} mm from the arm's own position on"
+        f" average and at most {calibration_check_max_mm:.1f} mm"
+    )
+    assert accuracy not in uncalibrated
+    assert accuracy in calibrated
+
+
+def test_occlusion_sentence_names_the_camera_end() -> None:
+    docs = " ".join(_embodiment().info.docs.split())
+    assert f"y below about {occluding_tcp_y_m:.2f}" in docs
+
+
+def test_finger_clearance_follows_the_open_width() -> None:
+    docs = " ".join(_embodiment().info.docs.split())
+    side_mm = (hand_e_open_width_m - reference_object_width_m) / 2 * 1000
+    assert f"about {hand_e_open_width_m * 1000:.0f} mm apart" in docs
+    assert f"about {side_mm:.0f} mm on each side" in docs
+
+
+def test_slant_sentence_needs_the_calibration() -> None:
+    uncalibrated = " ".join(_embodiment().info.docs.split())
+    calibrated = " ".join(_calibrated().info.docs.split())
+    # The RealSense sits on the -y side of the table and looks along +y.
+    slant = "looks along base +y at a slant"
+    assert slant not in uncalibrated
+    assert slant in calibrated
+    assert f"up to {top_face_median_lean_mm:.0f} mm toward the camera" in (
+        calibrated
+    )
+    assert "(base -y)" in calibrated
+    band = f"within {top_face_band_m * 1000:.0f} mm of it"
+    assert "95th percentile of the object's point heights" in calibrated
+    assert band in calibrated
+    assert f"within {top_face_midpoint_error_mm:.0f} mm of where" in calibrated

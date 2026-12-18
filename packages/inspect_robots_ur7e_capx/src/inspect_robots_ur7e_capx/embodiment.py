@@ -32,6 +32,7 @@ from inspect_robots_ur7e.embodiment import (
 from inspect_robots_ur7e.kinematics import frame_points
 from inspect_robots_ur7e.workspace import Workspace
 
+from .ik import tcp_pose, wxyz_from_rotation
 from .realsense import RealSenseCamera, list_serials
 
 camera_name = "realsense"
@@ -72,6 +73,38 @@ capx_z_m = (-0.027, 0.30)
 # ruler and FK estimate).
 tcp_beyond_fingertip_m = 0.020
 mat_z_m = -0.012
+# Spec C3 notes (2026-12-18). Contact-GraspNet's poses are for a Franka
+# hand: build_6d_grasp puts the point between the fingertips 0.1034 m
+# along the approach (z) axis, the fingers closing along x. The Hand-E
+# fingers close along the TCP x axis, base y at the CaP-X home: the
+# operator saw them on the camera side and the far side of the cube in C3
+# trial 2, and the RealSense frame shows one finger in front of it
+# (`docs/verification/2026-12-18_capx_C3_gripper_axis/`). An earlier
+# reading of top_left (base x) was wrong. The C2 check
+# put base-frame points from the RealSense within 4.0 mm of FK on average
+# (max 4.8). At the camera end of the box the arm hides the middle of the
+# RealSense image (`docs/verification/2026-12-18_capx_y_edges/`: TCP at
+# y -0.24 covered 99 % of the cube at y -0.09).
+franka_fingertip_depth_m = 0.1034
+calibration_check_mean_mm = 4.0
+calibration_check_max_mm = 4.8
+occluding_tcp_y_m = -0.20
+# C3 trial 5 (2026-12-18) stopped when a fully open finger (raw 3 of the
+# 0-255 range over the 50 mm stroke, about 49.4 mm) came down on the
+# 40 mm cube. After trials 1, 3 and 4 the closed fingers had centred the
+# cube in base y, so the TCP y is its true y: the median of the top-face
+# points read up to 6.3 mm toward the camera, the 2nd-98th percentile
+# midpoint within 2.7 mm (claude_test/analyse_c3_cube_centre.py,
+# docs/verification/2026-12-18_capx_C3_pick/cube_centre_estimators.json).
+hand_e_open_width_m = 0.0494
+reference_object_width_m = 0.040
+top_face_median_lean_mm = 6.3
+top_face_midpoint_error_mm = 2.7
+# The band behind those numbers: points within 8 mm of the 95th
+# percentile of height. In trial 6 the agent kept 4 mm below the highest
+# point instead, which held only the 18 mm of the face nearest the camera
+# and put its aim 7 mm toward it.
+top_face_band_m = 0.008
 
 
 def capx_workspace(z_low: float = capx_z_m[0]) -> Workspace:
@@ -120,14 +153,16 @@ top_left_docs = (
 capx_docs = """\
 Depth: `segment()` uses the `{camera}` image; `obs["depth"]` is its
 depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
-its 3x3 camera matrix.{extrinsics}
+its 3x3 camera matrix.{extrinsics} Look with the arm near home: with the
+TCP at the camera end of the box (y below about {occluding_y:.2f}) the arm
+hides the middle of the image.
 IK: `solve_ik(position, quaternion_wxyz)` takes the TCP position in the
 base frame, metres, and returns six joint angles in degrees for
 `move_to_joints`, choosing the solution nearest the previous answer (home
 at the start). A target outside the joint range or the workspace raises
 ConnectionError whose text holds `UR7e IK:` and the reason: the server
 is running, the target is refused.
-Motion: `move_to_joints` moves all six joints together in a straight line
+{grasp}Motion: `move_to_joints` moves all six joints together in a straight line
 in joint space at up to about 8 deg/s, so the tool tip curves slightly
 (about 1 mm over a 5 cm move); split long or straight-line moves into
 steps of 1-2 cm.
@@ -142,12 +177,43 @@ until every joint is within 0.02 deg of it (at most 3 s), so the state
 at the start of the next turn is the settled pose.
 Replies: write plain Python only; there are no tools, so never wrap the
 code in tool-call markup such as `<invoke>` or `<parameter>`, which fails
-as a SyntaxError. To stop, reply with FINISH or GIVE_UP alone, with no
-other text.{box}
+as a SyntaxError. Put any explanation in `#` comments: a sentence of
+prose before the code also fails as a SyntaxError, and so does writing
+the next turn's report yourself; reply with one program and wait for its
+result. To stop, reply with FINISH or GIVE_UP alone, with no other
+text.{box}
 """
 extrinsics_docs = (
     ' `obs["extrinsics"]` is the 4x4 camera-to-base transform (points in'
-    " the camera frame, metres, to the base frame)."
+    " the camera frame, metres, to the base frame); in a check, points it"
+    " mapped were {mean:.1f} mm from the arm's own position on average and"
+    " at most {most:.1f} mm."
+)
+grasp_docs = (
+    "Grasping: at home the tool points straight down with quaternion_wxyz"
+    " {quaternion} (TCP x along base {axes[0]}, y along base {axes[1]}, z"
+    " along base {axes[2]}); a turn about the base z axis keeps it pointing"
+    " down. The Hand-E fingers close along the TCP x axis. `plan_grasp`"
+    " poses are for a Franka hand: the point between its fingertips is"
+    " {depth:.4f} m along the pose's z (approach) axis from its origin, and"
+    " its fingers close along the pose's x axis.{centring}\n"
+)
+centring_docs = (
+    " Fully open, the Hand-E fingers are about {open_mm:.0f} mm apart, so"
+    " an object {object_mm:.0f} mm wide leaves about {side_mm:.0f} mm on"
+    " each side along the closing axis, and a finger lands on the object"
+    " when the aim is off by more."
+)
+slant_docs = (
+    " The RealSense looks along base {look} at a slant, so the points near"
+    " an object's top include the top of the face toward the camera. Take"
+    " the 95th percentile of the object's point heights as its top and keep"
+    " the points within {band_mm:.0f} mm of it; a narrower band, or one"
+    " measured from the highest point, holds only the part of the top"
+    " nearest the camera. In a check the median of that band sat up to"
+    " {lean:.0f} mm toward the camera (base {toward}), while the midpoint"
+    " between its 2nd and 98th percentiles along each base axis was within"
+    " {mid:.0f} mm of where the closed fingers then centred the object."
 )
 no_extrinsics_docs = (
     " No camera-to-base calibration is loaded: camera coordinates cannot"
@@ -176,6 +242,14 @@ def load_extrinsics(path: str) -> npt.NDArray[np.float64] | None:
     if matrix.shape != extrinsics_shape:
         raise ValueError(f"{path}: camera_to_base must be 4x4")
     return matrix
+
+
+def _nearest_axis(direction: npt.ArrayLike) -> str:
+    """The signed base axis ('+x', '-z', ...) closest to a direction."""
+    vector = np.asarray(direction, dtype=np.float64)
+    index = int(np.argmax(np.abs(vector)))
+    sign = "+" if vector[index] >= 0 else "-"
+    return sign + axis_names[index]
 
 
 class StartBoxGuard:
@@ -326,6 +400,14 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             clearance_mm=(ws.z_low + tcp_beyond_fingertip_m - mat_z_m) * 1000,
         )
         x, y, z = frame_points(self.home_deg, self.workspace.tcp_offset_m)[-1]
+        home_rotation = tcp_pose(self.home_deg, self.workspace.tcp_offset_m)
+        quaternion = wxyz_from_rotation(home_rotation[:3, :3])
+        grasp = grasp_docs.format(
+            quaternion="[" + ", ".join(f"{v:.4f}" for v in quaternion) + "]",
+            axes=[_nearest_axis(c) for c in home_rotation[:3, :3].T],
+            depth=franka_fingertip_depth_m,
+            centring=self._centring_docs(),
+        )
         names = list(self.camera_devices)
         ceiling = ceiling_docs.format(
             names=", ".join(names) if names else "no",
@@ -342,12 +424,38 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
             + capx_docs.format(
                 camera=camera_name,
                 extrinsics=(
-                    extrinsics_docs
+                    extrinsics_docs.format(
+                        mean=calibration_check_mean_mm,
+                        most=calibration_check_max_mm,
+                    )
                     if self.extrinsics is not None
                     else no_extrinsics_docs
                 ),
+                occluding_y=occluding_tcp_y_m,
+                grasp=grasp,
                 box=box_text,
             )
+        )
+
+    def _centring_docs(self) -> str:
+        """Finger clearance, plus the RealSense slant when calibrated."""
+        text = centring_docs.format(
+            open_mm=hand_e_open_width_m * 1000,
+            object_mm=reference_object_width_m * 1000,
+            side_mm=(hand_e_open_width_m - reference_object_width_m) / 2 * 1000,
+        )
+        if self.extrinsics is None:
+            return text
+        optical_axis = np.asarray(self.extrinsics, dtype=np.float64)[:3, 2]
+        level = np.array([optical_axis[0], optical_axis[1], 0.0])
+        look = _nearest_axis(level)
+        toward = ("-" if look[0] == "+" else "+") + look[1:]
+        return text + slant_docs.format(
+            look=look,
+            toward=toward,
+            band_mm=top_face_band_m * 1000,
+            lean=top_face_median_lean_mm,
+            mid=top_face_midpoint_error_mm,
         )
 
     def step(self, action: Action) -> StepResult:
