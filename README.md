@@ -311,10 +311,14 @@ model notes on the way; the later series used the final notes throughout.
 - **Contact-GraspNet (`plan_grasp`) was barely used.** Opus and Sonnet
   never called it; they grasped straight down at the cube centre from
   SAM3 and depth. Haiku called it in trials 4, 7 and 9 and used it once:
-  in trial 9, its one success, the planner's finger direction turned the
-  gripper 10 degrees, while the position still came from depth. A
+  in trial 9 the planner's finger direction turned the gripper 10
+  degrees, while the position still came from depth. That did not help:
+  the cube stood straight (2 degrees) and was left turned by about 10.
+  The trial succeeded because it was the only one to hold the cube. A
   planned pose has never been executed as it is. It has been switched
-  off since (user decision, 2026-12-18; see
+  off since (user decision, 2026-12-18). Its gripper does not match ours
+  either: it plans for the Franka hand, which opens about 80 mm, and the
+  Hand-E opens about 50 mm (see
   [perception/README.md](perception/README.md)).
 - **Haiku 5.5 grasped the cube every time but did not do the whole
   task.** Its first pass picked the cube up and carried it 30 mm in all

@@ -23,6 +23,19 @@ out and marked `GraspNet off`; `perception/graspnet/` is kept as it was
 for spec B3. A GraspNet server started before the change keeps running
 until it is stopped on the GPU machine.
 
+Its gripper does not match the Hand-E either. Contact-GraspNet plans for
+the Franka hand, which opens about 80 mm; the Hand-E opens about 50 mm:
+
+- A grasp planned across more than 50 mm cannot be used, and
+  `plan_grasp` returns poses and scores but no width, so the policy
+  cannot filter such grasps out.
+- On the 40 mm cube the Hand-E has about 5 mm of clearance a side, the
+  Franka about 20 mm. A position error that the Franka absorbs can put a
+  Hand-E finger on the cube.
+
+This is a comparison of the dimensions, not a measured failure: no
+planned pose has been executed as it is with the Hand-E.
+
 ## One-time setup on the GPU container
 
 Only `/workspace` (a host bind mount) survives re-creating the

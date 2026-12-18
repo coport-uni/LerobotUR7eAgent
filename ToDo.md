@@ -1449,6 +1449,9 @@ notes, RealSense + 480 px top_mid, +y / -y alternating, 30 calls, 900 s).
 - [x] Correction to Task 28: `plan_grasp` is not unused any more. Haiku
       called it in trials 4, 7 and 9 and took the finger direction from it
       in trial 9
+- [x] Trial 9 looked at again: the cube stood at 2 deg and the planner's
+      10 deg turned it, so `plan_grasp` did not help; the trial passed
+      because it held the cube (documents corrected)
 
 ## Task 30 — Switch Contact-GraspNet off (2026-12-18, user request)
 
@@ -1464,4 +1467,7 @@ compared on the same prompt.
 - [x] B3 scripts and `perception/graspnet/` kept as records
 - [x] C3 on the robot with the changed prompt: Sonnet 5.5 2/2 PASS
       (+29.9 and -30.3 mm), no `plan_grasp` in the transcripts
-- [ ] PR
+- [x] PR #66 (merge approved by the user, 2026-12-18)
+- [x] Second reason written down (user question): GraspNet plans for the
+      Franka's 80 mm opening, the Hand-E opens 50 mm, and `plan_grasp`
+      returns no width
