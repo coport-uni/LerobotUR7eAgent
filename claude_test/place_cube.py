@@ -25,6 +25,7 @@ from inspect_robots_ur7e_capx.embodiment import (  # noqa: E402
 grasp_z_m = -0.008
 carry_z_m = 0.05
 edge_margin_m = 0.01
+outside_max_m = 0.004
 yaw_max_deg = 10.0
 
 
@@ -58,8 +59,17 @@ def main():
     turn = cube["yaw_deg"] % 90
     if min(turn, 90 - turn) > yaw_max_deg:
         raise SystemExit("cube is turned; place it by hand")
-    x, y = cube["centre_m"]
-    check_inside(x, y)
+    # A cube set down at the very edge can read a few mm outside the box
+    # (the camera reads y up to 3.7 mm too far toward itself): grasp it at
+    # the box edge, never outside.
+    x, y = (
+        min(max(value, low), high)
+        for value, (low, high) in zip(cube["centre_m"], (capx_x_m, capx_y_m))
+    )
+    if max(abs(x - cube["centre_m"][0]), abs(y - cube["centre_m"][1])) > (
+        outside_max_m
+    ):
+        raise SystemExit("cube is outside the box; place it by hand")
     check_inside(args.x, args.y)
     robot = c3.vf.make_robot_from_config(c3.vf.make_config())
     robot.connect()

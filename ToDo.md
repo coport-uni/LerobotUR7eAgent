@@ -1462,5 +1462,6 @@ compared on the same prompt.
 - [x] Model notes, `perception/setup.sh`, `start_servers.sh`, C1 and C3
       scripts: lines commented out, marked `GraspNet off`
 - [x] B3 scripts and `perception/graspnet/` kept as records
-- [ ] C3 on the robot with the changed prompt
+- [x] C3 on the robot with the changed prompt: Sonnet 5.5 2/2 PASS
+      (+29.9 and -30.3 mm), no `plan_grasp` in the transcripts
 - [ ] PR
