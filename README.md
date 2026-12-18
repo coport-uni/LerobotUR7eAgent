@@ -138,7 +138,7 @@ take the tool tip out of the workspace box is refused before it starts
 A second agent writes Python against perception helpers instead of
 calling move tools: the Inspect Robots `capx` policy with the
 `ur7e_capx` embodiment (a fixed RealSense D435i added to `ur7e`), an
-IK server for the UR7e, and SAM3 / Contact-GraspNet servers on a LAN GPU
+IK server for the UR7e, and a SAM3 server on a LAN GPU
 machine ([spec](docs/UR7e_CaPX_개발사양서.md),
 [packages/inspect_robots_ur7e_capx/README.md](packages/inspect_robots_ur7e_capx/README.md),
 [perception/README.md](perception/README.md)). Tracks A (robot side)
@@ -315,7 +315,11 @@ model notes on the way; the later series used the final notes throughout.
   degrees, while the position still came from depth. That did not help:
   the cube stood straight (2 degrees) and was left turned by about 10.
   The trial succeeded because it was the only one to hold the cube. A
-  planned pose has never been executed as it is.
+  planned pose has never been executed as it is. It has been switched
+  off since (user decision, 2026-12-18). Its gripper does not match ours
+  either: it plans for the Franka hand, which opens about 80 mm, and the
+  Hand-E opens about 50 mm (see
+  [perception/README.md](perception/README.md)).
 - **Haiku 5.5 grasped the cube every time but did not do the whole
   task.** Its first pass picked the cube up and carried it 30 mm in all
   10 trials. Nine passes skipped the 2 s hold (0.4-0.9 s in the air

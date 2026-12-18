@@ -73,9 +73,7 @@ capx_z_m = (-0.027, 0.30)
 # ruler and FK estimate).
 tcp_beyond_fingertip_m = 0.020
 mat_z_m = -0.012
-# Spec C3 notes (2026-12-18). Contact-GraspNet's poses are for a Franka
-# hand: build_6d_grasp puts the point between the fingertips 0.1034 m
-# along the approach (z) axis, the fingers closing along x. The Hand-E
+# Spec C3 notes (2026-12-18). The Hand-E
 # fingers close along the TCP x axis, base y at the CaP-X home: the
 # operator saw them on the camera side and the far side of the cube in C3
 # trial 2, and the RealSense frame shows one finger in front of it
@@ -85,7 +83,10 @@ mat_z_m = -0.012
 # (max 4.8). At the camera end of the box the arm hides the middle of the
 # RealSense image (`docs/verification/2026-12-18_capx_y_edges/`: TCP at
 # y -0.24 covered 99 % of the cube at y -0.09).
-franka_fingertip_depth_m = 0.1034
+# GraspNet off (user decision 2026-12-18, see policy.py): its poses are
+# for a Franka hand: build_6d_grasp puts the point between the fingertips
+# 0.1034 m along the approach (z) axis, the fingers closing along x.
+# franka_fingertip_depth_m = 0.1034
 calibration_check_mean_mm = 4.0
 calibration_check_max_mm = 4.8
 occluding_tcp_y_m = -0.20
@@ -193,10 +194,12 @@ grasp_docs = (
     "Grasping: at home the tool points straight down with quaternion_wxyz"
     " {quaternion} (TCP x along base {axes[0]}, y along base {axes[1]}, z"
     " along base {axes[2]}); a turn about the base z axis keeps it pointing"
-    " down. The Hand-E fingers close along the TCP x axis. `plan_grasp`"
-    " poses are for a Franka hand: the point between its fingertips is"
-    " {depth:.4f} m along the pose's z (approach) axis from its origin, and"
-    " its fingers close along the pose's x axis.{centring}\n"
+    " down. The Hand-E fingers close along the TCP x axis."
+    # GraspNet off:
+    # " `plan_grasp` poses are for a Franka hand: the point between its"
+    # " fingertips is {depth:.4f} m along the pose's z (approach) axis"
+    # " from its origin, and its fingers close along the pose's x axis."
+    "{centring}\n"
 )
 centring_docs = (
     " Fully open, the Hand-E fingers are about {open_mm:.0f} mm apart, so"
@@ -405,7 +408,7 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
         grasp = grasp_docs.format(
             quaternion="[" + ", ".join(f"{v:.4f}" for v in quaternion) + "]",
             axes=[_nearest_axis(c) for c in home_rotation[:3, :3].T],
-            depth=franka_fingertip_depth_m,
+            # GraspNet off: depth=franka_fingertip_depth_m,
             centring=self._centring_docs(),
         )
         names = list(self.camera_devices)

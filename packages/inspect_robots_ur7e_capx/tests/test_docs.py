@@ -14,7 +14,6 @@ from inspect_robots_ur7e_capx.embodiment import (
     calibration_check_mean_mm,
     capx_z_m,
     default_capx_home_deg,
-    franka_fingertip_depth_m,
     hand_e_open_width_m,
     mat_z_m,
     occluding_tcp_y_m,
@@ -210,7 +209,9 @@ def test_grasp_sentence_gives_the_home_quaternion_and_axes() -> None:
     assert f"quaternion_wxyz {text}" in docs
     # The CaP-X home points the tool down with TCP x along base +y.
     assert "TCP x along base +y, y along base +x, z along base -z" in docs
-    assert f"{franka_fingertip_depth_m:.4f} m along the pose's z" in docs
+    # GraspNet off (policy.py): nothing about its Franka poses.
+    assert "plan_grasp" not in docs
+    assert "Franka" not in docs
     assert "close along the TCP x axis" in docs
 
 

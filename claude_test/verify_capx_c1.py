@@ -621,9 +621,10 @@ def main():
         os.environ.setdefault(
             "CAPX_SAM3_URL", f"http://{os.environ['IP']}:17042"
         )
-        os.environ.setdefault(
-            "CAPX_GRASPNET_URL", f"http://{os.environ['IP']}:17044"
-        )
+        # GraspNet off (see ur7e_capx policy.py):
+        # os.environ.setdefault(
+        #     "CAPX_GRASPNET_URL", f"http://{os.environ['IP']}:17044"
+        # )
     out_root.mkdir(parents=True, exist_ok=True)
     ik = start_ik_server(out_root / "ik_server.log")
     receive = RTDEReceiveInterface(robot_ip, 125.0)

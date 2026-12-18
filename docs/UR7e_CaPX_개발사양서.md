@@ -168,7 +168,7 @@ inspect-robots --policy capx
 | server | 포트 | 요청 | 응답 |
 | --- | --- | --- | --- |
 | SAM3 | 17042 | `POST /segment`: image, 문장 | mask, box, 점수 |
-| Contact-GraspNet | 17044 | `POST /plan`: depth, intrinsics, mask | 카메라 좌표계 파지 자세, 점수 |
+| Contact-GraspNet(2026-12-18부터 사용 중지) | 17044 | `POST /plan`: depth, intrinsics, mask | 카메라 좌표계 파지 자세, 점수 |
 
 - server code는 CaP-X의 `capx/serving/`을 쓴다. 기본 바인딩이 `127.0.0.1`이므로 로봇 쪽에서 닿도록 바꿔 띄운다.
 - 17046과 17048은 예비다.
@@ -265,6 +265,7 @@ inspect-robots --policy capx
 - C3 이동 정확도: 성공한 27회 모두 RTDE로 팔은 y로 30.0-30.1 mm, 위로 50.0-50.1 mm 움직였다. 큐브 이동의 변동계수(Opus 6.2 %, Sonnet 10.4 %)는 카메라 측정 오차와 손가락을 여닫을 때 큐브가 밀린 것이며, 모델이 명령한 거리의 차이가 아니다. 기록의 `lift_m`(35-41 mm)은 하강 중 최저점 10 mm 안에 처음 든 점을 기준으로 해 실제보다 작다.
 - C3에서 확인하지 못한 것: Opus와 Sonnet은 모든 시도에서 `plan_grasp`를 쓰지 않고 SAM3와 depth로 구한 중심을 수직으로 집었다. 그래서 Contact-GraspNet 자세와 Hand-E 접근 깊이의 보정은 검증되지 않았다. 물체 한 종류, y 방향 두 위치 부근에서만 시험했다. B09(램프, 천장 카메라, 1/9)와는 물체, 센서, 방식이 달라 성공률을 직접 비교할 수 없다.
 - C3 Haiku 5.5(2026-12-18, issue #63): 10회 모두 첫 동작에서 큐브를 집어 30 mm 옮겼다. 실패 9회는 모두 2 s 유지를 하지 않았고(들어서 다음 이동까지 0.4-0.9 s), 그중 7번은 방향도 반대(-y)였다. 7회(1, 3, 4, 5, 6, 8, 10번)는 큐브가 이미 옮겨진 것을 알아채지 못하고 같은 동작을 다시 해, 1, 3, 4, 6번은 큐브 위로 내려가 protective stop이 났다. 4회 모두 스크립트의 자동 복구(해제, 열기, 상승, home)가 정상 동작했다. `plan_grasp`는 4, 7, 9번에서 호출했고, 9번은 그 손가락 방향으로 그리퍼를 10° 돌렸다(위치는 depth로 구한 중심). 큐브는 거의 반듯했는데(2°) 이 때문에 약 10° 돌아간 채 놓였으므로 도움이 된 것은 아니다. 9번만 성공한 이유는 2 s 유지를 지켰기 때문이다. 시작 전 큐브를 Opus 시리즈의 시작 위치로 되돌렸다(`claude_test/place_cube.py`).
+- Contact-GraspNet 사용 중지(2026-12-18, 사용자 결정): C3에서 거의 쓰이지 않아(Haiku가 손가락 방향만 한 번 사용) 코드에서 주석 처리했다. `ur7e_capx` policy는 system prompt와 실행 공간에서 `plan_grasp`를 빼고(`remove_plan_grasp`), note의 Franka 자세 설명, `CAPX_GRASPNET_URL`, GPU 쪽 설치와 시작도 끈다. 되살릴 때는 `GraspNet off` 표시가 있는 줄을 푼다. B3 시험 스크립트와 `perception/graspnet/`은 기록으로 남긴다. 그리퍼 규격도 맞지 않는다. GraspNet은 약 80 mm 열리는 Franka 그리퍼를 전제로 하는데 Hand-E는 약 50 mm 열린다. 50 mm보다 넓게 잡는 제안은 쓸 수 없고, `plan_grasp`는 폭을 돌려주지 않아 걸러낼 수도 없다. 40 mm 큐브에서 한쪽 여유는 Franka 약 20 mm, Hand-E 약 5 mm라 같은 위치 오차에도 손가락이 물체에 닿기 쉽다. 다만 이는 규격 비교이며, 제안한 자세를 Hand-E로 그대로 실행해 실패를 확인한 것은 아니다.
 - C3의 정지 대응: 2, 5, 6번은 Dashboard로 해제하고 그리퍼를 연 뒤 수직으로 올려 home으로 보냈다(`claude_test/recover_from_stop.py`). 2차부터는 사용자 결정으로 스크립트가 묻지 않고 같은 순서로 복구한다(Haiku 시리즈에서 4회 동작). 근거는 `docs/verification/2026-12-18_capx_C3_*/`.
 - C3은 시도마다 R3 영상을 남긴다. 성공한 시도와 대표적인 실패 시도는 영상을 그대로 보관한다.
 - C3의 기준선 측정 방식은 기존 사양서 B09를 따른다.

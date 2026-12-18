@@ -1,3 +1,6 @@
+# GraspNet off since 2026-12-18 (user decision): kept as the record of
+# spec B3; it needs a Contact-GraspNet server started by hand.
+#
 # Issue #36, spec item B3: call the CaP-X Contact-GraspNet server (/plan)
 # from the robot side through the capx plugin's own GraspNetClient, with
 # a depth map, intrinsics and an object mask, and check that the scored

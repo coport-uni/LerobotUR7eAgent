@@ -7,9 +7,17 @@ applies and overrides them:
 * ``max_speed_frac``: 0.09, the value ``ur7e_agent`` uses since B03
   (0.1 gave servoJ tracking peaks above the 9 deg/s bound).
 * ``pyroki_url``: the local UR7e IK server (``ur7e-ik-server``).
-* ``sam3_url`` / ``graspnet_url``: read from ``CAPX_SAM3_URL`` and
-  ``CAPX_GRASPNET_URL`` so the GPU host address stays out of the
-  public repository.
+* ``sam3_url``: read from ``CAPX_SAM3_URL`` so the GPU host address
+  stays out of the public repository.
+
+Contact-GraspNet is switched off (user decision 2026-12-18: Opus and
+Sonnet never called it in C3, Haiku used only its finger direction once,
+and its poses were never tried as they are with the Hand-E). The stock
+policy still offers ``plan_grasp``, so ``reset`` takes it out of the
+system prompt and the code namespace. To bring it back, uncomment the
+lines marked ``GraspNet off`` here, in ``embodiment.py``, the
+``claude_test`` scripts and ``perception/*.sh``, and drop
+``remove_plan_grasp``.
 
 It also records the LLM calls and token counts of each trial in the
 log as ``llm_usage``, like ``ur7e_agent`` does; the stock ``capx``
@@ -34,6 +42,7 @@ and the RealSense, so 30 calls stay under the 32 MB request limit.
 
 import dataclasses
 import os
+import re
 from typing import Any
 
 import cv2
@@ -49,8 +58,30 @@ default_ceiling_image_width = 480
 default_ik_url = "http://127.0.0.1:8116"
 url_environment = {
     "sam3_url": "CAPX_SAM3_URL",
-    "graspnet_url": "CAPX_GRASPNET_URL",
+    # GraspNet off: "graspnet_url": "CAPX_GRASPNET_URL",
 }
+
+
+# The stock helper docs give plan_grasp one heading line and an indented
+# description, followed by the next helper's heading.
+plan_grasp_docs = re.compile(r"^plan_grasp\(.*\n(?:    .*\n)+", re.MULTILINE)
+
+
+def remove_plan_grasp(prompt: str) -> str:
+    """The system prompt without the ``plan_grasp`` helper.
+
+    Raises:
+        ValueError: If the stock prompt no longer has exactly one such
+            entry, so a plugin update cannot bring the helper back
+            unnoticed.
+    """
+    text, count = plan_grasp_docs.subn("", prompt)
+    if count != 1 or "plan_grasp" in text:
+        raise ValueError(
+            "capx helper docs changed: cannot take plan_grasp out of the"
+            " system prompt; update remove_plan_grasp"
+        )
+    return text
 
 
 class Ur7eCapxPolicy(CapxPolicy):
@@ -61,8 +92,9 @@ class Ur7eCapxPolicy(CapxPolicy):
     reach the log as ``record.metadata["llm_usage"]``, the key
     ``ur7e_agent`` uses, so one reader serves both policies.
 
-    This relies on two private names of ``CapxPolicy`` 0.4.0, the chat
-    client ``_client`` and the call counter ``_calls_used``, and on
+    This relies on private names of ``CapxPolicy`` 0.4.0 (the chat
+    client ``_client``, the call counter ``_calls_used``, ``_messages``
+    and the ``_namespace`` of ``_sandbox``) and on
     ``ContentFilteredError`` from ``inspect_robots_agent._llm`` 0.30.0;
     both plugins are pinned in this repository (``external/inspect-robots``).
     """
@@ -130,8 +162,12 @@ class Ur7eCapxPolicy(CapxPolicy):
         return dataclasses.replace(observation, images=images)
 
     def reset(self, scene: Scene) -> None:
-        """Start a trial with the stock reset and empty usage totals."""
+        """Start a trial without ``plan_grasp`` and with empty totals."""
         super().reset(scene)
+        system = self._messages[0]
+        system["content"] = remove_plan_grasp(system["content"])
+        if self._sandbox is not None:
+            del self._sandbox._namespace["plan_grasp"]
         self.usage_totals = {}
 
     def on_trial_end(self, record: Any, log_dir: str, run_id: str) -> None:

@@ -55,9 +55,13 @@ uv python install "$python_version"
 # tree (simulators, RL) is never fetched.
 git -C "$repo_dir" submodule update --init --depth 1 external/cap-x
 git -C "$repo_dir/external/cap-x" submodule update --init --depth 1 \
-    capx/third_party/sam3 capx/third_party/contact_graspnet_pytorch
+    capx/third_party/sam3
+# GraspNet off (user decision 2026-12-18, barely used in spec C3):
+# git -C "$repo_dir/external/cap-x" submodule update --init --depth 1 \
+#     capx/third_party/contact_graspnet_pytorch
 
-for server in sam3 graspnet; do
+# GraspNet off: for server in sam3 graspnet; do
+for server in sam3; do
     (cd "$repo_dir/perception/$server" && uv sync --frozen)
 done
 

@@ -15,7 +15,7 @@ from PyPI; UR7e support is added as plugin packages under `packages/`.
 | `packages/lerobot_teleoperator_ur7e_keyboard/` | `ur7e_keyboard` terminal teleoperator (works over SSH), `ur7e-keys` pipe for `lerobot-record` |
 | `packages/inspect_robots_ur7e/` | Inspect Robots `ur7e` embodiment, `ur7e_agent` policy (workspace pre-check) |
 | `packages/inspect_robots_ur7e_capx/` | Inspect Robots `ur7e_capx` embodiment (`ur7e` + RealSense, test box), `ur7e_capx` policy, UR7e IK server, eye-to-hand calibration (CaP-X spec track A) |
-| `perception/` | GPU-side CaP-X servers (SAM3 17042, Contact-GraspNet 17044) run natively with uv on the LAN GPU container (track B) |
+| `perception/` | GPU-side CaP-X servers (SAM3 17042; Contact-GraspNet 17044 is switched off) run natively with uv on the LAN GPU container (track B) |
 | `external/URRobotController/` | Hardware driver submodule (RTDE, gripper, Dashboard) |
 | `external/lerobot/` | LeRobot v0.7.0 source, reference only (shallow submodule); the venv uses the unmodified PyPI wheel |
 | `external/inspect-robots/` | Inspect Robots v1.0.0 source incl. `plugins/inspect-robots-agent` (0.30.0), reference only (shallow), except `plugins/inspect-robots-capx` (0.4.0), installed editable with `--no-sources` for `ur7e_capx` |

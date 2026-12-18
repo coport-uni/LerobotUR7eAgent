@@ -1452,3 +1452,22 @@ notes, RealSense + 480 px top_mid, +y / -y alternating, 30 calls, 900 s).
 - [x] Trial 9 looked at again: the cube stood at 2 deg and the planner's
       10 deg turned it, so `plan_grasp` did not help; the trial passed
       because it held the cube (documents corrected)
+
+## Task 30 — Switch Contact-GraspNet off (2026-12-18, user request)
+
+Issue #64. Applied after the Haiku series so the three models were
+compared on the same prompt.
+
+- [x] `ur7e_capx` policy: `plan_grasp` out of the system prompt and the
+      code namespace (`remove_plan_grasp`; the plugin under `external/`
+      is unmodified and a changed plugin prompt raises an error),
+      `CAPX_GRASPNET_URL` off
+- [x] Model notes, `perception/setup.sh`, `start_servers.sh`, C1 and C3
+      scripts: lines commented out, marked `GraspNet off`
+- [x] B3 scripts and `perception/graspnet/` kept as records
+- [x] C3 on the robot with the changed prompt: Sonnet 5.5 2/2 PASS
+      (+29.9 and -30.3 mm), no `plan_grasp` in the transcripts
+- [x] PR #66 (merge approved by the user, 2026-12-18)
+- [x] Second reason written down (user question): GraspNet plans for the
+      Franka's 80 mm opening, the Hand-E opens 50 mm, and `plan_grasp`
+      returns no width
