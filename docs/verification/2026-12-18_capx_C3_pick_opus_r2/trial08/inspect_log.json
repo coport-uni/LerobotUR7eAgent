@@ -1,0 +1,2311 @@
+{
+  "error": null,
+  "eval": {
+    "benchmark": null,
+    "created": "2026-12-18T04:14:52.410669+00:00",
+    "embodiment": "ur7e_capx",
+    "embodiment_info": {
+      "capabilities": [
+        "self_paced"
+      ],
+      "control_hz": 20.0,
+      "evaluation_interface": [
+        "health"
+      ],
+      "is_simulated": false,
+      "morphology": null
+    },
+    "environment_id": null,
+    "environment_revision": null,
+    "git_commit": "125e46c243f9c77d634d4640c8ab3b8a240691e9-dirty",
+    "grader": "operator",
+    "grader_config": {},
+    "inspect_robots_version": "1.0.0",
+    "max_seconds": null,
+    "max_steps": 18000,
+    "policy": "capx",
+    "policy_checkpoint": null,
+    "policy_config": {
+      "action_horizon": 1,
+      "api_key_env": null,
+      "base_url": "https://api.anthropic.com/v1",
+      "camera": "realsense",
+      "depth_key": "depth",
+      "effort": null,
+      "extrinsics_key": "extrinsics",
+      "graspnet_url": "http://<gpu-host>:17044",
+      "gripper_open_is_high": true,
+      "intrinsics_key": "intrinsics",
+      "max_code_failures": 3,
+      "max_llm_calls": 30,
+      "max_speed_frac": 0.09,
+      "model": "claude-opus-5-5",
+      "prior_learnings": null,
+      "prior_learnings_sha256": null,
+      "pyroki_url": "http://127.0.0.1:8116",
+      "replan_interval": null,
+      "request_timeout_s": 120.0,
+      "sam3_url": "http://<gpu-host>:17042",
+      "temperature": null,
+      "transcript_echo": false,
+      "wire": "chat"
+    },
+    "reducer": "mean",
+    "rubrics": [
+      {
+        "kind": "capability",
+        "metadata": {},
+        "name": "operator",
+        "rescored_by": "operator",
+        "scorer": "operator",
+        "text": ""
+      }
+    ],
+    "seed": 0,
+    "task": "adhoc"
+  },
+  "results": {
+    "abstentions": {},
+    "errored_trials": 0,
+    "metrics": {
+      "operator": 1.0
+    },
+    "total_scenes": 1,
+    "total_trials": 1
+  },
+  "samples": [
+    {
+      "epochs": [
+        {
+          "operator": 1.0
+        }
+      ],
+      "error": null,
+      "events": [
+        [
+          {
+            "data": {
+              "seed": 1415158438
+            },
+            "kind": "reset",
+            "t": -1
+          },
+          {
+            "data": {
+              "chunk_len": 109,
+              "latency_s": 14.017283087596297
+            },
+            "kind": "inference",
+            "t": 0
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 0
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 1
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 2
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 3
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 4
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 5
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 6
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 7
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 8
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 9
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 10
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 11
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 12
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 13
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 14
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 15
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 16
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 17
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 18
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 19
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 20
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 21
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 22
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 23
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 24
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 25
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 26
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 27
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 28
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 29
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 30
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 31
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 32
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 33
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 34
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 35
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 36
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 37
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 38
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 39
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 40
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 41
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 42
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 43
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 44
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 45
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 46
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 47
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 48
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 49
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 50
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 51
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 52
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 53
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 54
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 55
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 56
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 57
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 58
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 59
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 60
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 61
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 62
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 63
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 64
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 65
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 66
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 67
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 68
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 69
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 70
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 71
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 72
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 73
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 74
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 75
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 76
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 77
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 78
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 79
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 80
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 81
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 82
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 83
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 84
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 85
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 86
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 87
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 88
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 89
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 90
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 91
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 92
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 93
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 94
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 95
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 96
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 97
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 98
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 99
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 100
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 101
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 102
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 103
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 104
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 105
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 106
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 107
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 108
+          },
+          {
+            "data": {
+              "chunk_len": 60,
+              "latency_s": 8.347517287358642
+            },
+            "kind": "inference",
+            "t": 109
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    5.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 109
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 109
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    10.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 110
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 110
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    15.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 111
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 111
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    20.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 112
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 112
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    25.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 113
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 113
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    30.0
+                  ],
+                  "before": [
+                    -3.471027,
+                    -107.906343,
+                    -111.184361,
+                    -50.915917,
+                    89.975248,
+                    -183.446718,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 114
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 114
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -3.826237,
+                    -108.02515366666667,
+                    -111.01416466666666,
+                    -50.967149,
+                    89.97520866666666,
+                    -183.80192833333334,
+                    35.0
+                  ],
+                  "before": [
+                    -3.826237,
+                    -108.02515366666667,
+                    -111.01416466666666,
+                    -50.967149,
+                    89.97520866666666,
+                    -183.80192833333334,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 115
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 115
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -4.181447,
+                    -108.14396433333334,
+                    -110.84396833333334,
+                    -51.018381,
+                    89.97516933333333,
+                    -184.15713866666667,
+                    40.0
+                  ],
+                  "before": [
+                    -4.181447,
+                    -108.14396433333334,
+                    -110.84396833333334,
+                    -51.018381,
+                    89.97516933333333,
+                    -184.15713866666667,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 116
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 116
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -4.536657,
+                    -108.262775,
+                    -110.673772,
+                    -51.069613,
+                    89.97513,
+                    -184.512349,
+                    45.0
+                  ],
+                  "before": [
+                    -4.536657,
+                    -108.262775,
+                    -110.673772,
+                    -51.069613,
+                    89.97513,
+                    -184.512349,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 117
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 117
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -4.889202666666667,
+                    -108.38764466666667,
+                    -110.49396233333333,
+                    -51.12439966666666,
+                    89.97509333333333,
+                    -184.86489433333332,
+                    50.0
+                  ],
+                  "before": [
+                    -4.889202666666667,
+                    -108.38764466666667,
+                    -110.49396233333333,
+                    -51.12439966666666,
+                    89.97509333333333,
+                    -184.86489433333332,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 118
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 118
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -5.241748333333333,
+                    -108.51251433333333,
+                    -110.31415266666667,
+                    -51.179186333333334,
+                    89.97505666666666,
+                    -185.21743966666668,
+                    55.0
+                  ],
+                  "before": [
+                    -5.241748333333333,
+                    -108.51251433333333,
+                    -110.31415266666667,
+                    -51.179186333333334,
+                    89.97505666666666,
+                    -185.21743966666668,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 119
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 119
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -5.594294,
+                    -108.637384,
+                    -110.134343,
+                    -51.233973,
+                    89.97502,
+                    -185.569985,
+                    60.0
+                  ],
+                  "before": [
+                    -5.594294,
+                    -108.637384,
+                    -110.134343,
+                    -51.233973,
+                    89.97502,
+                    -185.569985,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 120
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 120
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -5.943985333333333,
+                    -108.76819,
+                    -109.94496733333334,
+                    -51.292389666666665,
+                    89.97498666666667,
+                    -185.91967666666667,
+                    65.0
+                  ],
+                  "before": [
+                    -5.943985333333333,
+                    -108.76819,
+                    -109.94496733333334,
+                    -51.292389666666665,
+                    89.97498666666667,
+                    -185.91967666666667,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 121
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 121
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -6.293676666666666,
+                    -108.898996,
+                    -109.75559166666666,
+                    -51.35080633333333,
+                    89.97495333333333,
+                    -186.26936833333332,
+                    70.0
+                  ],
+                  "before": [
+                    -6.293676666666666,
+                    -108.898996,
+                    -109.75559166666666,
+                    -51.35080633333333,
+                    89.97495333333333,
+                    -186.26936833333332,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 122
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 122
+          },
+          {
+            "data": {
+              "detail": "delta_clamped",
+              "guards": [
+                {
+                  "after": [
+                    -6.643368,
+                    -109.029802,
+                    -109.566216,
+                    -51.409223,
+                    89.97492,
+                    -186.61906,
+                    75.0
+                  ],
+                  "before": [
+                    -6.643368,
+                    -109.029802,
+                    -109.566216,
+                    -51.409223,
+                    89.97492,
+                    -186.61906,
+                    76.82926829268293
+                  ],
+                  "guard": "delta-limit"
+                }
+              ],
+              "modified": true
+            },
+            "kind": "approval",
+            "t": 123
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 123
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 124
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 125
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 126
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 127
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 128
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 129
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 130
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 131
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 132
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 133
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 134
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 135
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 136
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 137
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 138
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 139
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 140
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 141
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 142
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 143
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 144
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 145
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 146
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 147
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 148
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 149
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 150
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 151
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 152
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 153
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 154
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 155
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 156
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 157
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 158
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 159
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 160
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 161
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 162
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 163
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 164
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 165
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 166
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 167
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 168
+          },
+          {
+            "data": {
+              "chunk_len": 1,
+              "latency_s": 3.076646720059216
+            },
+            "kind": "inference",
+            "t": 169
+          },
+          {
+            "data": {
+              "reason": null,
+              "terminated": false,
+              "truncated": false
+            },
+            "kind": "step",
+            "t": 169
+          },
+          {
+            "data": {
+              "kind": "done",
+              "reason": ""
+            },
+            "kind": "policy_terminal",
+            "t": 169
+          },
+          {
+            "data": {
+              "note": null,
+              "source": "prompt",
+              "verdict": "y"
+            },
+            "kind": "operator",
+            "t": 170
+          }
+        ]
+      ],
+      "instruction": "\uc8fc\ud669\uc0c9 \ud050\ube0c\ub97c \uc9d1\uc5b4 5 cm \ub4e4\uc5b4 \uc62c\ub9b0 \ucc44 2\ucd08 \uc774\uc0c1 \uc720\uc9c0\ud55c \ub4a4, base \uc88c\ud45c\uacc4 -y \ubc29\ud5a5\uc73c\ub85c 30 mm \uc62e\uaca8 \ub9e4\ud2b8 \uc704\uc5d0 \ub0b4\ub824\ub193\uace0 \uadf8\ub9ac\ud37c\ub97c \uc5f0 \ub2e4\uc74c, \ud314\uc744 5 cm \ub4e4\uc5b4 \uc62c\ub9ac\uace0 \ub05d\ub0b4\ub77c.",
+      "judgement_sources": [
+        "prompt"
+      ],
+      "operator_judgements": [
+        "y"
+      ],
+      "operator_messages": [
+        []
+      ],
+      "operator_notes": [
+        null
+      ],
+      "policy_transcripts": [
+        [
+          {
+            "content": "You generate Python code to directly solve a robot manipulation task.\nWrite raw Python with no Markdown fences. Helpers are already bound. Import\nnumpy explicitly when you need it. Variables persist across turns in this\ntrial. Perception within a turn uses the initial observation; queued motions\nexecute after your code returns, and you verify their effect next turn.\n\nAfter each execution you receive the code, stdout, and stderr. Respond with\nFINISH when the goal is complete, GIVE_UP when it cannot be completed, or\nREGENERATE followed by corrected Python. You may also return raw corrected\nPython directly. You have 30 LLM calls for the whole trial.\n\nEmbodiment: ur7e_capx\nAction profile: joint_pos with 6 arm joints ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6'], gripper dim 6 (high=open, low=closed), control_hz=20\n\nHelpers available in the persistent namespace:\n\nsegment(text: str) -> list[dict]\n    Segment the configured camera with SAM3. Each result has a boolean `mask`,\n    `box`, `score`, and `label`.\nplan_grasp(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]\n    Return (K, 4, 4) grasp poses in the camera frame and (K,) scores. K may be\n    zero. Use `obs[\"extrinsics\"] @ pose` to transform a pose into the\n    robot-base frame. World and robot base are treated as the same frame.\nsolve_ik(position: np.ndarray, quaternion_wxyz: np.ndarray) -> np.ndarray\n    Return the arm-joint vector expected by move_to_joints.\nmove_to_joints(joints: np.ndarray) -> None\n    Queue a speed-limited arm move while holding the gripper.\nopen_gripper() / close_gripper() -> None\n    Queue a speed-limited gripper ramp while holding the arm.\n\n`obs` is the current turn's dict with `images`, `state`, and every\nobservation.extra entry. Depth (`depth`), intrinsics (`intrinsics`),\nand extrinsics (`extrinsics`) may be provided by the embodiment as\narrays or zero-argument callables; `obs[...]` access and the helper functions\nresolve callable values automatically.\n\n\nEmbodiment notes:\nUR7e 6-axis arm with a Robotiq Hand-E gripper, mounted on a table.\nJoints, base to tool: joint1 base (positive = counter-clockwise seen\nfrom above), joint2 shoulder, joint3 elbow, joint4 wrist 1, joint5\nwrist 2, joint6 wrist 3 (tool roll). Angles are absolute degrees; the\nstate `joint_pos` is [joint1..joint6, gripper].\nGripper: 0 = closed, 100 = fully open (about 50 mm stroke).\nHome pose: 0.0, -94.4, -109.2, -66.4, 90.0, -180.0. Each joint may move +/-45 deg from home.\nWorkspace: the TCP must stay inside x 0.40..0.65, y -0.25..0.05, z -0.027..0.30 m in the base frame; elbow and wrists stay above z 0.10 m. Moves that leave it are refused before they start. The TCP is 20 mm beyond the Hand-E fingertips, so with the tool pointing down the fingertips are 20 mm above the TCP: to put them at height h, send TCP z = h - 0.020. The mat top is at about z -0.012 m; at the floor the fingertips are about 5 mm above it.\nAt home the TCP is near x 0.49, y -0.13, z 0.15 m.\nCameras: top_mid is a fixed ceiling camera looking down at the table, and `realsense` is a fixed RealSense depth camera; none is on the wrist.\nDepth: `segment()` uses the `realsense` image; `obs[\"depth\"]` is its\ndepth in metres aligned pixel for pixel (0 = no data), `obs[\"intrinsics\"]`\nits 3x3 camera matrix. `obs[\"extrinsics\"]` is the 4x4 camera-to-base transform (points in the camera frame, metres, to the base frame); in a check, points it mapped were 4.0 mm from the arm's own position on average and at most 4.8 mm. Look with the arm near home: with the\nTCP at the camera end of the box (y below about -0.20) the arm\nhides the middle of the image.\nIK: `solve_ik(position, quaternion_wxyz)` takes the TCP position in the\nbase frame, metres, and returns six joint angles in degrees for\n`move_to_joints`, choosing the solution nearest the previous answer (home\nat the start). A target outside the joint range or the workspace raises\nConnectionError whose text holds `UR7e IK:` and the reason: the server\nis running, the target is refused.\nGrasping: at home the tool points straight down with quaternion_wxyz [0.0001, 0.7073, 0.7070, -0.0002] (TCP x along base +y, y along base +x, z along base -z); a turn about the base z axis keeps it pointing down. The Hand-E fingers close along the TCP x axis. `plan_grasp` poses are for a Franka hand: the point between its fingertips is 0.1034 m along the pose's z (approach) axis from its origin, and its fingers close along the pose's x axis. Fully open, the Hand-E fingers are about 49 mm apart, so an object 40 mm wide leaves about 5 mm on each side along the closing axis, and a finger lands on the object when the aim is off by more. The RealSense looks along base +y at a slant, so the points near an object's top include the top of the face toward the camera. Take the 95th percentile of the object's point heights as its top and keep the points within 8 mm of it; a narrower band, or one measured from the highest point, holds only the part of the top nearest the camera. In a check the median of that band sat up to 6 mm toward the camera (base -y), while the midpoint between its 2nd and 98th percentiles along each base axis was within 3 mm of where the closed fingers then centred the object.\nMotion: `move_to_joints` moves all six joints together in a straight line\nin joint space at up to about 8 deg/s, so the tool tip curves slightly\n(about 1 mm over a 5 cm move); split long or straight-line moves into\nsteps of 1-2 cm.\nStops: a collision or excess force puts the controller in a protective\nstop; the arm then ignores commands. The state text does not show it:\nwhen a move did not arrive, print `obs.get(\"motion_report\")`, which is\nNone until a stop and then holds `lines` saying whether the controller is\nstill stopped (its advice about `move_joints` is for another agent;\n`move_to_joints` always sets all six joints).\nTracking: after the last target a turn queued, the arm is held there\nuntil every joint is within 0.02 deg of it (at most 3 s), so the state\nat the start of the next turn is the settled pose.\nReplies: write plain Python only; there are no tools, so never wrap the\ncode in tool-call markup such as `<invoke>` or `<parameter>`, which fails\nas a SyntaxError. Put any explanation in `#` comments: a sentence of\nprose before the code also fails as a SyntaxError, and so does writing\nthe next turn's report yourself; reply with one program and wait for its\nresult. To stop, reply with FINISH or GIVE_UP alone, with no other\ntext.",
+            "role": "system"
+          },
+          {
+            "content": "Goal: \uc8fc\ud669\uc0c9 \ud050\ube0c\ub97c \uc9d1\uc5b4 5 cm \ub4e4\uc5b4 \uc62c\ub9b0 \ucc44 2\ucd08 \uc774\uc0c1 \uc720\uc9c0\ud55c \ub4a4, base \uc88c\ud45c\uacc4 -y \ubc29\ud5a5\uc73c\ub85c 30 mm \uc62e\uaca8 \ub9e4\ud2b8 \uc704\uc5d0 \ub0b4\ub824\ub193\uace0 \uadf8\ub9ac\ud37c\ub97c \uc5f0 \ub2e4\uc74c, \ud314\uc744 5 cm \ub4e4\uc5b4 \uc62c\ub9ac\uace0 \ub05d\ub0b4\ub77c.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "Current observation.\nInstruction: \uc8fc\ud669\uc0c9 \ud050\ube0c\ub97c \uc9d1\uc5b4 5 cm \ub4e4\uc5b4 \uc62c\ub9b0 \ucc44 2\ucd08 \uc774\uc0c1 \uc720\uc9c0\ud55c \ub4a4, base \uc88c\ud45c\uacc4 -y \ubc29\ud5a5\uc73c\ub85c 30 mm \uc62e\uaca8 \ub9e4\ud2b8 \uc704\uc5d0 \ub0b4\ub824\ub193\uace0 \uadf8\ub9ac\ud37c\ub97c \uc5f0 \ub2e4\uc74c, \ud314\uc744 5 cm \ub4e4\uc5b4 \uc62c\ub9ac\uace0 \ub05d\ub0b4\ub77c.\nstate[joint_pos]: joint1=-0.0004 joint2=-94.4186 joint3=-109.1738 joint4=-66.4105 joint5=89.9756 joint6=-179.9769 gripper=100.0",
+                "type": "text"
+              },
+              {
+                "text": "camera 'top_mid':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              },
+              {
+                "text": "camera 'realsense':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": "import numpy as np\nres = segment(\"orange cube\")\nprint([(r['score'], r['box']) for r in res])\nm = res[0]['mask']\ndepth = obs[\"depth\"]; K = obs[\"intrinsics\"]; E = obs[\"extrinsics\"]\nv,u = np.nonzero(m & (depth>0))\nz = depth[v,u]\nx = (u-K[0,2])*z/K[0,0]; y=(v-K[1,2])*z/K[1,1]\nP = np.c_[x,y,z,np.ones_like(z)] @ E.T\nP = P[:,:3]\ntop = np.percentile(P[:,2],95)\nband = P[np.abs(P[:,2]-top)<0.008]\nc = (np.percentile(band,2,axis=0)+np.percentile(band,98,axis=0))/2\nprint(\"top\",top,\"center\",c, \"n\",len(band))\nprint(\"xy extent\", np.percentile(P,2,axis=0), np.percentile(P,98,axis=0))",
+            "role": "assistant"
+          },
+          {
+            "content": "[execution report truncated; tail follows]\n32.0282592773438, 356.9452819824219]), (0.01611328125, [370.51593017578125, 353.1487731933594, 380.5794982910156, 371.8131103515625]), (0.01611328125, [371.99835205078125, 326.2712097167969, 415.30572509765625, 358.6356506347656]), (0.01611328125, [156.75, -1.9155693054199219, 282.5414733886719, 107.61181640625]), (0.01611328125, [362.5933532714844, 306.1377258300781, 647.3721313476562, 455.92022705078125]), (0.01611328125, [370.8055419921875, 334.9183654785156, 380.0906066894531, 354.62347412109375]), (0.0155029296875, [372.47796630859375, 326.23468017578125, 383.820556640625, 339.9497985839844]), (0.0155029296875, [162.42250061035156, -2.6930058002471924, 184.39382934570312, 10.742243766784668]), (0.0155029296875, [353.68804931640625, 78.5443344116211, 640.865234375, 381.9583435058594]), (0.01507568359375, [369.99774169921875, 362.2460021972656, 386.49090576171875, 379.8814392089844]), (0.01507568359375, [369.5444030761719, 311.71246337890625, 659.5242309570312, 469.7109680175781]), (0.0146484375, [373.900146484375, 325.466064453125, 413.266357421875, 340.90765380859375]), (0.0146484375, [170.5919647216797, -3.921875, 200.67703247070312, 12.4498872756958]), (0.0146484375, [397.17584228515625, 358.07025146484375, 415.03759765625, 379.3189392089844]), (0.0146484375, [623.1282958984375, 80.24553680419922, 631.936279296875, 91.60372161865234]), (0.01422119140625, [-1.6135936975479126, 194.5664825439453, 19.06369400024414, 230.3644561767578]), (0.01422119140625, [373.55364990234375, 325.3285217285156, 413.101318359375, 341.1031188964844]), (0.01422119140625, [92.87372589111328, 274.71600341796875, 423.45257568359375, 467.2979736328125]), (0.01422119140625, [372.38629150390625, 326.39306640625, 383.7231140136719, 339.6850891113281]), (0.0137939453125, [65.08192443847656, 205.87527465820312, 589.5780029296875, 478.72283935546875]), (0.0137939453125, [622.5693969726562, 80.39613342285156, 632.3047485351562, 91.50215148925781]), (0.0137939453125, [150.85169982910156, 65.25395202636719, 434.06072998046875, 393.234375]), (0.0137939453125, [167.3077392578125, -5.717963695526123, 206.67938232421875, 20.67203712463379]), (0.0137939453125, [83.09228515625, 325.8656005859375, 412.446044921875, 459.8735046386719]), (0.0137939453125, [372.81964111328125, 325.74615478515625, 414.3081970214844, 348.4862976074219]), (0.0137939453125, [371.1809997558594, 361.4993591308594, 386.2658386230469, 380.1387939453125]), (0.0133056640625, [67.63642883300781, 213.03282165527344, 427.8963623046875, 465.3970947265625]), (0.0133056640625, [366.9140625, 341.9375305175781, 375.058837890625, 356.6033020019531]), (0.0133056640625, [115.05265808105469, 24.319467544555664, 607.2279052734375, 410.1468200683594]), (0.0133056640625, [374.4701843261719, 325.3121643066406, 413.53253173828125, 339.9074401855469]), (0.0133056640625, [368.9232177734375, 347.2984313964844, 377.0223693847656, 362.0716552734375]), (0.0133056640625, [153.21826171875, -6.380224227905273, 525.0938720703125, 198.31732177734375]), (0.012939453125, [373.8543395996094, 325.90850830078125, 414.69830322265625, 348.67242431640625]), (0.012939453125, [371.468994140625, 326.587646484375, 382.5842590332031, 338.9571838378906]), (0.0125732421875, [82.93634033203125, 321.1813049316406, 414.4097900390625, 459.1403503417969]), (0.0125732421875, [616.9771118164062, 113.92472076416016, 638.693603515625, 204.01583862304688]), (0.01214599609375, [363.33148193359375, 227.537353515625, 654.853759765625, 383.7856140136719]), (0.01214599609375, [87.33619689941406, 320.0844421386719, 414.5611267089844, 439.03912353515625]), (0.01214599609375, [-3.5947508811950684, 197.96597290039062, 22.78101348876953, 263.61260986328125]), (0.01214599609375, [156.3510284423828, 51.22837448120117, 497.37066650390625, 388.56280517578125]), (0.01214599609375, [371.08270263671875, 326.6455383300781, 380.661376953125, 339.9217834472656]), (0.01214599609375, [629.874755859375, 83.58780670166016, 637.7521362304688, 98.48602294921875]), (0.01214599609375, [110.79570770263672, 212.49578857421875, 422.65777587890625, 415.0452880859375]), (0.0118408203125, [630.503662109375, 84.63528442382812, 639.889892578125, 102.7074203491211]), (0.0118408203125, [626.8677978515625, 99.7658462524414, 637.1607666015625, 123.40819549560547]), (0.0118408203125, [91.06939697265625, 318.3486633300781, 419.2805480957031, 456.3555908203125]), (0.0118408203125, [144.11007690429688, 36.51591873168945, 321.99090576171875, 115.79316711425781]), (0.0118408203125, [622.3273315429688, 98.18690490722656, 633.0870361328125, 118.46802520751953]), (0.0118408203125, [372.1910400390625, 324.6246643066406, 388.28753662109375, 335.04901123046875]), (0.01141357421875, [372.7890319824219, 363.4864501953125, 413.8605041503906, 377.9421691894531]), (0.01104736328125, [365.6129150390625, 305.8893127441406, 659.0548706054688, 379.96923828125]), (0.01104736328125, [-4.726973533630371, 207.94993591308594, 28.971281051635742, 299.55633544921875]), (0.01104736328125, [619.9102172851562, 80.54878234863281, 630.40380859375, 95.86882781982422]), (0.01104736328125, [87.08235168457031, 320.5152893066406, 416.540771484375, 456.9119873046875]), (0.01080322265625, [372.0404052734375, 326.26947021484375, 415.31982421875, 381.9145812988281]), (0.01080322265625, [375.77325439453125, 78.28771209716797, 396.67572021484375, 94.81756591796875]), (0.01080322265625, [117.55794525146484, 139.91702270507812, 587.3413696289062, 417.0946960449219]), (0.01080322265625, [188.97850036621094, -5.081051349639893, 214.9287109375, 12.232094764709473]), (0.01043701171875, [112.60386657714844, -1.2547292709350586, 135.895263671875, 12.784468650817871]), (0.01043701171875, [400.67138671875, 328.9551086425781, 415.39178466796875, 353.2795715332031]), (0.01043701171875, [165.49667358398438, 321.1917724609375, 418.34814453125, 384.77032470703125]), (0.0101318359375, [74.58863830566406, 266.0079040527344, 426.0294189453125, 377.0566101074219]), (0.0101318359375, [101.66299438476562, 320.7774963378906, 414.93316650390625, 441.03228759765625]), (0.0101318359375, [376.412841796875, 324.8318786621094, 413.8894958496094, 338.0747375488281]), (0.0101318359375, [359.16986083984375, 309.7718505859375, 656.1260986328125, 468.9841613769531]), (0.0101318359375, [382.8122253417969, 325.51995849609375, 414.17431640625, 339.8435363769531]), (0.0101318359375, [98.48017883300781, -2.073218822479248, 125.67555236816406, 11.190563201904297]), (0.009765625, [82.31709289550781, -3.0834717750549316, 107.53739166259766, 10.091682434082031]), (0.009765625, [145.3037109375, -2.398286819458008, 163.8260498046875, 9.386222839355469]), (0.009521484375, [628.635009765625, 128.0306854248047, 639.9186401367188, 177.86842346191406]), (0.009521484375, [400.8758850097656, 335.6872253417969, 415.4938049316406, 364.46435546875]), (0.009521484375, [178.4115447998047, -5.84564733505249, 205.4715576171875, 7.554017066955566]), (0.009521484375, [167.0906982421875, 58.8990478515625, 542.7113037109375, 342.4091491699219]), (0.00921630859375, [91.79798126220703, 140.4004364013672, 428.634033203125, 341.6666564941406]), (0.00921630859375, [371.65045166015625, 325.6619873046875, 387.9598388671875, 339.9401550292969]), (0.00921630859375, [623.0991821289062, 121.79286193847656, 637.1964111328125, 157.9409942626953]), (0.00921630859375, [180.20068359375, -4.386716842651367, 215.501220703125, 25.764266967773438]), (0.00921630859375, [79.0760726928711, 1.906079649925232, 115.46038818359375, 21.83613395690918]), (0.00921630859375, [122.48875427246094, 311.78228759765625, 413.280029296875, 385.7867736816406]), (0.00921630859375, [626.3828125, 141.8336944580078, 640.01123046875, 183.19276428222656]), (0.0089111328125, [97.51750946044922, 44.52328109741211, 346.7644958496094, 329.33050537109375]), (0.0089111328125, [133.13668823242188, 322.4732971191406, 416.162109375, 387.5593566894531]), (0.0089111328125, [371.80511474609375, 325.0370788574219, 387.0074462890625, 337.2361755371094]), (0.0089111328125, [346.8708801269531, 77.7374267578125, 464.89373779296875, 117.26744842529297]), (0.0089111328125, [399.6145935058594, 330.43731689453125, 415.1939697265625, 356.1028137207031]), (0.0086669921875, [405.720947265625, 345.1663818359375, 416.66302490234375, 378.2528076171875]), (0.0086669921875, [401.1545104980469, 326.70550537109375, 415.3876953125, 346.5419616699219]), (0.0086669921875, [150.8430938720703, 12.478487014770508, 337.6863098144531, 205.29605102539062]), (0.0084228515625, [73.02816772460938, 226.1784210205078, 334.93780517578125, 404.3958435058594]), (0.0084228515625, [70.04853057861328, 239.73953247070312, 388.71441650390625, 423.1581726074219]), (0.0081787109375, [208.92471313476562, -2.7015976905822754, 237.5684356689453, 25.921770095825195]), (0.00787353515625, [94.24373626708984, 209.9033203125, 361.1212158203125, 372.8282775878906]), (0.00787353515625, [625.7671508789062, 81.07691192626953, 639.1907348632812, 101.3048324584961]), (0.007659912109375, [3.9391493797302246, -3.949230909347534, 31.83913230895996, 19.13260841369629]), (0.007659912109375, [64.46414184570312, 121.99803924560547, 111.77700805664062, 180.36083984375]), (0.007659912109375, [58.33842849731445, -4.430784702301025, 88.9450454711914, 8.976981163024902]), (0.007415771484375, [113.18624877929688, 330.56011962890625, 151.73419189453125, 368.97320556640625]), (0.007415771484375, [377.6025695800781, 75.60645294189453, 405.3411560058594, 103.37384033203125]), (0.007415771484375, [222.5181884765625, 323.6434631347656, 401.7995910644531, 383.2960205078125]), (0.007171630859375, [123.03900146484375, 283.62664794921875, 156.18348693847656, 308.8128662109375]), (0.007171630859375, [1.112074851989746, 66.17477416992188, 44.57981491088867, 107.0050048828125]), (0.007171630859375, [235.4371795654297, 75.59561157226562, 301.84405517578125, 112.50820922851562]), (0.007171630859375, [196.6292724609375, -6.476857662200928, 225.22604370117188, 10.011198043823242]), (0.006988525390625, [521.6088256835938, 309.15545654296875, 611.3919677734375, 388.0811767578125]), (0.006988525390625, [404.4398193359375, 74.41725158691406, 476.80950927734375, 109.74254608154297]), (0.006988525390625, [168.887451171875, 92.03777313232422, 204.66464233398438, 138.904052734375]), (0.006744384765625, [192.62022399902344, 195.1998748779297, 435.6591796875, 382.8272399902344]), (0.006744384765625, [372.4335021972656, 324.53546142578125, 398.8819580078125, 339.3360290527344]), (0.006561279296875, [45.73926544189453, 330.389404296875, 83.73527526855469, 366.07977294921875]), (0.006561279296875, [93.36228942871094, 300.35809326171875, 125.47547912597656, 326.1945495605469]), (0.006561279296875, [85.34907531738281, 262.9051208496094, 121.50103759765625, 289.92071533203125]), (0.00634765625, [122.71318054199219, 119.63426971435547, 207.0210418701172, 224.4381866455078]), (0.00634765625, [607.6253662109375, 118.19283294677734, 630.6635131835938, 143.94915771484375]), (0.00616455078125, [628.0361328125, 88.0374755859375, 642.9813232421875, 115.01192474365234]), (0.0059814453125, [301.017578125, 69.48869323730469, 353.1781311035156, 118.0928955078125]), (0.00579833984375, [212.3114776611328, 282.88177490234375, 242.01858520507812, 312.41937255859375]), (0.00579833984375, [254.22647094726562, 179.40931701660156, 300.4940185546875, 213.8817138671875]), (0.00579833984375, [408.5841064453125, 372.2167663574219, 426.3015441894531, 390.2913818359375]), (0.005615234375, [181.0450439453125, 327.8524475097656, 224.124267578125, 369.9852600097656]), (0.005615234375, [415.6401062011719, 303.55279541015625, 562.2442016601562, 382.2071228027344]), (0.005615234375, [422.82061767578125, -14.494958877563477, 509.3011169433594, 41.186954498291016]), (0.005615234375, [305.2386474609375, 52.08706283569336, 342.35687255859375, 101.01693725585938]), (0.00543212890625, [387.94964599609375, 45.48667526245117, 433.5668640136719, 103.56098937988281]), (0.00543212890625, [620.759033203125, 7.141594409942627, 636.7531127929688, 41.52450942993164]), (0.00543212890625, [25.36301612854004, 264.3060607910156, 212.8399658203125, 353.1829833984375]), (0.005279541015625, [341.5069274902344, 257.34100341796875, 628.6113891601562, 371.775390625]), (0.005279541015625, [103.8340835571289, 310.31732177734375, 316.151611328125, 372.1927490234375]), (0.005279541015625, [200.68350219726562, 321.68402099609375, 360.090087890625, 378.613037109375]), (0.005096435546875, [341.1495361328125, 190.3118438720703, 378.8909912109375, 220.43260192871094]), (0.005096435546875, [170.93930053710938, 344.45367431640625, 232.6850128173828, 400.56103515625]), (0.005096435546875, [213.75894165039062, 320.6344299316406, 249.76904296875, 354.5018005371094]), (0.00494384765625, [227.35858154296875, 22.911670684814453, 288.569580078125, 70.48253631591797]), (0.00494384765625, [379.01068115234375, 110.37313079833984, 423.09698486328125, 176.1953125]), (0.00482177734375, [369.1574401855469, 319.60955810546875, 385.27606201171875, 335.2061462402344]), (0.00482177734375, [350.71478271484375, 226.94859313964844, 385.08856201171875, 251.6443634033203]), (0.00482177734375, [108.9976806640625, 300.14117431640625, 221.1412353515625, 362.6006164550781]), (0.004669189453125, [625.7860717773438, 29.70301055908203, 641.362548828125, 76.17337036132812]), (0.0045166015625, [168.77427673339844, 270.6031799316406, 252.5736846923828, 326.1886901855469]), (0.004364013671875, [245.3004150390625, 320.39593505859375, 303.31121826171875, 357.78887939453125]), (0.004241943359375, [250.17266845703125, 318.3839416503906, 288.1343994140625, 349.2637634277344]), (0.004241943359375, [602.7369995117188, 53.215858459472656, 630.8007202148438, 85.07261657714844]), (0.004241943359375, [342.1298828125, 219.88316345214844, 370.79742431640625, 247.68833923339844]), (0.004119873046875, [370.6143798828125, 330.99627685546875, 399.7779846191406, 372.07110595703125]), (0.004119873046875, [290.2759094238281, -8.66159439086914, 322.686279296875, 14.847612380981445]), (0.00384521484375, [401.94610595703125, 58.01115417480469, 454.15838623046875, 96.47607421875]), (0.00384521484375, [184.11166381835938, -7.353275299072266, 229.42889404296875, 11.552010536193848]), (0.0037384033203125, [231.411865234375, 323.3683166503906, 283.4793701171875, 363.4043884277344]), (0.0037384033203125, [556.5637817382812, 91.71952056884766, 581.9401245117188, 133.25299072265625]), (0.003631591796875, [425.03070068359375, 115.88370513916016, 458.2739562988281, 180.22352600097656]), (0.00341796875, [296.9851379394531, 172.6756134033203, 351.38983154296875, 213.48162841796875]), (0.0032958984375, [263.6495056152344, 315.10791015625, 309.7216491699219, 350.47369384765625]), (0.003204345703125, [145.7796630859375, 331.6231994628906, 261.2009582519531, 384.98138427734375]), (0.003204345703125, [377.3900146484375, 212.0449676513672, 418.3487243652344, 249.6525421142578]), (0.00311279296875, [405.45391845703125, 223.65338134765625, 431.35302734375, 252.7042236328125]), (0.00311279296875, [251.25503540039062, 342.5216369628906, 303.5256652832031, 380.4547424316406]), (0.0029296875, [308.6092834472656, 43.57286071777344, 365.60382080078125, 94.66282653808594]), (0.0027313232421875, [401.3576965332031, 218.38526916503906, 433.5263366699219, 250.90725708007812]), (0.0025787353515625, [170.00650024414062, 326.8963623046875, 230.3226318359375, 363.7576599121094]), (0.002349853515625, [374.7581787109375, 161.67933654785156, 418.7826232910156, 200.67431640625]), (0.002349853515625, [289.7046203613281, 203.49224853515625, 318.22064208984375, 237.89573669433594]), (0.0022735595703125, [173.2285919189453, 351.7326965332031, 228.9506378173828, 383.4588623046875])]\ntop 0.029437072356872457 center [ 0.52568578 -0.1655515   0.02631987] n 1021\nxy extent [ 0.50512779 -0.18833309 -0.00307753] [ 0.54539166 -0.12506948  0.03016031]\n\n```\nstderr:\n```text\n\n```\nRespond with FINISH, GIVE_UP, or REGENERATE followed by Python.",
+            "role": "user"
+          },
+          {
+            "content": "import numpy as np\nq = np.array([0.0001, 0.7073, 0.7070, -0.0002])\ncx, cy = float(c[0]), float(c[1])\ngz = -0.010  # TCP z: fingertips ~10 mm above mat-level -> mid cube\nopen_gripper()\nfor z in [0.10, 0.06, 0.03, 0.01, gz]:\n    move_to_joints(solve_ik(np.array([cx, cy, z]), q))\nclose_gripper()\nfor z in [0.0, 0.015, 0.03, gz+0.05]:\n    move_to_joints(solve_ik(np.array([cx, cy, z]), q))\nprint(\"target\", cx, cy, gz)",
+            "role": "assistant"
+          },
+          {
+            "content": "Executed code:\n```python\nimport numpy as np\nq = np.array([0.0001, 0.7073, 0.7070, -0.0002])\ncx, cy = float(c[0]), float(c[1])\ngz = -0.010  # TCP z: fingertips ~10 mm above mat-level -> mid cube\nopen_gripper()\nfor z in [0.10, 0.06, 0.03, 0.01, gz]:\n    move_to_joints(solve_ik(np.array([cx, cy, z]), q))\nclose_gripper()\nfor z in [0.0, 0.015, 0.03, gz+0.05]:\n    move_to_joints(solve_ik(np.array([cx, cy, z]), q))\nprint(\"target\", cx, cy, gz)\n```\nstdout:\n```text\ntarget 0.5256857839102691 -0.16555149750108833 -0.01\n\n```\nstderr:\n```text\n\n```\nRespond with FINISH, GIVE_UP, or REGENERATE followed by Python.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "Current observation.\nstate[joint_pos]: joint1=-3.4707 joint2=-107.911 joint3=-111.1944 joint4=-50.9049 joint5=89.9743 joint6=-183.4469 gripper=76.8293",
+                "type": "text"
+              },
+              {
+                "text": "camera 'top_mid':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              },
+              {
+                "text": "camera 'realsense':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": "# Cube is held at 5 cm lift (gripper ~77 = holding). Hold, move -30 mm in y, place, open, lift 5 cm.\nimport time\nprint(obs.get(\"motion_report\"))\nhz = gz + 0.05\nj_hold = solve_ik(np.array([cx, cy, hz]), q)\nfor _ in range(6):\n    move_to_joints(j_hold)  # re-assert hold position\nfor dy in [0.01, 0.02, 0.03]:\n    move_to_joints(solve_ik(np.array([cx, cy - dy, hz]), q))\nny = cy - 0.03\nfor z in [0.02, 0.005, gz + 0.002]:\n    move_to_joints(solve_ik(np.array([cx, ny, z]), q))\nopen_gripper()\nfor z in [0.0, 0.015, 0.03, gz + 0.002 + 0.05]:\n    move_to_joints(solve_ik(np.array([cx, ny, z]), q))",
+            "role": "assistant"
+          },
+          {
+            "content": "Executed code:\n```python\n# Cube is held at 5 cm lift (gripper ~77 = holding). Hold, move -30 mm in y, place, open, lift 5 cm.\nimport time\nprint(obs.get(\"motion_report\"))\nhz = gz + 0.05\nj_hold = solve_ik(np.array([cx, cy, hz]), q)\nfor _ in range(6):\n    move_to_joints(j_hold)  # re-assert hold position\nfor dy in [0.01, 0.02, 0.03]:\n    move_to_joints(solve_ik(np.array([cx, cy - dy, hz]), q))\nny = cy - 0.03\nfor z in [0.02, 0.005, gz + 0.002]:\n    move_to_joints(solve_ik(np.array([cx, ny, z]), q))\nopen_gripper()\nfor z in [0.0, 0.015, 0.03, gz + 0.002 + 0.05]:\n    move_to_joints(solve_ik(np.array([cx, ny, z]), q))\n```\nstdout:\n```text\nNone\n\n```\nstderr:\n```text\n\n```\nRespond with FINISH, GIVE_UP, or REGENERATE followed by Python.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "Current observation.\nstate[joint_pos]: joint1=-6.6434 joint2=-108.8592 joint3=-109.4624 joint4=-51.6875 joint5=89.976 joint6=-186.6181 gripper=100.0",
+                "type": "text"
+              },
+              {
+                "text": "camera 'top_mid':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              },
+              {
+                "text": "camera 'realsense':",
+                "type": "text"
+              },
+              {
+                "text": "[image omitted: streamed camera frame]",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": "FINISH",
+            "role": "assistant"
+          }
+        ]
+      ],
+      "record_dirs": [
+        "records/20261218_041452_0bec03d7/scene-0-e0"
+      ],
+      "record_ids": [
+        "7ea3144cc93845969215161a9bf212f1"
+      ],
+      "reduced": {
+        "operator": 1.0
+      },
+      "rubrics": [
+        {
+          "kind": "capability",
+          "metadata": {},
+          "name": "operator",
+          "rescored_by": "operator",
+          "scorer": "operator",
+          "text": ""
+        }
+      ],
+      "scene_id": "scene-0",
+      "scene_metadata": {},
+      "status": "success",
+      "termination_details": [
+        null
+      ],
+      "termination_reasons": [
+        "done"
+      ],
+      "trial_metadata": [
+        {
+          "actions": "actions/20261218_041452_0bec03d7/scene-0-e0.jsonl",
+          "llm_usage": {
+            "input_tokens": 41007,
+            "llm_calls": 4,
+            "output_tokens": 2158,
+            "total_tokens": 43165
+          }
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "completed_at": "2026-12-18T04:15:34.032107+00:00",
+    "duration_s": 41.59738242253661,
+    "frames_dir": "/tmp/ur7e_capx_c3_logs/trial08_041451/frames/20261218_041452_0bec03d7",
+    "mean_inference_latency_s": 8.480482365004718,
+    "records_dir": "/tmp/ur7e_capx_c3_logs/trial08_041451/records/20261218_041452_0bec03d7",
+    "started_at": "2026-12-18T04:14:52.434731+00:00",
+    "total_steps": 170
+  },
+  "status": "success",
+  "version": 3
+}

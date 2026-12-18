@@ -1,0 +1,433 @@
+### system
+
+```text
+You generate Python code to directly solve a robot manipulation task.
+Write raw Python with no Markdown fences. Helpers are already bound. Import
+numpy explicitly when you need it. Variables persist across turns in this
+trial. Perception within a turn uses the initial observation; queued motions
+execute after your code returns, and you verify their effect next turn.
+
+After each execution you receive the code, stdout, and stderr. Respond with
+FINISH when the goal is complete, GIVE_UP when it cannot be completed, or
+REGENERATE followed by corrected Python. You may also return raw corrected
+Python directly. You have 30 LLM calls for the whole trial.
+
+Embodiment: ur7e_capx
+Action profile: joint_pos with 6 arm joints ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6'], gripper dim 6 (high=open, low=closed), control_hz=20
+
+Helpers available in the persistent namespace:
+
+segment(text: str) -> list[dict]
+    Segment the configured camera with SAM3. Each result has a boolean `mask`,
+    `box`, `score`, and `label`.
+plan_grasp(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]
+    Return (K, 4, 4) grasp poses in the camera frame and (K,) scores. K may be
+    zero. Use `obs["extrinsics"] @ pose` to transform a pose into the
+    robot-base frame. World and robot base are treated as the same frame.
+solve_ik(position: np.ndarray, quaternion_wxyz: np.ndarray) -> np.ndarray
+    Return the arm-joint vector expected by move_to_joints.
+move_to_joints(joints: np.ndarray) -> None
+    Queue a speed-limited arm move while holding the gripper.
+open_gripper() / close_gripper() -> None
+    Queue a speed-limited gripper ramp while holding the arm.
+
+`obs` is the current turn's dict with `images`, `state`, and every
+observation.extra entry. Depth (`depth`), intrinsics (`intrinsics`),
+and extrinsics (`extrinsics`) may be provided by the embodiment as
+arrays or zero-argument callables; `obs[...]` access and the helper functions
+resolve callable values automatically.
+
+
+Embodiment notes:
+UR7e 6-axis arm with a Robotiq Hand-E gripper, mounted on a table.
+Joints, base to tool: joint1 base (positive = counter-clockwise seen
+from above), joint2 shoulder, joint3 elbow, joint4 wrist 1, joint5
+wrist 2, joint6 wrist 3 (tool roll). Angles are absolute degrees; the
+state `joint_pos` is [joint1..joint6, gripper].
+Gripper: 0 = closed, 100 = fully open (about 50 mm stroke).
+Home pose: 0.0, -94.4, -109.2, -66.4, 90.0, -180.0. Each joint may move +/-45 deg from home.
+Workspace: the TCP must stay inside x 0.40..0.65, y -0.25..0.05, z -0.027..0.30 m in the base frame; elbow and wrists stay above z 0.10 m. Moves that leave it are refused before they start. The TCP is 20 mm beyond the Hand-E fingertips, so with the tool pointing down the fingertips are 20 mm above the TCP: to put them at height h, send TCP z = h - 0.020. The mat top is at about z -0.012 m; at the floor the fingertips are about 5 mm above it.
+At home the TCP is near x 0.49, y -0.13, z 0.15 m.
+Cameras: top_mid is a fixed ceiling camera looking down at the table, and `realsense` is a fixed RealSense depth camera; none is on the wrist.
+Depth: `segment()` uses the `realsense` image; `obs["depth"]` is its
+depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
+its 3x3 camera matrix. `obs["extrinsics"]` is the 4x4 camera-to-base transform (points in the camera frame, metres, to the base frame); in a check, points it mapped were 4.0 mm from the arm's own position on average and at most 4.8 mm. Look with the arm near home: with the
+TCP at the camera end of the box (y below about -0.20) the arm
+hides the middle of the image.
+IK: `solve_ik(position, quaternion_wxyz)` takes the TCP position in the
+base frame, metres, and returns six joint angles in degrees for
+`move_to_joints`, choosing the solution nearest the previous answer (home
+at the start). A target outside the joint range or the workspace raises
+ConnectionError whose text holds `UR7e IK:` and the reason: the server
+is running, the target is refused.
+Grasping: at home the tool points straight down with quaternion_wxyz [0.0001, 0.7073, 0.7070, -0.0002] (TCP x along base +y, y along base +x, z along base -z); a turn about the base z axis keeps it pointing down. The Hand-E fingers close along the TCP x axis. `plan_grasp` poses are for a Franka hand: the point between its fingertips is 0.1034 m along the pose's z (approach) axis from its origin, and its fingers close along the pose's x axis. Fully open, the Hand-E fingers are about 49 mm apart, so an object 40 mm wide leaves about 5 mm on each side along the closing axis, and a finger lands on the object when the aim is off by more. The RealSense looks along base +y at a slant, so the points near an object's top include the top of the face toward the camera. Take the 95th percentile of the object's point heights as its top and keep the points within 8 mm of it; a narrower band, or one measured from the highest point, holds only the part of the top nearest the camera. In a check the median of that band sat up to 6 mm toward the camera (base -y), while the midpoint between its 2nd and 98th percentiles along each base axis was within 3 mm of where the closed fingers then centred the object.
+Motion: `move_to_joints` moves all six joints together in a straight line
+in joint space at up to about 8 deg/s, so the tool tip curves slightly
+(about 1 mm over a 5 cm move); split long or straight-line moves into
+steps of 1-2 cm.
+Stops: a collision or excess force puts the controller in a protective
+stop; the arm then ignores commands. The state text does not show it:
+when a move did not arrive, print `obs.get("motion_report")`, which is
+None until a stop and then holds `lines` saying whether the controller is
+still stopped (its advice about `move_joints` is for another agent;
+`move_to_joints` always sets all six joints).
+Tracking: after the last target a turn queued, the arm is held there
+until every joint is within 0.02 deg of it (at most 3 s), so the state
+at the start of the next turn is the settled pose.
+Replies: write plain Python only; there are no tools, so never wrap the
+code in tool-call markup such as `<invoke>` or `<parameter>`, which fails
+as a SyntaxError. Put any explanation in `#` comments: a sentence of
+prose before the code also fails as a SyntaxError, and so does writing
+the next turn's report yourself; reply with one program and wait for its
+result. To stop, reply with FINISH or GIVE_UP alone, with no other
+text.
+```
+
+### user
+
+```text
+Goal: 주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 -y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.
+```
+
+### user
+
+```text
+Current observation.
+Instruction: 주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 -y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.
+state[joint_pos]: joint1=0.0003 joint2=-94.4184 joint3=-109.1727 joint4=-66.4096 joint5=89.9766 joint6=-179.9763 gripper=100.0
+camera 'top_mid':
+[image omitted: streamed camera frame]
+camera 'realsense':
+[image omitted: streamed camera frame]
+```
+
+## Turn 1: model
+
+```text
+import numpy as np
+res = segment("orange cube")
+for r in res: print(r["label"], r["score"], r["box"])
+m = max(res, key=lambda r: r["score"])["mask"]
+depth = obs["depth"]; K = obs["intrinsics"]; E = obs["extrinsics"]
+v,u = np.nonzero(m & (depth>0))
+z = depth[v,u]
+x = (u-K[0,2])*z/K[0,0]; y=(v-K[1,2])*z/K[1,1]
+P = (E @ np.vstack([x,y,z,np.ones_like(z)]))[:3].T
+top = np.percentile(P[:,2],95)
+B = P[P[:,2]>top-0.008]
+c = np.array([(np.percentile(B[:,i],2)+np.percentile(B[:,i],98))/2 for i in range(3)])
+print("top",top,"center",c, "n",len(B))
+print("xy extent", np.percentile(P[:,0],[2,98]), np.percentile(P[:,1],[2,98]))
+```
+
+### user
+
+```text
+[execution report truncated; tail follows]
+189453125 [119.44261169433594, 292.9144287109375, 426.770263671875, 473.62188720703125]
+orange cube 0.0150146484375 [105.25337219238281, 76.40091705322266, 457.46051025390625, 446.77447509765625]
+orange cube 0.0150146484375 [360.0101013183594, 76.57852935791016, 617.0518188476562, 370.5079650878906]
+orange cube 0.0150146484375 [510.5639953613281, -1.9495792388916016, 545.7312622070312, 8.137845039367676]
+orange cube 0.01458740234375 [-3.968309164047241, 201.68838500976562, 39.522178649902344, 295.0491027832031]
+orange cube 0.01458740234375 [517.083740234375, -1.582523226737976, 547.3204956054688, 7.73560905456543]
+orange cube 0.01458740234375 [374.4792175292969, 324.9297180175781, 383.47467041015625, 341.5566101074219]
+orange cube 0.01458740234375 [149.81101989746094, 39.041778564453125, 549.5376586914062, 383.1932373046875]
+orange cube 0.01416015625 [131.2714385986328, 66.64073181152344, 530.4699096679688, 423.1649169921875]
+orange cube 0.01324462890625 [101.213623046875, 134.07652282714844, 446.30645751953125, 475.5877380371094]
+orange cube 0.01324462890625 [377.2330017089844, 315.6609802246094, 416.61273193359375, 329.5968017578125]
+orange cube 0.01324462890625 [373.92742919921875, 352.5974426269531, 399.281494140625, 369.96942138671875]
+orange cube 0.01324462890625 [476.2229919433594, -2.48781156539917, 503.67791748046875, 6.8151702880859375]
+orange cube 0.01324462890625 [1.1393797397613525, 197.3099822998047, 31.68627166748047, 259.06854248046875]
+orange cube 0.01324462890625 [349.2052917480469, 227.62928771972656, 379.783203125, 250.9345703125]
+orange cube 0.01324462890625 [384.624267578125, 297.30694580078125, 663.5501098632812, 456.0682678222656]
+orange cube 0.01287841796875 [-3.129509687423706, 196.60281372070312, 30.120033264160156, 281.3316345214844]
+orange cube 0.01287841796875 [512.1883544921875, -2.529249429702759, 547.83740234375, 8.391648292541504]
+orange cube 0.01287841796875 [546.1727294921875, 77.41043853759766, 632.6209106445312, 366.03228759765625]
+orange cube 0.01287841796875 [355.55364990234375, 76.37556457519531, 594.7846069335938, 370.677001953125]
+orange cube 0.01251220703125 [4.960598945617676, 182.654541015625, 47.20418930053711, 253.79153442382812]
+orange cube 0.01251220703125 [363.9865417480469, 297.9459228515625, 632.6075439453125, 480.8006286621094]
+orange cube 0.01251220703125 [370.1520080566406, 283.8746032714844, 643.8784790039062, 370.8646545410156]
+orange cube 0.01251220703125 [5.895901679992676, 201.01943969726562, 36.147037506103516, 261.2061767578125]
+orange cube 0.01251220703125 [377.3022766113281, 315.750732421875, 416.5799255371094, 329.5764465332031]
+orange cube 0.01214599609375 [520.2664794921875, -0.9853562116622925, 544.0953369140625, 5.2713470458984375]
+orange cube 0.01214599609375 [116.61701965332031, 304.5003356933594, 422.0152587890625, 471.2701110839844]
+orange cube 0.01177978515625 [377.55517578125, 316.48211669921875, 418.5054931640625, 337.2844543457031]
+orange cube 0.01177978515625 [313.6051025390625, 70.2153091430664, 330.0411376953125, 92.54712677001953]
+orange cube 0.01177978515625 [314.0109558105469, 70.66622924804688, 335.7418518066406, 94.62399291992188]
+orange cube 0.01177978515625 [377.25244140625, 315.90478515625, 414.84765625, 329.98004150390625]
+orange cube 0.0113525390625 [96.60614013671875, 311.5590515136719, 419.76409912109375, 454.7475891113281]
+orange cube 0.0113525390625 [494.82720947265625, -2.118985176086426, 519.6761474609375, 7.501932144165039]
+orange cube 0.0113525390625 [141.0074005126953, -12.51917839050293, 560.41015625, 358.67828369140625]
+orange cube 0.0113525390625 [78.01658630371094, 309.0997314453125, 423.80133056640625, 467.8005065917969]
+orange cube 0.0113525390625 [111.350830078125, 286.2207946777344, 420.7833251953125, 411.5389404296875]
+orange cube 0.01104736328125 [348.54437255859375, 228.7018280029297, 379.65460205078125, 250.72048950195312]
+orange cube 0.01104736328125 [375.9569091796875, 316.56048583984375, 385.07647705078125, 328.62701416015625]
+orange cube 0.01104736328125 [376.7435302734375, 316.35205078125, 416.83831787109375, 335.7952880859375]
+orange cube 0.01104736328125 [374.63861083984375, 346.00732421875, 386.87994384765625, 368.3953552246094]
+orange cube 0.01104736328125 [376.73748779296875, 317.5078430175781, 387.34271240234375, 329.245849609375]
+orange cube 0.0107421875 [-2.2840702533721924, 219.2130126953125, 25.85186004638672, 286.34881591796875]
+orange cube 0.0103759765625 [93.22486877441406, 306.782470703125, 419.28826904296875, 423.9549560546875]
+orange cube 0.0103759765625 [166.28114318847656, 23.019140243530273, 299.4208679199219, 96.5320816040039]
+orange cube 0.0103759765625 [376.5782470703125, 314.9333190917969, 391.41827392578125, 325.1823425292969]
+orange cube 0.0103759765625 [200.02987670898438, 49.00065612792969, 246.99969482421875, 80.32333374023438]
+orange cube 0.0103759765625 [9.17497444152832, 2.188237190246582, 55.128143310546875, 38.791725158691406]
+orange cube 0.0103759765625 [119.89334106445312, 307.39398193359375, 422.29193115234375, 439.98883056640625]
+orange cube 0.01007080078125 [408.4248352050781, 317.9122314453125, 419.9095153808594, 337.8311767578125]
+orange cube 0.01007080078125 [349.5925598144531, 86.64775848388672, 391.4410705566406, 124.32733917236328]
+orange cube 0.009765625 [624.2457885742188, 107.8940658569336, 636.802734375, 137.9487762451172]
+orange cube 0.009765625 [75.48347473144531, 307.52508544921875, 426.11090087890625, 384.5579528808594]
+orange cube 0.009765625 [627.3870849609375, 88.21177673339844, 635.3260498046875, 102.6401596069336]
+orange cube 0.009765625 [391.88128662109375, 316.5451965332031, 418.7304382324219, 333.63623046875]
+orange cube 0.00946044921875 [184.2383575439453, 35.07552719116211, 278.1092834472656, 84.52915954589844]
+orange cube 0.00946044921875 [166.90142822265625, 64.58409881591797, 531.3963012695312, 267.7364501953125]
+orange cube 0.00946044921875 [628.33544921875, 118.67134094238281, 640.0463256835938, 151.53753662109375]
+orange cube 0.0091552734375 [617.2728881835938, 123.73646545410156, 640.6646118164062, 199.6131134033203]
+orange cube 0.0091552734375 [377.1713562011719, 315.78533935546875, 412.9674072265625, 328.6327209472656]
+orange cube 0.0091552734375 [189.52236938476562, 312.3305358886719, 425.05047607421875, 372.4888610839844]
+orange cube 0.0091552734375 [379.2480773925781, 315.5478820800781, 417.244140625, 327.9248352050781]
+orange cube 0.0091552734375 [99.16238403320312, 311.3907470703125, 424.44830322265625, 457.1479187011719]
+orange cube 0.0091552734375 [544.8726806640625, -2.811807632446289, 569.8700561523438, 9.801648139953613]
+orange cube 0.0091552734375 [124.22740173339844, 308.16162109375, 417.61590576171875, 370.5887756347656]
+orange cube 0.0091552734375 [376.2619323730469, 316.5123596191406, 389.9309997558594, 329.93902587890625]
+orange cube 0.0089111328125 [92.80699157714844, 134.44911193847656, 436.04339599609375, 341.0556335449219]
+orange cube 0.0086669921875 [632.8037109375, 78.50309753417969, 641.9475708007812, 99.1923828125]
+orange cube 0.0086669921875 [47.96236038208008, 11.780476570129395, 100.14685821533203, 51.775325775146484]
+orange cube 0.0086669921875 [411.36383056640625, 335.72552490234375, 421.9697570800781, 365.61102294921875]
+orange cube 0.0086669921875 [374.336181640625, 320.4225769042969, 390.5792236328125, 336.5068664550781]
+orange cube 0.0086669921875 [406.306884765625, 316.05975341796875, 420.8907775878906, 329.78057861328125]
+orange cube 0.00836181640625 [110.5562973022461, 311.0409851074219, 418.0895690917969, 428.98388671875]
+orange cube 0.00836181640625 [370.6636047363281, 329.37152099609375, 381.3334655761719, 347.18408203125]
+orange cube 0.00836181640625 [158.42413330078125, 313.7607421875, 427.65374755859375, 373.53265380859375]
+orange cube 0.00811767578125 [188.22964477539062, 101.38137817382812, 210.02365112304688, 132.46844482421875]
+orange cube 0.00811767578125 [93.58319091796875, 88.29454040527344, 119.41498565673828, 118.89901733398438]
+orange cube 0.00811767578125 [133.68133544921875, 201.99337768554688, 441.89501953125, 348.2384948730469]
+orange cube 0.00811767578125 [265.2491455078125, 48.43898010253906, 304.1186218261719, 84.79545593261719]
+orange cube 0.00787353515625 [403.8314514160156, 318.82989501953125, 421.0052185058594, 337.1877746582031]
+orange cube 0.00787353515625 [625.3909301757812, 111.24724578857422, 639.298095703125, 160.17239379882812]
+orange cube 0.00787353515625 [407.99310302734375, 334.97039794921875, 420.75592041015625, 355.0465393066406]
+orange cube 0.00787353515625 [80.77503204345703, 126.6214828491211, 114.41835021972656, 176.4458465576172]
+orange cube 0.00787353515625 [348.6512451171875, 222.44821166992188, 378.28173828125, 249.76123046875]
+orange cube 0.00787353515625 [451.2609558105469, -1.7724287509918213, 580.4176025390625, 41.07756042480469]
+orange cube 0.00762939453125 [374.12652587890625, 316.6492614746094, 389.1558837890625, 329.64849853515625]
+orange cube 0.00762939453125 [377.16510009765625, 315.0578308105469, 396.6527099609375, 326.5958557128906]
+orange cube 0.00762939453125 [370.20501708984375, 317.20526123046875, 379.78460693359375, 332.7172546386719]
+orange cube 0.00738525390625 [120.16032409667969, 322.2970886230469, 156.79098510742188, 357.0221862792969]
+orange cube 0.00738525390625 [211.7706298828125, 313.798095703125, 414.17279052734375, 372.48980712890625]
+orange cube 0.00738525390625 [258.4608154296875, 46.93412780761719, 283.3472595214844, 82.06066131591797]
+orange cube 0.00714111328125 [63.26011657714844, -8.501242637634277, 105.18873596191406, 25.935348510742188]
+orange cube 0.00714111328125 [365.12860107421875, 341.4747619628906, 375.747802734375, 359.11578369140625]
+orange cube 0.00714111328125 [403.4996032714844, 338.3229064941406, 420.70367431640625, 354.87823486328125]
+orange cube 0.0069580078125 [372.8341369628906, 311.5372314453125, 384.2821960449219, 323.9831237792969]
+orange cube 0.0069580078125 [125.92741394042969, 280.1158142089844, 156.81546020507812, 304.29608154296875]
+orange cube 0.0069580078125 [221.09219360351562, 66.0611343383789, 265.9559326171875, 92.49054718017578]
+orange cube 0.0069580078125 [331.2330627441406, 76.48987579345703, 370.9321594238281, 113.7624282836914]
+orange cube 0.0069580078125 [617.849365234375, 119.75376892089844, 636.8533325195312, 152.15176391601562]
+orange cube 0.0067138671875 [-1.9846069812774658, 251.41995239257812, 41.19451904296875, 331.7053527832031]
+orange cube 0.0067138671875 [99.90496826171875, 259.70538330078125, 130.68988037109375, 283.6004638671875]
+orange cube 0.00653076171875 [44.265419006347656, 317.1411437988281, 81.20227813720703, 356.4892272949219]
+orange cube 0.00653076171875 [619.2968139648438, 102.07671356201172, 637.3636474609375, 123.25228118896484]
+orange cube 0.00653076171875 [255.56979370117188, 80.46326446533203, 305.4390869140625, 116.96208190917969]
+orange cube 0.00653076171875 [629.3151245117188, 84.47834014892578, 638.9452514648438, 101.06195831298828]
+orange cube 0.006317138671875 [319.3952941894531, 171.47756958007812, 367.11724853515625, 213.68063354492188]
+orange cube 0.006317138671875 [504.19122314453125, 301.83819580078125, 613.0333251953125, 389.6289367675781]
+orange cube 0.006317138671875 [349.5018310546875, 205.67608642578125, 387.6224060058594, 237.742431640625]
+orange cube 0.006317138671875 [93.3468017578125, 241.7233123779297, 259.060302734375, 375.62811279296875]
+orange cube 0.006317138671875 [401.16668701171875, 364.34381103515625, 418.882080078125, 379.6335144042969]
+orange cube 0.006134033203125 [163.64739990234375, 21.062286376953125, 221.78201293945312, 71.67404174804688]
+orange cube 0.006134033203125 [253.9508819580078, 164.67669677734375, 299.67645263671875, 203.49951171875]
+orange cube 0.006134033203125 [359.4651794433594, 85.19662475585938, 409.06793212890625, 134.88650512695312]
+orange cube 0.005950927734375 [581.2200927734375, 86.85845947265625, 600.4413452148438, 103.57418823242188]
+orange cube 0.005767822265625 [114.82505798339844, 254.69667053222656, 329.3228454589844, 350.39593505859375]
+orange cube 0.005767822265625 [352.51123046875, 179.4488525390625, 404.59320068359375, 221.45115661621094]
+orange cube 0.005584716796875 [310.9072265625, 176.91610717773438, 347.22894287109375, 211.96328735351562]
+orange cube 0.005584716796875 [410.73052978515625, 293.8595275878906, 588.3348388671875, 384.8161315917969]
+orange cube 0.00543212890625 [162.3536376953125, 167.68209838867188, 213.16815185546875, 234.35211181640625]
+orange cube 0.00543212890625 [367.03985595703125, 55.52988052368164, 481.95184326171875, 111.14155578613281]
+orange cube 0.0052490234375 [95.4136962890625, 262.98712158203125, 269.01055908203125, 337.52197265625]
+orange cube 0.0052490234375 [605.3206787109375, 145.27798461914062, 633.1101684570312, 184.50340270996094]
+orange cube 0.0052490234375 [101.1983413696289, 229.9100341796875, 138.02626037597656, 261.67169189453125]
+orange cube 0.0052490234375 [133.2766571044922, 51.776432037353516, 187.23143005371094, 109.49000549316406]
+orange cube 0.00506591796875 [175.7522735595703, 212.49496459960938, 388.02581787109375, 319.614501953125]
+orange cube 0.00506591796875 [55.15434265136719, 297.021240234375, 130.023193359375, 350.63372802734375]
+orange cube 0.00506591796875 [193.2593536376953, 320.1554260253906, 231.99078369140625, 359.319091796875]
+orange cube 0.00494384765625 [207.6078643798828, 272.4940185546875, 235.2430877685547, 304.396240234375]
+orange cube 0.00494384765625 [221.561279296875, 314.67889404296875, 255.42987060546875, 348.1335754394531]
+orange cube 0.00494384765625 [312.93096923828125, 73.5542221069336, 365.5787658691406, 120.25284576416016]
+orange cube 0.00494384765625 [130.68626403808594, 304.501953125, 315.2447509765625, 361.3002014160156]
+orange cube 0.00494384765625 [337.30316162109375, 218.2666473388672, 372.2001647949219, 249.59718322753906]
+orange cube 0.004791259765625 [86.69737243652344, 51.852420806884766, 240.2029266357422, 232.9362335205078]
+orange cube 0.004638671875 [258.7708740234375, 312.6319274902344, 322.618896484375, 353.7950134277344]
+orange cube 0.004638671875 [125.18622589111328, 299.6878967285156, 210.99945068359375, 347.1485900878906]
+orange cube 0.004486083984375 [231.96762084960938, 309.67156982421875, 436.31500244140625, 367.442138671875]
+orange cube 0.004486083984375 [143.7087860107422, 2.46502685546875, 188.74021911621094, 39.081451416015625]
+orange cube 0.004364013671875 [265.08197021484375, 313.946044921875, 301.5086669921875, 347.25592041015625]
+orange cube 0.004364013671875 [209.1151580810547, 325.12701416015625, 283.54119873046875, 374.6981201171875]
+orange cube 0.00421142578125 [370.16094970703125, 321.96038818359375, 393.951904296875, 355.68212890625]
+orange cube 0.00421142578125 [260.6084899902344, 319.06011962890625, 307.9504699707031, 359.56451416015625]
+orange cube 0.00408935546875 [547.5079345703125, 39.03495788574219, 581.1675415039062, 72.62828063964844]
+orange cube 0.00396728515625 [361.9548034667969, 224.8848419189453, 414.63140869140625, 262.9110412597656]
+orange cube 0.00372314453125 [163.5407257080078, 268.3569030761719, 268.9384460449219, 326.0893859863281]
+orange cube 0.0036163330078125 [257.5305480957031, 195.34848022460938, 395.6295166015625, 262.0443115234375]
+orange cube 0.0036163330078125 [165.06944274902344, 318.46942138671875, 292.318359375, 371.538818359375]
+orange cube 0.003509521484375 [284.4137268066406, 330.8166198730469, 331.6366271972656, 368.5147705078125]
+orange cube 0.0032958984375 [280.86297607421875, 309.03253173828125, 330.9949035644531, 345.9306335449219]
+orange cube 0.0023345947265625 [136.16883850097656, 316.88067626953125, 216.11495971679688, 359.8890380859375]
+top 0.028992103037241514 center [ 0.53121737 -0.1526765   0.02582754] n 973
+xy extent [0.51012079 0.55117362] [-0.17629024 -0.11372405]
+
+```
+stderr:
+```text
+
+```
+Respond with FINISH, GIVE_UP, or REGENERATE followed by Python.
+```
+
+## Turn 2: model
+
+```text
+import numpy as np
+res = segment("orange cube")
+def box_ok(b): return (b[2]-b[0])<80 and (b[3]-b[1])<90 and 340<(b[0]+b[2])/2<450 and 300<(b[1]+b[3])/2<390
+cands=[r for r in res if box_ok(r["box"])]
+best=max(cands,key=lambda r:r["mask"].sum())
+print(best["box"], best["score"], best["mask"].sum())
+m=best["mask"]
+depth=obs["depth"]; K=obs["intrinsics"]; E=obs["extrinsics"]
+v,u=np.nonzero(m&(depth>0)); z=depth[v,u]
+x=(u-K[0,2])*z/K[0,0]; y=(v-K[1,2])*z/K[1,1]
+P=(E@np.vstack([x,y,z,np.ones_like(z)]))[:3].T
+top=np.percentile(P[:,2],95); B=P[P[:,2]>top-0.008]
+c=np.array([(np.percentile(B[:,i],2)+np.percentile(B[:,i],98))/2 for i in range(3)])
+print("top",top,"center",c,"x",np.percentile(B[:,0],[2,98]),"y",np.percentile(B[:,1],[2,98]))
+q=np.array([0.0001,0.7073,0.7070,-0.0002])
+gz=max(top-0.020-0.020,-0.022)  # fingertips ~20mm below top
+cx,cy=c[0],c[1]
+def go(p):
+    j=solve_ik(np.array(p),q); move_to_joints(j); return j
+open_gripper()
+for zz in [0.12,0.08,0.05]: go([cx,cy,zz])
+for zz in np.linspace(0.04,gz,4): go([cx,cy,zz])
+close_gripper()
+for zz in np.linspace(gz+0.0125,gz+0.05,4): go([cx,cy,zz])
+grasp=(cx,cy,gz)
+print("gz",gz)
+```
+
+### user
+
+```text
+Executed code:
+```python
+import numpy as np
+res = segment("orange cube")
+def box_ok(b): return (b[2]-b[0])<80 and (b[3]-b[1])<90 and 340<(b[0]+b[2])/2<450 and 300<(b[1]+b[3])/2<390
+cands=[r for r in res if box_ok(r["box"])]
+best=max(cands,key=lambda r:r["mask"].sum())
+print(best["box"], best["score"], best["mask"].sum())
+m=best["mask"]
+depth=obs["depth"]; K=obs["intrinsics"]; E=obs["extrinsics"]
+v,u=np.nonzero(m&(depth>0)); z=depth[v,u]
+x=(u-K[0,2])*z/K[0,0]; y=(v-K[1,2])*z/K[1,1]
+P=(E@np.vstack([x,y,z,np.ones_like(z)]))[:3].T
+top=np.percentile(P[:,2],95); B=P[P[:,2]>top-0.008]
+c=np.array([(np.percentile(B[:,i],2)+np.percentile(B[:,i],98))/2 for i in range(3)])
+print("top",top,"center",c,"x",np.percentile(B[:,0],[2,98]),"y",np.percentile(B[:,1],[2,98]))
+q=np.array([0.0001,0.7073,0.7070,-0.0002])
+gz=max(top-0.020-0.020,-0.022)  # fingertips ~20mm below top
+cx,cy=c[0],c[1]
+def go(p):
+    j=solve_ik(np.array(p),q); move_to_joints(j); return j
+open_gripper()
+for zz in [0.12,0.08,0.05]: go([cx,cy,zz])
+for zz in np.linspace(0.04,gz,4): go([cx,cy,zz])
+close_gripper()
+for zz in np.linspace(gz+0.0125,gz+0.05,4): go([cx,cy,zz])
+grasp=(cx,cy,gz)
+print("gz",gz)
+```
+stdout:
+```text
+[375.7453918457031, 315.78851318359375, 419.4610595703125, 370.66937255859375] 0.91015625 2212
+top 0.028992103037241514 center [ 0.53121737 -0.1526765   0.02582754] x [0.51391334 0.54852139] y [-0.16952951 -0.13582349]
+gz -0.011007896962758487
+
+```
+stderr:
+```text
+
+```
+Respond with FINISH, GIVE_UP, or REGENERATE followed by Python.
+```
+
+### user
+
+```text
+Current observation.
+state[joint_pos]: joint1=-2.0662 joint2=-108.1878 joint3=-110.9888 joint4=-50.8329 joint5=89.9768 joint6=-182.0417 gripper=76.8293
+camera 'top_mid':
+[image omitted: streamed camera frame]
+camera 'realsense':
+[image omitted: streamed camera frame]
+```
+
+## Turn 3: model
+
+```text
+# Hold at the lifted pose for over 2 s, then move 30 mm in -y and place.
+cur = solve_ik(np.array([cx,cy,gz+0.05]),q)
+for _ in range(3): close_gripper()
+for k in range(4):
+    j=cur.copy(); j[5]+=2.0; move_to_joints(j)
+    move_to_joints(cur)
+ny=cy-0.030
+for t in np.linspace(0,1,4)[1:]: go([cx,cy-0.030*t,gz+0.05])
+for zz in np.linspace(gz+0.035,gz+0.002,4): go([cx,ny,zz])
+open_gripper()
+for zz in np.linspace(gz+0.0145,gz+0.052,4): go([cx,ny,zz])
+```
+
+### user
+
+```text
+Executed code:
+```python
+# Hold at the lifted pose for over 2 s, then move 30 mm in -y and place.
+cur = solve_ik(np.array([cx,cy,gz+0.05]),q)
+for _ in range(3): close_gripper()
+for k in range(4):
+    j=cur.copy(); j[5]+=2.0; move_to_joints(j)
+    move_to_joints(cur)
+ny=cy-0.030
+for t in np.linspace(0,1,4)[1:]: go([cx,cy-0.030*t,gz+0.05])
+for zz in np.linspace(gz+0.035,gz+0.002,4): go([cx,ny,zz])
+open_gripper()
+for zz in np.linspace(gz+0.0145,gz+0.052,4): go([cx,ny,zz])
+```
+stdout:
+```text
+
+```
+stderr:
+```text
+
+```
+Respond with FINISH, GIVE_UP, or REGENERATE followed by Python.
+```
+
+### user
+
+```text
+Current observation.
+state[joint_pos]: joint1=-5.2361 joint2=-109.0446 joint3=-109.374 joint4=-51.5883 joint5=89.977 joint6=-185.2134 gripper=100.0
+camera 'top_mid':
+[image omitted: streamed camera frame]
+camera 'realsense':
+[image omitted: streamed camera frame]
+```
+
+## Turn 4: model
+
+```text
+FINISH
+```
