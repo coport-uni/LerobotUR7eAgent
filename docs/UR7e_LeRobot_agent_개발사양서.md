@@ -102,6 +102,7 @@ config 항목은 다음과 같다.
 | `gripper_enabled` | true | Hand-E 사용 여부 |
 | `auto_recover` | false | 보호 정지 뒤 자동 해제 여부 |
 | `cameras` | 빈 dict | LeRobot 카메라 설정 |
+| `camera_max_age_ms` | 1000 | 이보다 오래된 카메라 frame은 `TimeoutError`. watchdog이 servo를 정지할 때의 제어 해제(`stopScript`, `disconnect`)가 Python GIL을 약 503 ms 잡아 카메라 읽기 thread가 멈추므로, LeRobot 기본 500 ms에서 올렸다(2026-12-17, issue #60) |
 
 `send_action`은 다음 순서로 처리한다.
 
@@ -245,6 +246,7 @@ VLA용 시연 수집 장치의 후보는 다음과 같다. UR7e가 한 대이므
 - A09의 보호 정지 유발 방법은 안전을 고려해 별도로 정한다.
 - A11이 통과하면 VLA 쪽 기록과 추론 절차가 UR7e에서 동작할 조건이 갖추어진다.
 - A10, A11 실행 방법(2026-12-01, 사용자 결정): SSH와 같은 조건을 만들기 위해 pseudo-terminal을 제어 터미널로 하여 실제 `lerobot-teleoperate`, `lerobot-record`를 실행하고 그 터미널에 키를 입력해 joint 1을 +10, -10 degree 움직인다. 이 방식으로는 joint 1 키(q, a)만 실물에서 확인했고, 나머지 관절과 gripper 키는 같은 code 경로를 쓰지만 실물에서 따로 확인하지 않았다.
+- 1280 × 720 재검증(2026-12-17, issue #60, 사용자 결정으로 인쇄 물체 두 개를 매트 위에 둔 채, joint 6은 CaP-X 방향 -179.976 degree): A01-A09와 A11 모두 통과했다. A01 3600/3600 frame, 두 번째 RTDE 연결과 0.0049 degree 차이. A02 drift 0.0013 degree. A03 +10.0000 degree, 오차 0.0013 degree 이하. A04 관절 오차 0.0025 degree 이하, joint 6 복귀의 gripper 영역 차이 0.98 / 0.35 / 0.23 %로 1.0 % 기준을 겨우 통과했다(joint 6이 bench home 2.84 degree일 때는 손목 cable이 다른 곳에 놓여 4.2 %로 두 번 실패했고, cable을 opening으로 지우는 방법은 gripper 회전과 구분되지 않았다. 다시 실패하면 cable을 묶는다). A05 한 step +1.000 degree, +3.0 한계에서 +3.001에 정지. A06 10 degree 차이에서 `StartPoseError`, drift 0.0018 degree. A07 이동 중 gripper 3.7 → 100 → 3.7. A08 마지막 action 0.501 s 뒤 servoStop, 밀림 0.0016 degree. A08은 처음에 517-534 ms 지난 frame의 `TimeoutError`로 세 번 멈췄고, 원인(watchdog의 제어 해제 중 GIL 약 503 ms)을 찾아 `camera_max_age_ms`를 1000 ms로 올린 뒤 통과했다. A09 정지 중 수락된 servoJ 0건, drift 0.215 degree, 해제 후 0.0015 degree 이내로 재개. A09의 판정은 보낸 action과 관측의 비교(정지 중 `send_action`이 새로 잰 자세를 반환해 시각 차이로 틀리게 FAIL이 나왔다)에서 정지 중 수락된 servoJ 호출 수로 바꿨다. A11 239 frame, joint 1 +9.9984 degree, 시작점 복귀 0.0027 degree, replay 끝과 기록 마지막 상태 0.0024 degree. A10은 이번에 다시 하지 않았다(2026-12-01 통과). 근거는 `docs/verification/2026-12-17_A01_observation/`부터 `2026-12-17_A11_record/`까지.
 
 ## 3. 2부: LeRobot에 AI agent 연동
 
@@ -425,6 +427,7 @@ key 관리 규칙은 다음과 같다.
 - B06 실행 방법(2026-12-01): LLM 호출 사이의 간격은 강제로 30 s 이상 만들 수 없으므로, agent의 `sleep` tool로 35 s를 기다리게 했다. 이 동안 follower는 같은 목표를 계속 보내 자세를 유지한다. 호출 사이의 자연스러운 간격(수 초)에는 `command_timeout_s`로 servo가 멈췄다가 다음 이동에서 다시 시작한다. 35 s sleep은 700 step이므로 `--max-steps`를 1200으로 늘렸다.
 - 카메라 지연: RTSP에서 v4l2loopback으로 가는 영상은 로봇보다 1 s 이상 늦다. RTDE가 정지를 보고한 순간의 frame에 아직 이전 자세가 보였다. frame 비교는 정지 구간 시작 후 3 s가 지난 frame으로 한다.
 - 보호 정지 복구(2026-12-01, 사용자 요청, issue #21): B09 80회 호출 시행 1에서 하강 중 보호 정지가 났는데 agent는 이를 알 수 없어 "모터 과열"로 추정하고 포기했다. follower는 정지 중 Dashboard safety status를 읽어 `stop_report`에 남기고, `auto_recover`가 true이면 `PROTECTIVE_STOP`만(비상 정지, safeguard 정지는 제외) 1 s 간격으로 해제를 시도한다. 해제 횟수는 제한하지 않고 `stop_report`에 기록만 한다(B09 시행 중 사용자 결정, 처음 기본값 3에서 변경; `max_recoveries`에 양수를 주면 제한할 수 있다). embodiment는 `-E auto_recover`, `-E max_recoveries`를 받고, 정지와 해제를 `controller:` 줄(`extra["motion_report"]`)로 agent에게 알린다. 해제 뒤에는 끊긴 이동의 나머지를 버리고 그 자리에 머물다가, 다음 호출(step 간격 1 s 이상)에서 agent 속도(0.405 degree/step)로 새 목표까지 간다. agent가 이름을 주지 않은 관절은 정지 전 목표를 유지하기 때문이다.
+- 1280 × 720 재검증(2026-12-17, issue #60, B09는 사용자 결정으로 제외): B01-B08과 B10 모두 통과했다. B01 joint 6이 CaP-X 방향에 있어 182.815 degree 떨어진 자세에서 0.0015 degree 이내로 reset. B02 joint 1 +10.0017 degree, 나머지 0.0066 degree 이하. B03 최고 8.19 degree/s(상한 9.0), 끝 +29.9992 degree. B04 선언 범위 72.30 degree에 대해 58.503 degree에서 정지, 거부 문구가 범위를 밝힘. B05 가장 큰 변화 0.0045 degree. B06 +5 degree에서 39.3 s 정지, 복귀 0.0000 degree 이내. B07a `give_up`, drift 0.0013 degree. B07b +0.78 degree에서 `/stop`, 0.40 s 뒤 정지, 최종 +2.82 degree. B08 state와 RTDE 0.0027 / 0.0015 degree, 영상 일치. B10 이동 호출 14건 모두 `note` 있음. 근거는 `docs/verification/2026-12-17_B01_agent_reset/`부터 `2026-12-17_B10_agent_notes/`까지.
 
 ## 4. 통합 확인
 

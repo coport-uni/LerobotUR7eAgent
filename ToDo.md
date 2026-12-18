@@ -1178,7 +1178,7 @@ finish; records R1-R5 and R7).
 - [x] User go-ahead: commit, push, PR into `feat/capx-c2-calibration`
 - [x] Commit, push, PR: 04cbf1b, d27c7e1 on `feat/capx-c1`, PR #59 into
       `feat/capx-c2-calibration` (stacked on PR #53)
-- [ ] PR #59 merged after PR #53
+- [x] PR #59 merged after PR #53 (f05d478)
 
 ## Task 27 — Merge PR #53 and #59: 720p re-runs first (2026-12-17, user request)
 
@@ -1192,8 +1192,8 @@ printed objects stay on the mat; B09 left out).
 - [x] `verify_record_replay.py` (A11) at 1280x720 (PASS)
 - [x] `verify_agent.py b01 b02 b03 b04 b05 b06 b07a b07b b08 b10` (all PASS)
 - [x] Photos checked; records; PR #53 Testing updated (30c0843)
-- [ ] Merge PR #53, then PR #59 (after main is merged into it)
-- [ ] Remaining steps listed for the user
+- [x] Merge PR #53, then PR #59 (after main is merged into it): 81ccc0f, f05d478
+- [x] Remaining steps listed for the user
 
 Found during the runs (2026-12-17):
 
@@ -1213,3 +1213,217 @@ Found during the runs (2026-12-17):
       joint6 orientation, then decide with the user; at -179.976 deg
       A04 PASSES (0.98 % against 1.0 %, recorded as close)
 
+
+## Task 28 — CaP-X C3: pick the cube and move it 30 mm (2026-12-17, user request, draft)
+
+User decision: C3 is the orange cube picked up and moved 30 mm left or
+right (base y, as B09 moved the lamp), 10 trials. The new box floor
+(#51) follows from a mat height the user measures and shares.
+
+Before the floor height:
+
+- [x] Draft confirmed by the user ("진행해보자" and the three decisions); issue #61; branch `feat/capx-c3` from main
+- [x] Commit the Task 26/27 checkbox flips on that branch
+- [x] Model notes: the home tool quaternion [0, 0.7071, 0.7071, 0]
+      (w, x, y, z: gripper pointing down) and a correct IK refusal hint
+- [x] `claude_test/verify_capx_c3.py` from `verify_capx_c1.py`: one
+      instruction per trial (direction alternating +y / -y), the
+      `ur7e_capx` workspace without the 50 mm box, per-trial records
+      (4 cameras before/after, motion.mp4, rtde.csv, turns.md,
+      inspect_log.json, summary.json), results table; cube position
+      before and after from SAM3 + depth + `realsense_camera_to_base.json`
+
+After the user's measurement (#51):
+
+- [x] New floor in `capx_z_m` (`ur7e_capx`, `ur7e-ik-server`), the
+      model notes and the `ur7e` "z = 0 is the table" note: TCP z -0.027
+      m, the operator's jogged point (user decision); the capx notes'
+      workspace sentence replaced (floor in mm, TCP 20 mm beyond the
+      fingertips, mat height); the `ur7e` sentence itself left as it is
+- [x] Hardware: a move below the new floor refused before motion
+      (`claude_test/verify_capx_box.py`): PASS twice, robot moved
+      0.0029 deg at most; refusal text now names the bound with three
+      decimals (`[-0.027, 0.300]`)
+- [ ] Trial 1 with the operator: check the Hand-E approach depth
+      against Contact-GraspNet's Franka assumption
+- [x] 10 trials on Opus 5.5, operator present, video per trial
+- [x] Results: success count, failures by cause, LLM calls, time,
+      tokens and cost; comparison with the B09 baseline
+- [x] Photos checked; `docs/verification/README.md` row; spec C3 note;
+      PR with the console output
+
+Decisions (2026-12-17, user):
+
+- Success in two stages: the spec C3 success (lifted, held 2 s) and a
+  move success (set down 30 +/- 10 mm along the instructed direction,
+  measured in the base frame from the RealSense)
+- Positions as in B09: the cube placed once, trials alternate +y / -y
+  so it goes back and forth; re-placed only when a failure leaves it
+  out of place
+- Per trial at most 30 LLM calls and 900 s
+
+Added during the task (2026-12-17, user requests):
+
+- [x] Docs brought up to date (user decision): CaP-X spec header, SAM3
+      weight status, B2 / B3 / B4 run records; verification README C2
+      row now names the calibration in use (263/266); LeRobot spec
+      gains `camera_max_age_ms` and the 2026-12-17 A and B re-run
+      records; root README results tables use the 2026-12-17 values
+- [x] README hero replaced by the C1 Opus 5.5 "+x 3 cm" run (user
+      decision: C2 has no video, only stills): `c1_opus_xplus3.gif`
+      from `claude_test/make_c1_readme_gif.py`; frames checked, fence
+      area already blurred, no one in view
+- [x] Commit the docs and GIF on `feat/capx-c3` (with the user's go-ahead): user go-ahead 2026-12-17
+- [x] After C3: README hero becomes a passing C3 trial video (user request), recorded with the C3 results
+- [x] Floor point recorded without motion (`capture_floor_point.py`),
+      then lifted straight up and moved to the CaP-X home
+      (`lift_to_capx_home.py`, user decision); tests 42 passed, ruff clean
+- [x] y range wider? (user question: RealSense looks along +y):
+      projected mat points stay in the image for y -0.25..+0.10
+- [x] y range -0.20..0.00 -> -0.25..+0.05 (user decision 2026-12-18):
+      `capx_y_m`, notes, package README, spec; tests 42 passed
+- [x] Hardware: refusal check with the new y faces (`verify_capx_box.py`):
+      PASS, robot moved 0.0020 deg
+- [x] Hardware (user request): move the TCP to both y edges and the
+      centre (10 mm inside, x 0.52, TCP z 0.05 via z 0.15), check that
+      the RealSense still segments the gripper (SAM3) with valid depth,
+      and that the camera-measured shift between positions matches FK
+      (`claude_test/verify_capx_y_edges.py`)
+- [x] That check, attempt 1 FAIL by its own method ("gripper" scored
+      0.0 and took the whole arm; the mat patch overlapped the cube), so
+      the shift comparison was dropped; attempt 2 PASS: arm end found,
+      mat depth within 2.4 mm of the calibration at 0.59-0.79 m, cube
+      found and still where the arm does not cover it; the arm at y -0.24
+      covers 99 % of the cube (perceive with the arm away from the camera)
+- [x] Commit the floor and y-range work on `feat/capx-c3` (user
+      go-ahead 2026-12-18); robot confirmed at the CaP-X home first
+      (0.0017 deg, no motion needed)
+- [x] C3 model notes (2026-12-18): home quaternion and TCP axes from FK,
+      Hand-E closes along TCP y (seen at home in top_left, base x;
+      `docs/verification/2026-12-18_capx_C3_gripper_axis/`), Franka
+      fingertip depth 0.1034 m for `plan_grasp`, calibration accuracy
+      (mean 4.0, max 4.8 mm), look with the arm near home;
+      `wxyz_from_rotation` in `ik.py`; tests 43 + 3 passed
+- [x] `claude_test/verify_capx_c3.py` written; hold check tested on a
+      synthetic profile
+- [x] C3 trial 1 (cube at about (0.49, -0.17), +y), operator present:
+      grasped (gripper 76) and held 13 s at 4 cm (lift_hold), then the
+      9th LLM request failed with HTTP 413 (request too large: four
+      camera PNGs per turn, three at 1280x720, accumulate); 3 of 8 turns
+      lost to prose before the code (SyntaxError); the cleanup opened
+      the gripper at 4 cm, so the cube's end position is not the agent's
+- [x] Fix the request size (user decisions 2026-12-18): the LLM sees the
+      RealSense and top_mid only, top_mid downscaled to 480 px by the
+      new `ceiling_image_width` option of `ur7e_capx` (about 0.9 MB per
+      turn, 30 calls under 32 MB); the notes' Replies sentence says to
+      put explanations in `#` comments and not to write the next turn's
+      report; attempt 1 kept as a preparation run in
+      `attempt1_request_too_large/` (not one of the 10); tests 49 passed
+- [x] C3 series trial 1 (+y): lift_hold and move both succeeded: held
+      10.5 s at 3.5 cm, cube +32.3 mm in y, 1.8 mm in x, 5 turns,
+      about $0.29, 58 s; no one in the frames
+- [x] C3 series trial 2 (-y): protective stop while descending onto the
+      cube (TCP z 0.015, fingertips at the cube top, gripper 91); the
+      agent read `motion_report` and gave up (6 calls). The last
+      RealSense frame shows one finger in front of the cube, so the
+      fingers most likely close along base y at home, against the notes
+      (base x, read from top_left); clearance is about 5 mm a side. The
+      script hung in its cleanup (follower moveL during the stop) and
+      was stopped by hand; trials 3-10 did not run
+- [x] Robot released from the protective stop (user decision: Dashboard
+      unlock after the operator looked), then gripper open, straight up,
+      home (`claude_test/recover_from_stop.py`)
+- [x] Finger axis checked directly and the notes corrected: the operator
+      saw the fingers on the camera side and the far side (base y = TCP
+      x at home); notes and test now say TCP x; applies from trial 3
+- [x] Cleanup: skip the moveL when the controller is stopped (the series
+      then stops on the safety mode); trial 2 records rebuilt from its log
+- [x] C3 trials 3-5 run (series stopped at trial 5 on the safety mode):
+      trial 3 (+y) PASS/PASS, held 11.8 s, cube +30.5 mm y / 4.1 mm x,
+      5 turns, $0.29, 59 s; trial 4 (-y) PASS/PASS, held 18.7 s, cube
+      -33.7 mm y / -0.7 mm x, 5 turns, $0.31, 60 s; trial 5 (+y)
+      protective stop while descending (lowest TCP z 0.0037, fingertips
+      about 6 mm below the cube top, then pushed back to 0.0136), agent
+      read `motion_report` and gave up (4 calls, $0.20, 44 s); cleanup
+      skipped as designed
+- [x] Trial 5 cause analysed: the open Hand-E reads 91 (about 45.7 mm)
+      against a 40 mm cube, so about 2.9 mm a side; the agent aimed at
+      the median of the top-face points, which leans toward the camera
+      (-y) because the band also holds the top of the camera-side face;
+      after placing, the perceived cube sat 1.2 / 6.3 / 4.0 mm on the -y
+      side of the TCP that had just held it (trials 1, 3, 4)
+- [x] Release the trial 5 protective stop (user go-ahead): Dashboard
+      unlock, gripper open, straight up, home (`recover_from_stop.py`)
+- [x] Correction to the trial 5 analysis above: 91 is the reading after
+      the stop (raw 24); at the impact the gripper was fully open (raw 3,
+      about 49.4 mm), so the clearance is about 4.7 mm a side, not 2.9
+- [x] Clearance fix, software (user decision): estimator check
+      (`claude_test/analyse_c3_cube_centre.py`): median of the top band
+      -3.8 mm mean (up to -6.3) against the TCP y, 2nd-98th percentile
+      midpoint -0.8 mm (up to -2.7); notes now give the open width and
+      the slant advice (calibrated only), `verify_capx_c3.py` reports the
+      midpoint from trial 6 on (median kept); tests 51 passed
+- [x] C3 trial 6 (-y): protective stop on the descent again (lowest
+      TCP z 0.0046), gave up, 6 calls, $0.33, 56 s; series stopped. The
+      agent followed the midpoint advice but kept only 4 mm below the
+      highest point: the band held 18 mm of the face nearest the camera
+      and its aim was (0.5373, -0.1903) against the script's 8 mm band
+      midpoint (0.5317, -0.1830), 7.3 mm toward the camera
+- [x] Notes made exact: the top is the 95th percentile of the heights and
+      the band 8 mm below it (`top_face_band_m`, shared with
+      `verify_capx_c3.py`); a narrower band or one from the highest point
+      holds only the near part of the face; tests 51 passed
+- [x] Release the trial 6 protective stop (user go-ahead), home
+- [x] C3 trials 7-10 with the exact band note, all four PASS/PASS:
+      7 (+y) held 12.4 s, dy +28.8 / dx -0.7 mm, 4 calls, $0.22, 52 s;
+      8 (-y) 15.2 s, -31.4 / -0.7, 4 calls, $0.23, 63 s; 9 (+y) 17.3 s,
+      +28.6 / -1.9, 5 calls, $0.32, 85 s; 10 (-y) 12.9 s, -30.0 / +0.6,
+      4 calls, $0.22, 53 s. Series total: 7/10 on both stages (trials
+      1-6: 3/6, three protective stops on the descent; 7-10: 4/4),
+      about $2.76; robot home in normal mode
+- [x] C3 repeat with the final notes (user decision 2026-12-18: Opus 10
+      + Sonnet 10, one folder per model): Opus 5.5 10 trials into
+      `2026-12-18_capx_C3_pick_opus_r2/` (`C3_SERIES`, new in
+      `verify_capx_c3.py`)
+- [x] Sonnet 5.5 10 trials into `2026-12-18_capx_C3_pick_sonnet/`
+- [x] Protective stops released without asking (user decision
+      2026-12-18): `recover_from_stop.recover()` (unlock, open, lift,
+      home) is called by `verify_capx_c3.py` after a stopped trial and
+      the series carries on; `--stop-on-stop` keeps the old behaviour.
+      The Opus r2 run had already started with the old code, so a stop
+      there still ends it and the Sonnet run picks up the new code
+- [x] Opus r2 progress: trials 1-7 all PASS/PASS (holds 7.1-17.3 s, dy
+      +28.4..+31.8 / -30.3..-33.2 mm, |dx| <= 2.1 mm, 4-5 calls and
+      $0.21-0.28 each except trial 7: 8 calls, $0.52, the extra calls
+      re-measuring the cube after the arm had hidden it); trials 8-10
+      running
+- [x] Opus r2 trial 8 (-y) PASS/PASS: held 9.8 s, dy -32.7 / dx -0.9 mm,
+      4 calls, $0.21, 45 s
+- [x] Opus r2 done: 10/10 PASS on both stages, no protective stop; holds
+      7.1-17.3 s, |dy| 28.4-34.9 mm (mean 31.4), |dx| <= 2.1 mm; 4.8
+      calls (4-8), 57k tokens, $0.27 a trial, $2.72 in all; trial 9
+      (+y) 6 calls, $0.37, trial 10 (-y) 4 calls, $0.22. Sonnet series
+      started after a NORMAL safety check
+- [x] Sonnet 5.5 done: 10/10 PASS on both stages, no protective stop
+      (the auto-release was not needed); run 65.0 s mean (48-82), |dy|
+      30.2 mm mean (25.7-35.1, |err| 2.7 mean, 5.1 max), |dx| 0.8 mean,
+      6.1 calls (4-8), 51k tokens, $0.13 a trial, $1.34 in all; holds
+      18.0 s mean (8.8-32.3). Opus r2 for comparison: 56.5 s, |dy| 31.4
+      mm (|err| 1.9 mean, 4.9 max), |dx| 1.0, 4.8 calls, 57k tokens,
+      $0.27 a trial, holds 12.3 s mean
+- [x] Corrections from the RTDE records: in all 27 successes the arm
+      carried the cube 30.0-30.1 mm in y and lifted it 50.0-50.1 mm
+      (`lift_m`, 35-41 mm, starts from a point on the descent and reads
+      low), so the spread of the cube distance (CV 6.2 % Opus, 10.4 %
+      Sonnet) is camera measurement and the cube shifting in the
+      fingers, not the models' moves
+- [x] No trial used `plan_grasp`: the Hand-E approach depth against
+      Contact-GraspNet's Franka convention stays unmeasured (spec 7.2)
+- [x] Evidence for the public repository: the operator at the edges of
+      the ceiling views pixelated, GPU host address removed from the
+      logs (`verify_capx_c3.py` now does it itself), RealSense step
+      frames packed into `seen_realsense.mp4` (676 to 113 MB);
+      originals in `/workspace/Archive/LerobotUR7eAgent_C3_originals_2026-12-18/`
+- [x] Docs (user request 2026-12-18): README hero (C3 trial 7), C3
+      results section, spec C3 record, verification README row
+- [x] PR #62 for `feat/capx-c3`, merge to main (user request 2026-12-18)

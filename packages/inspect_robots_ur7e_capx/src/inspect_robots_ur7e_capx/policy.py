@@ -22,12 +22,21 @@ before the trial fails (user decision 2026-12-17, spec C1: one block in
 each 12-run series, always on a first reply, never with motion). The
 retry counts as an LLM call and as ``content_filter_retries`` in the
 usage record.
+
+Ceiling-camera images reach the LLM downscaled to ``ceiling_image_width``
+pixels wide (``-P ceiling_image_width``, 0 keeps them whole); the
+RealSense image stays whole. Spec C3 trial 1 (2026-12-18): every turn
+added three 1280 x 720 HikVision PNGs (about 2 MB each in base64) and the
+RealSense to the conversation, and the 9th request was refused with HTTP
+413 (request too large). At 480 px a turn adds about 0.9 MB with top_mid
+and the RealSense, so 30 calls stay under the 32 MB request limit.
 """
 
 import dataclasses
 import os
 from typing import Any
 
+import cv2
 from inspect_robots.scene import Scene
 from inspect_robots.types import ActionChunk, Observation
 from inspect_robots_agent._llm import ContentFilteredError
@@ -36,6 +45,7 @@ from inspect_robots_capx.policy import CapxPolicy
 from .embodiment import camera_name, settle_meta_key
 
 default_max_speed_frac = 0.09
+default_ceiling_image_width = 480
 default_ik_url = "http://127.0.0.1:8116"
 url_environment = {
     "sam3_url": "CAPX_SAM3_URL",
@@ -57,8 +67,15 @@ class Ur7eCapxPolicy(CapxPolicy):
     both plugins are pinned in this repository (``external/inspect-robots``).
     """
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        ceiling_image_width: int = default_ceiling_image_width,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(**kwargs)
+        if int(ceiling_image_width) < 0:
+            raise ValueError("ceiling_image_width must be >= 0")
+        self.ceiling_image_width = int(ceiling_image_width)
         self.usage_totals: dict[str, int | float] = {}
         complete = self._client.complete
 
@@ -82,7 +99,7 @@ class Ur7eCapxPolicy(CapxPolicy):
 
         Terminal hold chunks (FINISH, GIVE_UP) are returned unchanged.
         """
-        chunk = super().act(observation)
+        chunk = super().act(self.shrink_images(observation))
         if chunk.terminal is not None or not chunk.actions:
             return chunk
         actions = list(chunk.actions)
@@ -91,6 +108,26 @@ class Ur7eCapxPolicy(CapxPolicy):
             last, meta={**dict(last.meta), settle_meta_key: True}
         )
         return dataclasses.replace(chunk, actions=actions)
+
+    def shrink_images(self, observation: Observation) -> Observation:
+        """The observation with ceiling images scaled to the set width.
+
+        Only what the LLM and the code namespace see changes; the
+        embodiment's frames, logged by the rollout, keep their size.
+        """
+        width = self.ceiling_image_width
+        if width == 0:
+            return observation
+        images = {}
+        for name, image in observation.images.items():
+            if name == camera_name or image.shape[1] <= width:
+                images[name] = image
+                continue
+            height = round(image.shape[0] * width / image.shape[1])
+            images[name] = cv2.resize(
+                image, (width, height), interpolation=cv2.INTER_AREA
+            )
+        return dataclasses.replace(observation, images=images)
 
     def reset(self, scene: Scene) -> None:
         """Start a trial with the stock reset and empty usage totals."""

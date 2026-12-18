@@ -7,12 +7,13 @@ import httpx
 import numpy as np
 import pytest
 from inspect_robots.scene import Scene
-from inspect_robots.types import Action, ActionChunk, Termination
+from inspect_robots.types import Action, ActionChunk, Observation, Termination
 from inspect_robots_agent._llm import ContentFilteredError
 from inspect_robots_capx.policy import CapxPolicy
-from inspect_robots_ur7e_capx.embodiment import settle_meta_key
+from inspect_robots_ur7e_capx.embodiment import camera_name, settle_meta_key
 from inspect_robots_ur7e_capx.policy import (
     Ur7eCapxPolicy,
+    default_ceiling_image_width,
     default_ik_url,
     ur7e_capx_policy,
 )
@@ -35,11 +36,12 @@ def chat_reply(request: httpx.Request) -> httpx.Response:
     )
 
 
-def make_policy() -> Ur7eCapxPolicy:
+def make_policy(**kwargs) -> Ur7eCapxPolicy:
     return ur7e_capx_policy(
         model=model,
         transport=httpx.MockTransport(chat_reply),
         env={"ANTHROPIC_API_KEY": "test-key"},
+        **kwargs,
     )
 
 
@@ -83,7 +85,7 @@ def test_last_motion_action_is_marked_to_settle(monkeypatch) -> None:
         actions=[Action(data=np.zeros(7)) for _ in range(3)], control_hz=20.0
     )
     monkeypatch.setattr(CapxPolicy, "act", lambda self, obs: motion)
-    chunk = policy.act(None)
+    chunk = policy.act(Observation())
     assert [a.meta.get(settle_meta_key) for a in chunk.actions] == [
         None,
         None,
@@ -99,7 +101,7 @@ def test_terminal_hold_is_not_marked(monkeypatch) -> None:
         terminal=Termination("done"),
     )
     monkeypatch.setattr(CapxPolicy, "act", lambda self, obs: hold)
-    assert policy.act(None) is hold
+    assert policy.act(Observation()) is hold
 
 
 def filtered_once() -> httpx.MockTransport:
@@ -138,3 +140,37 @@ def test_a_blocked_reply_is_requested_once_more() -> None:
     assert policy.usage_totals["content_filter_retries"] == 1
     with pytest.raises(ContentFilteredError):
         policy._client.complete([{"role": "user", "content": "hi"}], [])
+
+
+ceiling_shape = (720, 1280, 3)
+realsense_shape = (480, 640, 3)
+
+
+def _observation() -> Observation:
+    return Observation(
+        images={
+            "top_mid": np.zeros(ceiling_shape, dtype=np.uint8),
+            camera_name: np.zeros(realsense_shape, dtype=np.uint8),
+        }
+    )
+
+
+def test_ceiling_images_are_scaled_for_the_llm() -> None:
+    shrunk = make_policy().shrink_images(_observation())
+    width = default_ceiling_image_width
+    height = round(ceiling_shape[0] * width / ceiling_shape[1])
+    assert shrunk.images["top_mid"].shape == (height, width, 3)
+    assert shrunk.images[camera_name].shape == realsense_shape
+
+
+def test_zero_width_keeps_the_images() -> None:
+    observation = _observation()
+    assert (
+        make_policy(ceiling_image_width=0).shrink_images(observation)
+        is observation
+    )
+
+
+def test_negative_width_is_refused() -> None:
+    with pytest.raises(ValueError, match="ceiling_image_width"):
+        make_policy(ceiling_image_width=-1)

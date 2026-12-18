@@ -1,0 +1,93 @@
+{
+  "trial": "trial05",
+  "instruction": "주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 +y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.",
+  "direction": "+y",
+  "model": "anthropic/claude-opus-5-5",
+  "cube_before": {
+    "found": true,
+    "score": 0.934,
+    "centre_m": [
+      0.5321,
+      -0.1848
+    ],
+    "top_z_m": 0.0305,
+    "top_points": 1076,
+    "yaw_deg": -88.9
+  },
+  "cube_after": {
+    "found": false,
+    "score": 0.318
+  },
+  "cube_moved": null,
+  "hold": {
+    "grasp_low_z_m": 0.012,
+    "grasp_low_t_s": 24.91,
+    "hold_s": 0.0,
+    "hold_z_m": null,
+    "lift_m": null,
+    "frame_saved": false
+  },
+  "lift_hold": false,
+  "move_ok": false,
+  "outcome": "gave up",
+  "llm_turns": 4,
+  "usage": {
+    "input_tokens": 40540,
+    "llm_calls": 4,
+    "output_tokens": 2074,
+    "total_tokens": 42614
+  },
+  "cost_usd_estimate": 0.2036,
+  "guard_events": {
+    "approvals": 1,
+    "modified": [
+      {
+        "t": 113,
+        "guards": [
+          {
+            "after": [
+              -5.532443209797659,
+              -111.75012634909754,
+              -110.95276891565118,
+              -47.071287,
+              89.96809869086503,
+              -185.52227123689067,
+              5.0
+            ],
+            "before": [
+              -5.532443209797659,
+              -111.75012634909754,
+              -110.95276891565118,
+              -46.33283845905418,
+              89.96809869086503,
+              -185.52227123689067,
+              91.46341463414635
+            ],
+            "guard": "delta-limit"
+          }
+        ],
+        "detail": "delta_clamped"
+      }
+    ],
+    "errors": []
+  },
+  "policy_errors": [],
+  "model_failures": {
+    "turns": 4,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "cleanup": {
+    "skipped": "safety mode 3; the operator must release it"
+  },
+  "seconds": 44.2,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "realsense_seen_frames": 115,
+  "motion_video_frames": 518,
+  "safety_mode": 3
+}

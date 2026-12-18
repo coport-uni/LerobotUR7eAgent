@@ -1,0 +1,13 @@
+start joints [0.001, -94.418, -109.174, -66.411, 89.977, -179.975] (off home 0.0009 deg)
+all targets accepted by the IK solver with the capx bounds
+{"point": "centre", "tcp_m": [0.52, -0.1, 0.05], "arm": {"score": 0.895, "pixels": 37912, "valid_depth": 0.953, "base_m": [0.4945, -0.1364, 0.327]}, "cube": {"score": 0.918, "pixels": 2005, "valid_depth": 0.996, "base_m": [0.5869, -0.0899, 0.0151]}, "mat": {"pixel": [312, 315], "distance_m": 0.693, "valid": 1.0, "z_m": -0.0139, "z_std_mm": 1.12}}
+{"point": "y_low", "tcp_m": [0.52, -0.24, 0.05], "arm": {"score": 0.93, "pixels": 76314, "valid_depth": 0.926, "base_m": [0.483, -0.2596, 0.3519]}, "cube": {"score": 0.058, "pixels": 185, "valid_depth": 0.297, "base_m": [0.9131, 0.3193, 0.0126]}, "mat": {"pixel": [308, 430], "distance_m": 0.592, "valid": 1.0, "z_m": -0.0096, "z_std_mm": 0.83}}
+{"point": "y_high", "tcp_m": [0.52, 0.04, 0.05], "arm": {"score": 0.918, "pixels": 13573, "valid_depth": 0.967, "base_m": [0.5148, 0.0073, 0.2417]}, "cube": {"score": 0.941, "pixels": 2005, "valid_depth": 1.0, "base_m": [0.5866, -0.0898, 0.0168]}, "mat": {"pixel": [315, 228], "distance_m": 0.787, "valid": 1.0, "z_m": -0.0125, "z_std_mm": 0.84}}
+home again, error 0.0072 deg
+cube visible at ['centre', 'y_high'], hidden by the arm at ['y_low']
+cube drift between visible positions 0.9 mm
+centre: mat 0.693 m away, z -0.0139 m (calibration -0.0115), std 1.12 mm, cube covered 0.0
+y_low: mat 0.592 m away, z -0.0096 m (calibration -0.0115), std 0.83 mm, cube covered 0.992
+y_high: mat 0.787 m away, z -0.0125 m (calibration -0.0115), std 0.84 mm, cube covered 0.0
+checks {'arm_found': True, 'mat_height': True, 'mat_valid': True, 'cube_found_where_visible': True, 'cube_still': True}
+RESULT: PASS
