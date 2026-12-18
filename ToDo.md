@@ -1427,3 +1427,40 @@ Added during the task (2026-12-17, user requests):
 - [x] Docs (user request 2026-12-18): README hero (C3 trial 7), C3
       results section, spec C3 record, verification README row
 - [x] PR #62 for `feat/capx-c3`, merge to main (user request 2026-12-18)
+
+## Task 29 — CaP-X C3 on Haiku 5.5 (2026-12-18, user request)
+
+Same conditions as the final-note Opus 5.5 and Sonnet 5.5 series (final
+notes, RealSense + 480 px top_mid, +y / -y alternating, 30 calls, 900 s).
+
+- [x] Haiku 5.5 list prices in `claude_test/verify_capx_c1.py`
+- [x] `claude_test/place_cube.py`: cube back at the Opus start position
+      (0.528, -0.186); it drifted to y -0.230 and the box ends at -0.25
+- [x] 10 trials into `2026-12-18_capx_C3_pick_haiku/`, stops released
+      automatically
+- [x] Results against Opus 5.5 and Sonnet 5.5, failures by cause
+- [x] Photos checked and redacted (see `redact_c3_evidence.py`),
+      documents, PR
+- [x] Result: 1/10 on both stages (trial 9), $0.14 for the series. The
+      first pass grasped and carried the cube 30 mm in 10/10; nine had no
+      2 s hold, trial 7 went -y for +y, seven repeated the motion without
+      looking (protective stops in 1, 3, 4 and 6)
+- [x] First real use of the automatic recovery: 4 of 4 worked
+- [x] Correction to Task 28: `plan_grasp` is not unused any more. Haiku
+      called it in trials 4, 7 and 9 and took the finger direction from it
+      in trial 9
+
+## Task 30 — Switch Contact-GraspNet off (2026-12-18, user request)
+
+Issue #64. Applied after the Haiku series so the three models were
+compared on the same prompt.
+
+- [x] `ur7e_capx` policy: `plan_grasp` out of the system prompt and the
+      code namespace (`remove_plan_grasp`; the plugin under `external/`
+      is unmodified and a changed plugin prompt raises an error),
+      `CAPX_GRASPNET_URL` off
+- [x] Model notes, `perception/setup.sh`, `start_servers.sh`, C1 and C3
+      scripts: lines commented out, marked `GraspNet off`
+- [x] B3 scripts and `perception/graspnet/` kept as records
+- [ ] C3 on the robot with the changed prompt
+- [ ] PR

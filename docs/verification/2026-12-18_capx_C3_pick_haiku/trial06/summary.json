@@ -1,0 +1,112 @@
+{
+  "trial": "trial06",
+  "instruction": "주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 -y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.",
+  "direction": "-y",
+  "model": "anthropic/claude-haiku-5-5",
+  "cube_before": {
+    "found": true,
+    "score": 0.914,
+    "centre_m": [
+      0.5283,
+      -0.1102
+    ],
+    "median_m": [
+      0.5277,
+      -0.1127
+    ],
+    "top_z_m": 0.0292,
+    "top_points": 905,
+    "yaw_deg": -1.6
+  },
+  "cube_after": {
+    "found": true,
+    "score": 0.883,
+    "centre_m": [
+      0.5264,
+      -0.1485
+    ],
+    "median_m": [
+      0.5264,
+      -0.152
+    ],
+    "top_z_m": 0.0293,
+    "top_points": 993,
+    "yaw_deg": -89.0
+  },
+  "cube_moved": {
+    "dx_mm": -1.9,
+    "dy_mm": -38.3,
+    "norm_mm": 38.3
+  },
+  "hold": {
+    "grasp_low_z_m": 0.0128,
+    "grasp_low_t_s": 29.18,
+    "hold_s": 0.44,
+    "hold_z_m": 0.0531,
+    "lift_m": 0.0404,
+    "frame_saved": true
+  },
+  "lift_hold": false,
+  "move_ok": true,
+  "outcome": "gave up",
+  "llm_turns": 7,
+  "usage": {
+    "input_tokens": 59118,
+    "llm_calls": 7,
+    "output_tokens": 6643,
+    "total_tokens": 65761
+  },
+  "cost_usd_estimate": 0.0092,
+  "guard_events": {
+    "approvals": 1,
+    "modified": [
+      {
+        "t": 367,
+        "guards": [
+          {
+            "after": [
+              2.571634524401501,
+              -108.80038621262247,
+              -114.35165546175712,
+              -48.196294,
+              89.9845731071431,
+              -177.41957684336953,
+              95.0
+            ],
+            "before": [
+              2.571634524401501,
+              -108.80038621262247,
+              -114.35165546175712,
+              -46.32711476052971,
+              89.9845731071431,
+              -177.41957684336953,
+              8.536585365853659
+            ],
+            "guard": "delta-limit"
+          }
+        ],
+        "detail": "delta_clamped"
+      }
+    ],
+    "errors": []
+  },
+  "policy_errors": [],
+  "model_failures": {
+    "turns": 7,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "cleanup": {
+    "skipped": "safety mode 3; the operator must release it"
+  },
+  "seconds": 66.4,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "realsense_seen_frames": 369,
+  "motion_video_frames": 740,
+  "safety_mode": 3
+}
