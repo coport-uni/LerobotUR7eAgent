@@ -1,0 +1,91 @@
+{
+  "trial": "trial07",
+  "instruction": "주황색 큐브를 집어 5 cm 들어 올린 채 2초 이상 유지한 뒤, base 좌표계 +y 방향으로 30 mm 옮겨 매트 위에 내려놓고 그리퍼를 연 다음, 팔을 5 cm 들어 올리고 끝내라.",
+  "direction": "+y",
+  "model": "anthropic/claude-haiku-5-5",
+  "cube_before": {
+    "found": true,
+    "score": 0.922,
+    "centre_m": [
+      0.5264,
+      -0.1478
+    ],
+    "median_m": [
+      0.526,
+      -0.1503
+    ],
+    "top_z_m": 0.031,
+    "top_points": 905,
+    "yaw_deg": -89.0
+  },
+  "cube_after": {
+    "found": true,
+    "score": 0.922,
+    "centre_m": [
+      0.5272,
+      -0.1777
+    ],
+    "median_m": [
+      0.5274,
+      -0.1794
+    ],
+    "top_z_m": 0.027,
+    "top_points": 1162,
+    "yaw_deg": -4.6
+  },
+  "cube_moved": {
+    "dx_mm": 0.8,
+    "dy_mm": -29.9,
+    "norm_mm": 29.9
+  },
+  "hold": {
+    "grasp_low_z_m": 0.0084,
+    "grasp_low_t_s": 30.16,
+    "hold_s": 0.87,
+    "hold_z_m": 0.0448,
+    "lift_m": 0.0363,
+    "frame_saved": true
+  },
+  "lift_hold": false,
+  "move_ok": false,
+  "outcome": "gave up",
+  "llm_turns": 6,
+  "usage": {
+    "input_tokens": 75877,
+    "llm_calls": 6,
+    "output_tokens": 6118,
+    "total_tokens": 81995
+  },
+  "cost_usd_estimate": 0.0106,
+  "guard_events": {
+    "approvals": 0,
+    "modified": [],
+    "errors": []
+  },
+  "policy_errors": [],
+  "model_failures": {
+    "turns": 6,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "cleanup": {
+    "gripper_raw_before": 3,
+    "object_detected": false,
+    "tcp_after_run_m": [
+      0.5267,
+      -0.1754,
+      0.0492
+    ],
+    "lifted": true
+  },
+  "seconds": 62.4,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "realsense_seen_frames": 183,
+  "motion_video_frames": 837,
+  "safety_mode": 1
+}

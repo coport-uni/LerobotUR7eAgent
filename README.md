@@ -146,7 +146,7 @@ and B (perception servers) are verified on the real UR7e. Track C: C1
 (LLM-written moves inside a 50 mm box) passed 12/12 on Opus 5.5, C2
 (RealSense hand-eye calibration) passed at 4.0 mm mean position error,
 and C3 (pick the cube and move it 30 mm) succeeded 10/10 on Opus 5.5 and
-10/10 on Sonnet 5.5 with the final model notes.
+10/10 on Sonnet 5.5 with the final model notes (Haiku 5.5: 1/10).
 
 ---
 
@@ -254,7 +254,7 @@ under [Verification status](#verification-status).
 | | B09 | Recorded, no pass criterion: 1 of 9 trials picked and placed the lamp (table below) |
 | | B10 | 2026-12-17 re-run PASS: all 14 moves have a `note` (B09 not re-run). 2026-12-01 with B09: FAIL, all 328 moves noted but 3 of 265 `take_pic` calls not |
 | 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
-| 4. CaP-X (2026-12-10 to 12-18) | A1-A6, B1-B4, C1-C3 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 recorded (no target rate set): 7/10 in the first series, then 10/10 on Opus 5.5 and 10/10 on Sonnet 5.5 (table below). Evidence: `docs/verification/2026-12-1*_capx_*` |
+| 4. CaP-X (2026-12-10 to 12-18) | A1-A6, B1-B4, C1-C3 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 recorded (no target rate set): 7/10 in the first series, then 10/10 on Opus 5.5, 10/10 on Sonnet 5.5 and 1/10 on Haiku 5.5 (table below). Evidence: `docs/verification/2026-12-1*_capx_*` |
 
 ### B09: pick the lamp and move it 30 mm
 
@@ -283,13 +283,14 @@ All trials, stages and costs:
 2026-12-18, `capx` policy, 40 mm orange cube on a black mat, trials
 alternating base +y / -y. Success = lifted and held for 2 s or more, and
 set down 30 +/- 10 mm the instructed way. The first series changed the
-model notes on the way; the two repeats used the final notes throughout.
+model notes on the way; the later series used the final notes throughout.
 
 | Series | Success | Time per trial | API cost per trial (total) | LLM calls | Cube moved, mean (range) | Arm moved |
 |---|---|---|---|---|---|---|
 | Opus 5.5, first series | 7 / 10 | 59 s (9 trials) | $0.28 ($2.76) | 4.8 | 30.8 mm (28.6-33.7), 7 successes | 30.0-30.1 mm |
 | Opus 5.5, final notes | **10 / 10** | **56.5 s** (45-79) | $0.27 ($2.72) | 4.8 | 31.4 mm (28.4-34.9) | 30.0-30.1 mm |
-| Sonnet 5.5, final notes | **10 / 10** | 65.0 s (48-82) | **$0.13** ($1.34) | 6.1 | 30.2 mm (25.7-35.1) | 30.0-30.1 mm |
+| Sonnet 5.5, final notes | **10 / 10** | 65.0 s (48-82) | $0.13 ($1.34) | 6.1 | 30.2 mm (25.7-35.1) | 30.0-30.1 mm |
+| Haiku 5.5, final notes | 1 / 10 | 85.5 s (41-189) | **$0.014** ($0.14) | 8.0 (2-20) | 26.6 mm, 1 success | 30 mm a pass |
 
 - **All three failures were a finger landing on the cube** on the way
   down (trials 2, 5 and 6), which the controller ended with a protective
@@ -307,9 +308,20 @@ model notes on the way; the two repeats used the final notes throughout.
   the models commanded.
 - **Sonnet costs half as much; Opus is about 8 s faster** and needs
   fewer calls. Ten trials each do not separate their success rates.
-- **No trial called Contact-GraspNet** (`plan_grasp`): both models
-  grasped straight down at the cube centre from SAM3 and depth, so the
-  grasp server has not been exercised in a pick.
+- **Contact-GraspNet (`plan_grasp`) was barely used.** Opus and Sonnet
+  never called it; they grasped straight down at the cube centre from
+  SAM3 and depth. Haiku called it in trials 4, 7 and 9 and used it once:
+  in trial 9, its one success, the planner's finger direction turned the
+  gripper 10 degrees, while the position still came from depth. A
+  planned pose has never been executed as it is.
+- **Haiku 5.5 grasped the cube every time but did not do the whole
+  task.** Its first pass picked the cube up and carried it 30 mm in all
+  10 trials. Nine passes skipped the 2 s hold (0.4-0.9 s in the air
+  before moving on), which alone fails them; one of these (trial 7) also
+  went -y instead of +y. In seven trials it did not notice the cube had
+  already moved and ran the motion again, which ended in a protective
+  stop on the cube four times. Each stop was released and the arm sent
+  home automatically.
 - B09 above is not a like-for-like baseline: another object (the lamp),
   ceiling cameras without depth, and move tools instead of code.
 
