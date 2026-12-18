@@ -7,14 +7,15 @@ support is added as **plugin packages**; LeRobot itself is installed
 unmodified from PyPI. An LLM agent (Inspect Robots) drives the same
 robot class through a workspace-checked embodiment.
 
-![Claude Opus 5.5 writes Python that moves the UR7e gripper 3 cm along base +x](docs/verification/2026-12-17_capx_C1_box/xplus3_r1/c1_opus_xplus3.gif)
+![Claude Opus 5.5 writes Python that picks the orange cube, lifts it 5 cm and sets it down 30 mm away](docs/verification/2026-12-18_capx_C3_pick/trial07/c3_opus_trial07.gif)
 
-*CaP-X spec C1 on the real robot: Claude Opus 5.5, through the Inspect
-Robots `capx` policy and the `ur7e_capx` embodiment, writes the Python
-that moves the gripper 3 cm along base +x: +30.2 mm, error 0.5 mm, 2 LLM
-turns, 26 s (thinking at 8x, motion at 1x; all 12 C1 runs on Opus 5.5
-passed). The tool-calling agent's lamp pick-and-place (B09) is in
-[Results](#b09-pick-the-lamp-and-move-it-30-mm).*
+*CaP-X spec C3 on the real robot: Claude Opus 5.5, through the Inspect
+Robots `capx` policy and the `ur7e_capx` embodiment, finds the cube in
+the RealSense image, writes the Python that picks it up, lifts it 5 cm
+and sets it down 30 mm further along base +y (measured: 28.8 mm, 4 LLM
+calls, 52 s; LLM pauses cut). With the final model notes Opus 5.5 and
+Sonnet 5.5 each did this 10 times out of 10
+([results](#c3-pick-the-cube-and-move-it-30-mm)).*
 
 ---
 
@@ -132,7 +133,7 @@ then calls `move_joints` at up to 8.1 deg/s, and any move that would
 take the tool tip out of the workspace box is refused before it starts
 ([packages/inspect_robots_ur7e/README.md](packages/inspect_robots_ur7e/README.md)).
 
-### 6. Code as policies with CaP-X (in progress)
+### 6. Code as policies with CaP-X
 
 A second agent writes Python against perception helpers instead of
 calling move tools: the Inspect Robots `capx` policy with the
@@ -144,7 +145,8 @@ machine ([spec](docs/UR7e_CaPX_개발사양서.md),
 and B (perception servers) are verified on the real UR7e. Track C: C1
 (LLM-written moves inside a 50 mm box) passed 12/12 on Opus 5.5, C2
 (RealSense hand-eye calibration) passed at 4.0 mm mean position error,
-and C3 (pick the cube and move it 30 mm) is next.
+and C3 (pick the cube and move it 30 mm) succeeded 10/10 on Opus 5.5 and
+10/10 on Sonnet 5.5 with the final model notes.
 
 ---
 
@@ -252,7 +254,7 @@ under [Verification status](#verification-status).
 | | B09 | Recorded, no pass criterion: 1 of 9 trials picked and placed the lamp (table below) |
 | | B10 | 2026-12-17 re-run PASS: all 14 moves have a `note` (B09 not re-run). 2026-12-01 with B09: FAIL, all 328 moves noted but 3 of 265 `take_pic` calls not |
 | 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
-| 4. CaP-X (2026-12-10 to 12-17, in progress) | A1-A6, B1-B4, C1-C2 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 next (issue #61, waits for the lower box floor, #51). Evidence: `docs/verification/2026-12-1*_capx_*` |
+| 4. CaP-X (2026-12-10 to 12-18) | A1-A6, B1-B4, C1-C3 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 recorded (no target rate set): 7/10 in the first series, then 10/10 on Opus 5.5 and 10/10 on Sonnet 5.5 (table below). Evidence: `docs/verification/2026-12-1*_capx_*` |
 
 ### B09: pick the lamp and move it 30 mm
 
@@ -275,6 +277,41 @@ upright, about 23 mm away (19 mm along +y), after 47 LLM calls
 
 All trials, stages and costs:
 [B09 comparison](docs/verification/2026-12-01_B09_comparison/README.md).
+
+### C3: pick the cube and move it 30 mm
+
+2026-12-18, `capx` policy, 40 mm orange cube on a black mat, trials
+alternating base +y / -y. Success = lifted and held for 2 s or more, and
+set down 30 +/- 10 mm the instructed way. The first series changed the
+model notes on the way; the two repeats used the final notes throughout.
+
+| Series | Success | Time per trial | API cost per trial (total) | LLM calls | Cube moved, mean (range) | Arm moved |
+|---|---|---|---|---|---|---|
+| Opus 5.5, first series | 7 / 10 | 59 s (9 trials) | $0.28 ($2.76) | 4.8 | 30.8 mm (28.6-33.7), 7 successes | 30.0-30.1 mm |
+| Opus 5.5, final notes | **10 / 10** | **56.5 s** (45-79) | $0.27 ($2.72) | 4.8 | 31.4 mm (28.4-34.9) | 30.0-30.1 mm |
+| Sonnet 5.5, final notes | **10 / 10** | 65.0 s (48-82) | **$0.13** ($1.34) | 6.1 | 30.2 mm (25.7-35.1) | 30.0-30.1 mm |
+
+- **All three failures were a finger landing on the cube** on the way
+  down (trials 2, 5 and 6), which the controller ended with a protective
+  stop. The open Hand-E leaves about 5 mm on each side of the cube, and
+  in trials 5 and 6 the agent had aimed too close to the camera (7 mm in
+  trial 6): seen at 45 degrees, the points near the cube's top include
+  its front face. Since the notes say how to take the centre of the top
+  face, all 24 trials succeeded (4 in the first series, 20 in the
+  repeats).
+- **The arm moved exactly, the cube reading did not.** In all 27
+  successes the arm carried the cube 30.0-30.1 mm (RTDE) and lifted it
+  50 mm. The spread in "cube moved" (coefficient of variation 6.2 % for
+  Opus, 10.4 % for Sonnet) is the camera measurement and the cube
+  shifting as the fingers close or open, not a difference in the moves
+  the models commanded.
+- **Sonnet costs half as much; Opus is about 8 s faster** and needs
+  fewer calls. Ten trials each do not separate their success rates.
+- **No trial called Contact-GraspNet** (`plan_grasp`): both models
+  grasped straight down at the cube centre from SAM3 and depth, so the
+  grasp server has not been exercised in a pick.
+- B09 above is not a like-for-like baseline: another object (the lamp),
+  ceiling cameras without depth, and move tools instead of code.
 
 ### What we learned
 
@@ -407,14 +444,16 @@ The robot runs in remote control mode at 192.168.1.238 (PolyScope
 | [`packages/lerobot_robot_ur7e/`](packages/lerobot_robot_ur7e/README.md) | `ur7e_follower` robot class: features, limits, safety checks |
 | [`packages/lerobot_teleoperator_ur7e_keyboard/`](packages/lerobot_teleoperator_ur7e_keyboard/README.md) | `ur7e_keyboard` teleoperator and the `ur7e-keys` pipe |
 | [`packages/inspect_robots_ur7e/`](packages/inspect_robots_ur7e/README.md) | Inspect Robots `ur7e` embodiment, `ur7e_agent` policy, workspace guard |
+| [`packages/inspect_robots_ur7e_capx/`](packages/inspect_robots_ur7e_capx/README.md) | Inspect Robots `ur7e_capx` embodiment and policy, UR7e IK server, RealSense calibration |
 | [`external/URRobotController/`](https://github.com/coport-uni/URRobotController) | Hardware driver submodule: RTDE, servoJ session, gripper, Dashboard |
 | [`external/lerobot/`](https://github.com/huggingface/lerobot/tree/v0.7.0) | LeRobot v0.7.0 source for reading (shallow submodule); the venv installs the identical, unmodified PyPI wheel |
 | [`external/inspect-robots/`](https://github.com/robocurve/inspect-robots/tree/v1.0.0) | Inspect Robots v1.0.0 source, including `plugins/inspect-robots-agent` 0.30.0 (shallow submodule, identical to the installed wheels) |
 | [`external/inspect-robots-so101/`](https://github.com/robocurve/inspect-robots-so101/tree/v0.4.0) | SO-101 embodiment adapter v0.4.0, the model for `inspect_robots_ur7e` (shallow submodule, reference only) |
 | [`scripts/camera/`](scripts/camera/README.md) | HikVision RTSP -> v4l2loopback (`top_left`, `top_right`, `top_mid`) |
-| [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11, B01-B10) |
+| [`claude_test/`](claude_test/README.md) | Real-robot verification scripts (A01-A11, B01-B10, C01-C04, CaP-X `verify_capx_*`) |
 | [`docs/verification/`](docs/verification/README.md) | Evidence photos and measured results per test |
 | [`docs/UR7e_LeRobot_agent_개발사양서.md`](docs/UR7e_LeRobot_agent_개발사양서.md) | Development specification (Korean) |
+| [`docs/UR7e_CaPX_개발사양서.md`](docs/UR7e_CaPX_개발사양서.md) | CaP-X development specification (Korean) |
 | `ToDo.md` | Task history |
 
 Development follows [CLAUDE.md](CLAUDE.md) and the shared

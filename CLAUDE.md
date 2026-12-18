@@ -25,7 +25,7 @@ from PyPI; UR7e support is added as plugin packages under `packages/`.
 | `claude_test/verify_follower.py` | Real-robot checks A01-A09 |
 | `claude_test/verify_keyboard_teleop.py`, `verify_record_replay.py` | Real-robot checks A10, A11 |
 | `claude_test/verify_agent.py` | Real-robot LLM agent checks B01-B10 (run from the repo root) |
-| `claude_test/verify_capx_*.py` | CaP-X checks: A2 RealSense and board depth, A4 motion with the test box, B2 SAM3 |
+| `claude_test/verify_capx_*.py` | CaP-X checks: A2 RealSense and board depth, A4 motion with the test box, B2 SAM3, C1 moves in the box, C3 pick and move the cube |
 
 Setup: `uv venv --python 3.12 .venv`, `uv pip install -e .` equivalents
 for the root dependencies, `external/URRobotController` and every
