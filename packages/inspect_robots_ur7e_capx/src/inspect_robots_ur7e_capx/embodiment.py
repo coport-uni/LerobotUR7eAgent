@@ -90,6 +90,17 @@ mat_z_m = -0.012
 calibration_check_mean_mm = 4.0
 calibration_check_max_mm = 4.8
 occluding_tcp_y_m = -0.20
+# Task 32 (2026-12-21, user decision after the bottle pilot): at home the
+# Hand-E itself stands between the RealSense and what is just beyond it.
+# It hid the top 15 mm (the neck) of the 94 mm brown bottle standing 7 cm
+# beyond the home TCP, away from the camera
+# (`docs/verification/2026-12-21_capx_bottle_precheck_moved/`), and in
+# both Sonnet pilot trials the agent aimed by the body below and put a
+# finger on the rim (`2026-12-21_capx_bottle_pilot/`). From the TCP below
+# the bottle was seen whole.
+home_hidden_top_mm = 15
+home_hidden_beyond_cm = 7
+look_aside_tcp_m = (0.60, -0.02, 0.20)
 # C3 trial 5 (2026-12-18) stopped when a fully open finger (raw 3 of the
 # 0-255 range over the 50 mm stroke, about 49.4 mm) came down on the
 # 40 mm cube. After trials 1, 3 and 4 the closed fingers had centred the
@@ -156,7 +167,12 @@ Depth: `segment()` uses the `{camera}` image; `obs["depth"]` is its
 depth in metres aligned pixel for pixel (0 = no data), `obs["intrinsics"]`
 its 3x3 camera matrix.{extrinsics} Look with the arm near home: with the
 TCP at the camera end of the box (y below about {occluding_y:.2f}) the arm
-hides the middle of the image.
+hides the middle of the image. With the arm at home, the gripper itself
+hides what stands just beyond it, on the side away from the camera: in a
+check it hid the top {hidden_mm:.0f} mm of a bottle {beyond_cm:.0f} cm
+beyond the home TCP. To measure such an object, move the TCP aside first,
+for example to ({aside[0]:.2f}, {aside[1]:.2f}, {aside[2]:.2f}) m, and
+segment it in the next turn, whose observation shows the new pose.
 IK: `solve_ik(position, quaternion_wxyz)` takes the TCP position in the
 base frame, metres, and returns six joint angles in degrees for
 `move_to_joints`, choosing the solution nearest the previous answer (home
@@ -435,6 +451,9 @@ class Ur7eCapxEmbodiment(Ur7eEmbodiment):
                     else no_extrinsics_docs
                 ),
                 occluding_y=occluding_tcp_y_m,
+                hidden_mm=home_hidden_top_mm,
+                beyond_cm=home_hidden_beyond_cm,
+                aside=look_aside_tcp_m,
                 grasp=grasp,
                 box=box_text,
             )

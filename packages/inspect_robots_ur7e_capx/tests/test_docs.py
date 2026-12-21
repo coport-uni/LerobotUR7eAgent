@@ -12,9 +12,14 @@ from inspect_robots_ur7e_capx.embodiment import (
     Ur7eCapxEmbodiment,
     calibration_check_max_mm,
     calibration_check_mean_mm,
+    capx_x_m,
+    capx_y_m,
     capx_z_m,
     default_capx_home_deg,
     hand_e_open_width_m,
+    home_hidden_beyond_cm,
+    home_hidden_top_mm,
+    look_aside_tcp_m,
     mat_z_m,
     occluding_tcp_y_m,
     reference_object_width_m,
@@ -229,6 +234,17 @@ def test_calibration_accuracy_is_stated_only_when_calibrated() -> None:
 def test_occlusion_sentence_names_the_camera_end() -> None:
     docs = " ".join(_embodiment().info.docs.split())
     assert f"y below about {occluding_tcp_y_m:.2f}" in docs
+
+
+def test_look_aside_pose_is_named_and_inside_the_box() -> None:
+    docs = " ".join(_embodiment().info.docs.split())
+    x, y, z = look_aside_tcp_m
+    assert f"hid the top {home_hidden_top_mm:.0f} mm" in docs
+    assert f"{home_hidden_beyond_cm:.0f} cm beyond the home TCP" in docs
+    assert f"({x:.2f}, {y:.2f}, {z:.2f}) m" in docs
+    assert capx_x_m[0] <= x <= capx_x_m[1]
+    assert capx_y_m[0] <= y <= capx_y_m[1]
+    assert capx_z_m[0] <= z <= capx_z_m[1]
 
 
 def test_finger_clearance_follows_the_open_width() -> None:
