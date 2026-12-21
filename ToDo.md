@@ -1600,5 +1600,24 @@ user 2026-12-21; the items below wait for the user's confirmation.
       closed fingers centred the bottle in B (-0.1612 grasp, -0.1623
       place); the empty-face value -0.1554 was 6-7 mm toward +y; ruff
       clean. The pilot trials pass under both references
-- [ ] User decision: notes for the main series (current notes for both
+- [x] User decision: notes for the main series (current notes for both
       models, or add the round-object note first)
+- [x] User decision 2026-12-21: current notes for both models; Opus 5.5
+      10 trials, then Sonnet 5.5 10 trials
+- [ ] Opus 5.5 10 trials into `2026-12-21_capx_bottle_opus/`
+- [ ] Sonnet 5.5 10 trials into `2026-12-21_capx_bottle_sonnet/` (started
+      only after the Opus run ends with the arm home and the bottle
+      seated)
+- [x] Opus series stopped after trial 2 (both PASS: A->B lift 105 mm,
+      4.2 mm, 11 calls, $0.80, 109 s; B->A lift 85 mm, 9.9 mm, 7 calls,
+      $0.46, 80 s): before trial 3 the bottle stood seated in A (photo)
+      but read 10.0 mm from A's reference. The loose mounts drift once a
+      bottle is lifted out (1 mm play): from the Opus pilot on, B's empty
+      face moved from y -0.154 to -0.162/-0.165 and the bottle top in A
+      from -0.064 to -0.055, the touching mounts now about 2 cm apart
+- [x] `where_is`: the nearest mount reference within 25 mm, seated by the
+      top height within 10 mm; checked offline on the trial 3 reading
+      (A), drifted B (B), on the rim, between the mounts, fallen (None);
+      ruff clean. The plan's 10 mm xy limit becomes 25 mm (stated in the
+      report); earlier results do not change
+- [ ] User decision: re-fix the mounts, or continue with them loose

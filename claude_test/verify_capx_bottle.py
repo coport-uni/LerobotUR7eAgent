@@ -13,9 +13,10 @@
 # Success, two stages:
 #   pick: after the first low point the TCP rose at least 40 mm (the
 #     pocket is 25 mm deep), and the bottle is no longer in its mount;
-#   place: the bottle stands in the other mount, its top centre within
-#     10 mm of that mount's centre and its top within 10 mm of the seated
-#     height (resting on the rim reads about 25 mm higher).
+#   place: the bottle stands in the other mount: that mount is the
+#     nearest reference within 25 mm of the bottle's top centre (the loose
+#     mounts drift about 1 cm; first 10 mm), and its top is within 10 mm
+#     of the seated height (resting on the rim reads about 25 mm higher).
 # Glass: the cleanup opens the gripper on a held bottle only when the TCP
 # is at most 20 mm above that trial's grasp point (the bottle drops at
 # most 2 cm); otherwise the arm keeps holding it and the series stops for
@@ -83,7 +84,13 @@ extrinsics = c3.extrinsics
 # bottle-top value kept for it.
 mount_centres_m = {"A": (0.4843, -0.0645), "B": (0.4880, -0.1617)}
 seated_top_z_m = 0.0907
-seated_xy_tolerance_m = 0.010
+# Opus series trial 3 (2026-12-21) was skipped with the bottle seated in
+# A: lifting the bottle out of the tight pocket (1 mm play) drags the
+# loose mounts, and after four moves A read 10 mm toward +y and B 8-10 mm
+# toward -y. The mount is now the nearest reference within 25 mm (the
+# mounts stand about 100 mm apart), and seated means the top height
+# within 10 mm (resting on the rim reads about 25 mm higher).
+seated_xy_tolerance_m = 0.025
 seated_z_tolerance_m = 0.010
 lift_min_m = 0.040
 low_band_m = c3.low_band_m
@@ -231,18 +238,23 @@ aside_tcp_m = (0.60, -0.02, 0.20)
 
 
 def where_is(bottle):
-    """The mount the bottle stands in (seated and upright), or None."""
+    """The mount the bottle is seated in, or None.
+
+    The mount is the nearest reference within the xy tolerance; seated
+    means the top within the height tolerance of the seated height.
+    """
     if not bottle.get("found"):
         return None
     xy = np.array(bottle["centre_m"])
-    for name, centre in mount_centres_m.items():
-        off = float(np.linalg.norm(xy - np.array(centre)))
-        if (
-            off <= seated_xy_tolerance_m
-            and abs(bottle["top_z_m"] - seated_top_z_m) <= seated_z_tolerance_m
-        ):
-            return name
-    return None
+    name, off = min(
+        (
+            (name, float(np.linalg.norm(xy - np.array(centre))))
+            for name, centre in mount_centres_m.items()
+        ),
+        key=lambda item: item[1],
+    )
+    seated = abs(bottle["top_z_m"] - seated_top_z_m) <= seated_z_tolerance_m
+    return name if off <= seated_xy_tolerance_m and seated else None
 
 
 def offsets(bottle):
