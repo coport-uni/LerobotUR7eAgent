@@ -18,6 +18,9 @@ import numpy as np
 view = (480, 270)
 mosaic = 24
 panels = ("top_left", "top_mid", "top_right")
+# Stills that hold the three ceiling panels side by side: C3's hold frame
+# and the bottle task's (issue #68) frame at the top of the lift.
+row_stills = ("hold_frame.jpg", "lift_frame.jpg")
 # (x0, y0, x1, y1) in a 480 x 270 view.
 regions = {
     "top_left": ((295, 0, 480, 50), (360, 0, 480, 88)),
@@ -87,13 +90,18 @@ def main():
     for folder in map(Path, sys.argv[2:]):
         root = folder.parent
         for path in sorted(folder.rglob("*.jpg")):
-            name = path.stem.split("_", 1)[-1]
+            # "before_top_mid" and a bare "top_mid" both name a panel.
+            name = (
+                path.stem
+                if path.stem in panels
+                else path.stem.split("_", 1)[-1]
+            )
             if path.name.startswith("seen_realsense_"):
                 if not (path.parent / "seen_realsense.mp4").exists():
                     raise SystemExit(f"{path.parent}: pack the frames first")
                 stash(path, archive, root)
                 packed += 1
-            elif name in panels or path.name == "hold_frame.jpg":
+            elif name in panels or path.name in row_stills:
                 source = stash(path, archive, root)
                 image = cv2.imread(str(source))
                 image = (
