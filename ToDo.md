@@ -1516,7 +1516,7 @@ user 2026-12-21; the items below wait for the user's confirmation.
 - [x] Sonnet pilot, 2 trials (not counted)
 - [x] Opus 5.5 10 trials into `2026-12-21_capx_bottle_opus/`
 - [x] Sonnet 5.5 10 trials into `2026-12-21_capx_bottle_sonnet/`
-- [ ] Comparison, photos checked, docs, PR (mount STL/STEP included)
+- [x] Comparison, photos checked, docs, PR (mount STL/STEP included): PR #69
 - [x] User decisions 2026-12-21: mounts stay where they are (fixed);
       instruction states the goal only (no pocket geometry); bottle is
       the 100 mL brown wide-mouth reagent bottle BT1040-100 (navimro
@@ -1783,3 +1783,9 @@ user 2026-12-21; the items below wait for the user's confirmation.
         the measured top centre along y (issue comment said 2.4)
       - Commits d563d4f (drift references, holding check), b6e01ae
         (redaction); ruff clean, 51 package tests passed
+- [x] Branch pushed, PR #69 opened (commits 685bec3, bdc5bd8, d563d4f,
+      b6e01ae, 1df5217 and this ToDo record). Open, not fixed: a
+      Hand-E read error in the cleanup (`STA ?`) is unhandled and hung
+      the script (failed safe; Sonnet trial 8); the stop at TCP z
+      ~0.079 above B is unexplained
+- [ ] Merge PR #69 after the user's review
