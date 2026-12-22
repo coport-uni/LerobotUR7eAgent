@@ -1,0 +1,263 @@
+{
+  "before": {
+    "bottle": {
+      "found": true,
+      "score": 0.949,
+      "top_z_m": 0.0916,
+      "centre_m": [
+        0.4792,
+        -0.1366
+      ],
+      "extent_mm": [
+        42.7,
+        13.1
+      ],
+      "top_points": 592,
+      "profile": [
+        {
+          "z_m": 0.0062,
+          "width_mm": 33.6,
+          "points": 186
+        },
+        {
+          "z_m": 0.0112,
+          "width_mm": 43.2,
+          "points": 161
+        },
+        {
+          "z_m": 0.0162,
+          "width_mm": 51.6,
+          "points": 156
+        },
+        {
+          "z_m": 0.0212,
+          "width_mm": 53.2,
+          "points": 174
+        },
+        {
+          "z_m": 0.0262,
+          "width_mm": 53.4,
+          "points": 169
+        },
+        {
+          "z_m": 0.0312,
+          "width_mm": 53.4,
+          "points": 166
+        },
+        {
+          "z_m": 0.0362,
+          "width_mm": 52.2,
+          "points": 166
+        },
+        {
+          "z_m": 0.0412,
+          "width_mm": 50.6,
+          "points": 165
+        },
+        {
+          "z_m": 0.0462,
+          "width_mm": 49.6,
+          "points": 177
+        },
+        {
+          "z_m": 0.0512,
+          "width_mm": 52.8,
+          "points": 190
+        },
+        {
+          "z_m": 0.0562,
+          "width_mm": 52.3,
+          "points": 201
+        },
+        {
+          "z_m": 0.0612,
+          "width_mm": 50.8,
+          "points": 191
+        },
+        {
+          "z_m": 0.0662,
+          "width_mm": 47.6,
+          "points": 196
+        },
+        {
+          "z_m": 0.0712,
+          "width_mm": 45.3,
+          "points": 200
+        },
+        {
+          "z_m": 0.0762,
+          "width_mm": 39.0,
+          "points": 488
+        },
+        {
+          "z_m": 0.0812,
+          "width_mm": 39.9,
+          "points": 450
+        },
+        {
+          "z_m": 0.0862,
+          "width_mm": 43.7,
+          "points": 248
+        },
+        {
+          "z_m": 0.0912,
+          "width_mm": 36.9,
+          "points": 204
+        },
+        {
+          "z_m": 0.0962,
+          "width_mm": 25.2,
+          "points": 127
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.914,
+        "top_z_m": 0.0338,
+        "centre_m": [
+          0.4783,
+          -0.115
+        ],
+        "extent_mm": [
+          74.1,
+          78.4
+        ],
+        "top_points": 604
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2001
+    ]
+  },
+  "after": {
+    "bottle": {
+      "found": true,
+      "score": 0.957,
+      "top_z_m": 0.0908,
+      "centre_m": [
+        0.4787,
+        -0.136
+      ],
+      "extent_mm": [
+        41.7,
+        14.6
+      ],
+      "top_points": 596,
+      "profile": [
+        {
+          "z_m": 0.0076,
+          "width_mm": 33.3,
+          "points": 198
+        },
+        {
+          "z_m": 0.0126,
+          "width_mm": 45.3,
+          "points": 159
+        },
+        {
+          "z_m": 0.0176,
+          "width_mm": 51.7,
+          "points": 149
+        },
+        {
+          "z_m": 0.0226,
+          "width_mm": 54.5,
+          "points": 152
+        },
+        {
+          "z_m": 0.0276,
+          "width_mm": 54.3,
+          "points": 147
+        },
+        {
+          "z_m": 0.0326,
+          "width_mm": 54.0,
+          "points": 151
+        },
+        {
+          "z_m": 0.0376,
+          "width_mm": 52.3,
+          "points": 166
+        },
+        {
+          "z_m": 0.0426,
+          "width_mm": 50.5,
+          "points": 169
+        },
+        {
+          "z_m": 0.0476,
+          "width_mm": 49.9,
+          "points": 205
+        },
+        {
+          "z_m": 0.0526,
+          "width_mm": 52.2,
+          "points": 228
+        },
+        {
+          "z_m": 0.0576,
+          "width_mm": 51.3,
+          "points": 220
+        },
+        {
+          "z_m": 0.0626,
+          "width_mm": 51.0,
+          "points": 205
+        },
+        {
+          "z_m": 0.0676,
+          "width_mm": 48.3,
+          "points": 194
+        },
+        {
+          "z_m": 0.0726,
+          "width_mm": 43.4,
+          "points": 289
+        },
+        {
+          "z_m": 0.0776,
+          "width_mm": 38.3,
+          "points": 636
+        },
+        {
+          "z_m": 0.0826,
+          "width_mm": 40.9,
+          "points": 252
+        },
+        {
+          "z_m": 0.0876,
+          "width_mm": 43.6,
+          "points": 265
+        },
+        {
+          "z_m": 0.0926,
+          "width_mm": 37.9,
+          "points": 201
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.922,
+        "top_z_m": 0.0327,
+        "centre_m": [
+          0.4784,
+          -0.1308
+        ],
+        "extent_mm": [
+          74.4,
+          48.7
+        ],
+        "top_points": 583
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  }
+}

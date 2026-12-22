@@ -1,0 +1,320 @@
+{
+  "before": {
+    "bottle": {
+      "found": true,
+      "score": 0.957,
+      "top_z_m": 0.0905,
+      "centre_m": [
+        0.4855,
+        -0.0645
+      ],
+      "extent_mm": [
+        36.0,
+        17.0
+      ],
+      "top_points": 604,
+      "profile": [
+        {
+          "z_m": 0.0053,
+          "width_mm": 20.3,
+          "points": 161
+        },
+        {
+          "z_m": 0.0103,
+          "width_mm": 43.7,
+          "points": 251
+        },
+        {
+          "z_m": 0.0153,
+          "width_mm": 53.1,
+          "points": 188
+        },
+        {
+          "z_m": 0.0203,
+          "width_mm": 56.0,
+          "points": 144
+        },
+        {
+          "z_m": 0.0253,
+          "width_mm": 55.8,
+          "points": 144
+        },
+        {
+          "z_m": 0.0303,
+          "width_mm": 53.4,
+          "points": 145
+        },
+        {
+          "z_m": 0.0353,
+          "width_mm": 52.1,
+          "points": 144
+        },
+        {
+          "z_m": 0.0403,
+          "width_mm": 48.3,
+          "points": 169
+        },
+        {
+          "z_m": 0.0453,
+          "width_mm": 52.3,
+          "points": 170
+        },
+        {
+          "z_m": 0.0503,
+          "width_mm": 52.7,
+          "points": 137
+        },
+        {
+          "z_m": 0.0553,
+          "width_mm": 52.2,
+          "points": 153
+        },
+        {
+          "z_m": 0.0603,
+          "width_mm": 52.6,
+          "points": 164
+        },
+        {
+          "z_m": 0.0653,
+          "width_mm": 48.6,
+          "points": 165
+        },
+        {
+          "z_m": 0.0703,
+          "width_mm": 46.8,
+          "points": 186
+        },
+        {
+          "z_m": 0.0753,
+          "width_mm": 44.4,
+          "points": 200
+        },
+        {
+          "z_m": 0.0803,
+          "width_mm": 40.3,
+          "points": 234
+        },
+        {
+          "z_m": 0.0853,
+          "width_mm": 35.8,
+          "points": 298
+        },
+        {
+          "z_m": 0.0903,
+          "width_mm": 32.9,
+          "points": 205
+        },
+        {
+          "z_m": 0.0953,
+          "width_mm": 18.2,
+          "points": 86
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.828,
+        "top_z_m": 0.0152,
+        "centre_m": [
+          0.4879,
+          -0.1541
+        ],
+        "extent_mm": [
+          86.7,
+          89.5
+        ],
+        "top_points": 4247
+      },
+      {
+        "score": 0.824,
+        "top_z_m": 0.0406,
+        "centre_m": [
+          0.4855,
+          -0.061
+        ],
+        "extent_mm": [
+          70.5,
+          24.6
+        ],
+        "top_points": 223
+      },
+      {
+        "score": 0.59,
+        "top_z_m": 0.0201,
+        "centre_m": [
+          0.4867,
+          -0.1167
+        ],
+        "extent_mm": [
+          83.9,
+          147.7
+        ],
+        "top_points": 3598
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  },
+  "after": {
+    "bottle": {
+      "found": true,
+      "score": 0.957,
+      "top_z_m": 0.0911,
+      "centre_m": [
+        0.4863,
+        -0.0652
+      ],
+      "extent_mm": [
+        37.8,
+        18.5
+      ],
+      "top_points": 692,
+      "profile": [
+        {
+          "z_m": 0.0038,
+          "width_mm": 7.9,
+          "points": 25
+        },
+        {
+          "z_m": 0.0088,
+          "width_mm": 37.0,
+          "points": 275
+        },
+        {
+          "z_m": 0.0138,
+          "width_mm": 51.6,
+          "points": 218
+        },
+        {
+          "z_m": 0.0188,
+          "width_mm": 55.7,
+          "points": 159
+        },
+        {
+          "z_m": 0.0238,
+          "width_mm": 55.9,
+          "points": 126
+        },
+        {
+          "z_m": 0.0288,
+          "width_mm": 52.5,
+          "points": 142
+        },
+        {
+          "z_m": 0.0338,
+          "width_mm": 51.4,
+          "points": 134
+        },
+        {
+          "z_m": 0.0388,
+          "width_mm": 49.7,
+          "points": 137
+        },
+        {
+          "z_m": 0.0438,
+          "width_mm": 50.8,
+          "points": 184
+        },
+        {
+          "z_m": 0.0488,
+          "width_mm": 52.4,
+          "points": 200
+        },
+        {
+          "z_m": 0.0538,
+          "width_mm": 53.2,
+          "points": 157
+        },
+        {
+          "z_m": 0.0588,
+          "width_mm": 52.9,
+          "points": 150
+        },
+        {
+          "z_m": 0.0638,
+          "width_mm": 50.0,
+          "points": 167
+        },
+        {
+          "z_m": 0.0688,
+          "width_mm": 48.0,
+          "points": 157
+        },
+        {
+          "z_m": 0.0738,
+          "width_mm": 45.5,
+          "points": 194
+        },
+        {
+          "z_m": 0.0788,
+          "width_mm": 42.6,
+          "points": 190
+        },
+        {
+          "z_m": 0.0838,
+          "width_mm": 38.8,
+          "points": 270
+        },
+        {
+          "z_m": 0.0888,
+          "width_mm": 37.0,
+          "points": 344
+        },
+        {
+          "z_m": 0.0938,
+          "width_mm": 28.4,
+          "points": 159
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.793,
+        "top_z_m": 0.0413,
+        "centre_m": [
+          0.4844,
+          -0.0612
+        ],
+        "extent_mm": [
+          70.9,
+          25.7
+        ],
+        "top_points": 224
+      },
+      {
+        "score": 0.758,
+        "top_z_m": 0.0155,
+        "centre_m": [
+          0.4877,
+          -0.1543
+        ],
+        "extent_mm": [
+          86.5,
+          89.1
+        ],
+        "top_points": 3794
+      },
+      {
+        "score": 0.727,
+        "top_z_m": 0.0209,
+        "centre_m": [
+          0.4862,
+          -0.1144
+        ],
+        "extent_mm": [
+          84.0,
+          148.2
+        ],
+        "top_points": 2653
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  }
+}

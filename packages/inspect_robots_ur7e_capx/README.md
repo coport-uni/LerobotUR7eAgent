@@ -41,6 +41,13 @@ mat (the controller TCP is 20 mm beyond them). Home is
 the A4 start pose, tool straight down at TCP (0.49, -0.13, 0.15) m. Give
 `ur7e-ik-server` the same `--home-deg` and `--tcp-z-low`.
 
+The model notes also say that at home the gripper hides what stands
+just beyond it (in the bottle check, the top `home_hidden_top_mm` 15 mm
+of a bottle `home_hidden_beyond_cm` 7 cm beyond the home TCP), so the
+model should move the TCP aside to `look_aside_tcp_m` (0.60, -0.02,
+0.20) m and segment in the next turn (added 2026-12-21 after the first
+bottle pilot, issue #68).
+
 Embodiment options (`-E key=value`) are those of `ur7e` plus
 `realsense_serial`, `realsense_width` / `realsense_height` (default
 640 x 480), `extrinsics_file`, `box_m` (0 = off) and `hikvision` (the

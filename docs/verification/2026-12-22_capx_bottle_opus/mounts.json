@@ -1,0 +1,228 @@
+{
+  "refs": {
+    "A": [
+      0.4796,
+      -0.0558
+    ],
+    "B": [
+      0.4787,
+      -0.136
+    ]
+  },
+  "history": [
+    {
+      "trial": "trial05",
+      "when": "before",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4775,
+          -0.0583
+        ],
+        "B": [
+          0.4831,
+          -0.1488
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial05",
+      "when": "after",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0555
+        ],
+        "B": [
+          0.4829,
+          -0.1494
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial06",
+      "when": "before",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4828,
+          -0.1494
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial06",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.481,
+          -0.1426
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial07",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4816,
+          -0.1406
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial07",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4805,
+          -0.1425
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial08",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4805,
+          -0.1428
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial09",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4795,
+          -0.1352
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial09",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4792,
+          -0.1361
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial10",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4792,
+          -0.1366
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial10",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4787,
+          -0.136
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    }
+  ]
+}

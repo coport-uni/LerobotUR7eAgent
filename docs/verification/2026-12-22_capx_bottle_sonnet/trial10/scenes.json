@@ -1,0 +1,319 @@
+{
+  "before": {
+    "bottle": {
+      "found": true,
+      "score": 0.961,
+      "top_z_m": 0.0882,
+      "centre_m": [
+        0.4742,
+        -0.0827
+      ],
+      "extent_mm": [
+        34.1,
+        21.5
+      ],
+      "top_points": 636,
+      "profile": [
+        {
+          "z_m": -0.0223,
+          "width_mm": 31.0,
+          "points": 102
+        },
+        {
+          "z_m": -0.0173,
+          "width_mm": 28.6,
+          "points": 22
+        },
+        {
+          "z_m": 0.0027,
+          "width_mm": 22.5,
+          "points": 121
+        },
+        {
+          "z_m": 0.0077,
+          "width_mm": 34.4,
+          "points": 100
+        },
+        {
+          "z_m": 0.0127,
+          "width_mm": 47.6,
+          "points": 144
+        },
+        {
+          "z_m": 0.0177,
+          "width_mm": 55.2,
+          "points": 151
+        },
+        {
+          "z_m": 0.0227,
+          "width_mm": 57.2,
+          "points": 143
+        },
+        {
+          "z_m": 0.0277,
+          "width_mm": 55.9,
+          "points": 152
+        },
+        {
+          "z_m": 0.0327,
+          "width_mm": 54.5,
+          "points": 151
+        },
+        {
+          "z_m": 0.0377,
+          "width_mm": 50.9,
+          "points": 158
+        },
+        {
+          "z_m": 0.0427,
+          "width_mm": 50.0,
+          "points": 180
+        },
+        {
+          "z_m": 0.0477,
+          "width_mm": 51.0,
+          "points": 178
+        },
+        {
+          "z_m": 0.0527,
+          "width_mm": 51.7,
+          "points": 190
+        },
+        {
+          "z_m": 0.0577,
+          "width_mm": 50.7,
+          "points": 177
+        },
+        {
+          "z_m": 0.0627,
+          "width_mm": 49.4,
+          "points": 160
+        },
+        {
+          "z_m": 0.0677,
+          "width_mm": 48.1,
+          "points": 161
+        },
+        {
+          "z_m": 0.0727,
+          "width_mm": 42.6,
+          "points": 162
+        },
+        {
+          "z_m": 0.0777,
+          "width_mm": 39.5,
+          "points": 233
+        },
+        {
+          "z_m": 0.0827,
+          "width_mm": 34.0,
+          "points": 308
+        },
+        {
+          "z_m": 0.0877,
+          "width_mm": 29.6,
+          "points": 221
+        },
+        {
+          "z_m": 0.0927,
+          "width_mm": 12.3,
+          "points": 104
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.977,
+        "top_z_m": 0.0169,
+        "centre_m": [
+          0.4764,
+          -0.1706
+        ],
+        "extent_mm": [
+          88.3,
+          83.1
+        ],
+        "top_points": 2991
+      },
+      {
+        "score": 0.957,
+        "top_z_m": 0.043,
+        "centre_m": [
+          0.4743,
+          -0.0789
+        ],
+        "extent_mm": [
+          69.8,
+          28.2
+        ],
+        "top_points": 240
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  },
+  "after": {
+    "bottle": {
+      "found": true,
+      "score": 0.961,
+      "top_z_m": 0.0879,
+      "centre_m": [
+        0.4748,
+        -0.0829
+      ],
+      "extent_mm": [
+        35.2,
+        24.8
+      ],
+      "top_points": 745,
+      "profile": [
+        {
+          "z_m": -0.0218,
+          "width_mm": 15.2,
+          "points": 35
+        },
+        {
+          "z_m": -0.0168,
+          "width_mm": 23.3,
+          "points": 56
+        },
+        {
+          "z_m": -0.0018,
+          "width_mm": 12.4,
+          "points": 68
+        },
+        {
+          "z_m": 0.0032,
+          "width_mm": 25.7,
+          "points": 106
+        },
+        {
+          "z_m": 0.0082,
+          "width_mm": 37.3,
+          "points": 118
+        },
+        {
+          "z_m": 0.0132,
+          "width_mm": 50.9,
+          "points": 151
+        },
+        {
+          "z_m": 0.0182,
+          "width_mm": 55.2,
+          "points": 143
+        },
+        {
+          "z_m": 0.0232,
+          "width_mm": 56.4,
+          "points": 136
+        },
+        {
+          "z_m": 0.0282,
+          "width_mm": 55.1,
+          "points": 139
+        },
+        {
+          "z_m": 0.0332,
+          "width_mm": 53.4,
+          "points": 143
+        },
+        {
+          "z_m": 0.0382,
+          "width_mm": 49.8,
+          "points": 173
+        },
+        {
+          "z_m": 0.0432,
+          "width_mm": 49.2,
+          "points": 165
+        },
+        {
+          "z_m": 0.0482,
+          "width_mm": 50.6,
+          "points": 198
+        },
+        {
+          "z_m": 0.0532,
+          "width_mm": 51.8,
+          "points": 185
+        },
+        {
+          "z_m": 0.0582,
+          "width_mm": 51.2,
+          "points": 155
+        },
+        {
+          "z_m": 0.0632,
+          "width_mm": 49.8,
+          "points": 153
+        },
+        {
+          "z_m": 0.0682,
+          "width_mm": 47.5,
+          "points": 159
+        },
+        {
+          "z_m": 0.0732,
+          "width_mm": 42.9,
+          "points": 156
+        },
+        {
+          "z_m": 0.0782,
+          "width_mm": 40.4,
+          "points": 202
+        },
+        {
+          "z_m": 0.0832,
+          "width_mm": 36.2,
+          "points": 309
+        },
+        {
+          "z_m": 0.0882,
+          "width_mm": 31.4,
+          "points": 334
+        },
+        {
+          "z_m": 0.0932,
+          "width_mm": 11.3,
+          "points": 72
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.973,
+        "top_z_m": 0.0176,
+        "centre_m": [
+          0.4769,
+          -0.1732
+        ],
+        "extent_mm": [
+          85.5,
+          87.7
+        ],
+        "top_points": 2954
+      },
+      {
+        "score": 0.957,
+        "top_z_m": 0.0423,
+        "centre_m": [
+          0.4742,
+          -0.078
+        ],
+        "extent_mm": [
+          69.8,
+          28.7
+        ],
+        "top_points": 250
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  }
+}

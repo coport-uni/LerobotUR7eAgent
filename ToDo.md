@@ -666,7 +666,7 @@ account. Output is a private claude.ai page (not in the repo).
       the object and the TCP instead
 - [ ] Decide whether spec section 6 item 3 changes 0.5-0.8 m to
       0.5-0.71 m (needs the user's decision and a docs PR)
-- [ ] After the camera is moved: one still frame check (no motion)
+- [x] After the camera is moved: one still frame check (no motion)
 - [x] Issue #42 opened for Task 18
 - [x] Task 18 correction: Min-Z at 640x480 is 0.175 m (datasheet), not
       0.15 m; accuracy is +/-2 % up to 2 m, so 0.71 m does not guarantee
@@ -675,7 +675,7 @@ account. Output is a private claude.ai page (not in the repo).
 - [x] Task 18: 3D-printed stand design spec for the 3030 profile table,
       with the user's M3x5, M4x12 and M6x12 screws; -y side, because the
       front position is off the table (branch docs/d435i-stand)
-- [ ] Task 18: measure slots, screw heads and free space; print; install
+- [x] Task 18: measure slots, screw heads and free space; print; install
 - [ ] Task 18: depth check with the board at 0.5-0.71 m, then C2
 - [x] Task 18: PR #43 opened for the spec change and the stand spec
 - [x] Task 18: screw dimensions confirmed from the MISUMI tables the user
@@ -1471,3 +1471,521 @@ compared on the same prompt.
 - [x] Second reason written down (user question): GraspNet plans for the
       Franka's 80 mm opening, the Hand-E opens 50 mm, and `plan_grasp`
       returns no width
+
+## Task 31 — Close finished issues (2026-12-20, user request)
+
+Issue #67.
+
+User request: close the issues whose work is done, and #42 (the D435i
+stand was installed and checked on 2026-12-16, Task 19).
+- [x] #3, #13, #35, #36, #57: checkboxes ticked to match the merged
+      work, closed as completed with the PRs and results
+- [x] #42: closed as completed; the separate board depth check at
+      0.5-0.71 m after installation stays unticked (the C2 position check
+      and the y-edge mat depth cover those distances), and the stand's
+      push, 1 h hold and temperature checks were not done
+- [x] #33 (Kinex), #34 (Robota-RSI): closed as not planned, no direction
+      chosen; the Robota-RSI code re-check is dropped with #34
+- [x] Task 18 boxes ticked: stand installed, still frame checked
+- [ ] Left open: #47 (Hand-E payload, needs the operator at the pendant)
+
+## Task 32 — CaP-X: move the brown glass bottle between mounts (2026-12-21, user request)
+
+Issue #68.
+
+User request: with `capx`, pick the brown glass bottle out of one mount
+(`docs/objects/reagent_bottle_tile_L1_v1_tile.stl`) and put it into the
+other; 10 trials on Opus 5.5 and 10 on Sonnet 5.5. Plan proposed to the
+user 2026-12-21; the items below wait for the user's confirmation.
+
+- [x] Pre-check without motion: mount 90 x 90 x 29 mm, pocket 25 mm deep,
+      narrowest diameter 57 mm, funnel to 67 mm at the top; the Hand-E
+      opens 50 mm, so the bottle must be taken by the neck or cap.
+      Snapshot `2026-12-21_capx_bottle_scene/`: bottle mount near
+      (0.49, -0.13), empty mount near (0.50, -0.24), at the CaP-X box
+      edge (y >= -0.25); robot in normal mode
+- [x] User decisions: mount positions (move +y about 6 cm, or widen the
+      box), instruction with or without the pocket geometry, bottle
+      dimensions, pilot and success criteria
+- [x] Measure the bottle (neck/cap width, height, seated top height)
+- [x] `claude_test/verify_capx_bottle.py` on top of `verify_capx_c3.py`
+      (same cameras, 30 calls, 900 s, automatic stop release); A->B and
+      B->A alternating; stages pick (TCP rose >= 40 mm with the bottle
+      held, bottle left its mount) and place (top centre within 8 mm of
+      the target mount centre, top height within 10 mm of seated)
+- [x] Sonnet pilot, 2 trials (not counted)
+- [x] Opus 5.5 10 trials into `2026-12-21_capx_bottle_opus/`
+- [x] Sonnet 5.5 10 trials into `2026-12-21_capx_bottle_sonnet/`
+- [x] Comparison, photos checked, docs, PR (mount STL/STEP included): PR #69
+- [x] User decisions 2026-12-21: mounts stay where they are (fixed);
+      instruction states the goal only (no pocket geometry); bottle is
+      the 100 mL brown wide-mouth reagent bottle BT1040-100 (navimro
+      K11660636): 55 x 112 mm, neck 35 mm inner diameter, glass lid
+      (page gives no neck outer diameter, lid size or weight)
+- [x] Revised plan proposed 2026-12-21 (neck grasp, no gripper opening
+      while the bottle is in the air, box edge check); waits for the
+      user's answers on the lid, the neck width and the pilot
+- [x] User answers 2026-12-21: no glass lid, only the bottle is moved;
+      mount geometry from `docs/objects/reagent_bottle_tile_L1_v1_tile`
+      (STEP: 20 mm through-hole, four 8 mm screw holes, curved pocket
+      wall); neck width not given, measured with the camera; plan,
+      Sonnet pilot and the no-open-in-the-air rule approved
+- [x] Pre-check on the robot (one slow move aside and home,
+      `2026-12-21_capx_bottle_precheck/`): mount A at (0.490, -0.075), not
+      -0.13 (at home the arm only overlaps it in the image); mount B at
+      (0.497, -0.252), about 2 mm past the TCP box edge y -0.25; bottle
+      top seated at z 0.0857 (about 94 mm without the lid), neck 36-40 mm,
+      body 52-56 mm; at home the fingers hide the neck
+- [x] `claude_test/verify_capx_bottle.py` written (measure and trial
+      modes, glass release rule, own stop unlock); scoring helpers checked
+      offline with synthetic samples; ruff clean; claude_test README row
+- [x] User decision: mount B centre past the box edge (widen y_low or
+      keep -0.25)
+- [x] The operator moved the mounts (2026-12-21) instead of widening the
+      box: they now touch along y, A (bottle) at (0.484, -0.065), B at
+      (0.488, -0.155), 90.9 mm apart; seated top z 0.0907; both well
+      inside the box (`2026-12-21_capx_bottle_precheck_moved/`); the box
+      stays -0.25..0.05
+- [x] Mount references in `verify_capx_bottle.py` updated to the new
+      layout (A (0.4843, -0.0645), B (0.4879, -0.1554), seated top z
+      0.0907); ruff check and format clean
+- [x] Video of every trial (user request 2026-12-21): `motion.mp4`
+      (three ceiling cameras, from before the CLI to after the arm is
+      cleared) is recorded per trial; the RealSense frames the LLM saw
+      are joined into `seen_realsense.mp4` per trial after each series
+- [x] Sonnet pilot, 2 trials, into `2026-12-21_capx_bottle_pilot/`
+      (started 2026-12-21 06:06)
+- [x] Pilot result: 0/2 on both stages, a protective stop in both and
+      GIVE_UP after 7 and 8 calls ($0.25, $0.31). Same cause twice: at
+      CaP-X home the fingers hide the bottle neck in A from the RealSense,
+      so the model centred on the visible body and aimed the TCP at y
+      -0.053 / -0.055 for a neck centred at -0.064; the fingers close
+      along base y, so the -y finger came down on the 40 mm rim. It also
+      aimed the fingertips at z 0.062-0.066, on the shoulder (49 mm),
+      below the neck (0.077-0.090). The bottle stayed in A (within 1.3
+      mm); the stop unlock and lift in `clear_arm` worked both times
+- [x] User decision after the pilot: run the series unchanged, or add a
+      note on the occlusion at home to the `ur7e_capx` embodiment notes
+- [x] User decision 2026-12-21: option 1. `ur7e_capx` notes (system
+      prompt, not the instruction): with the arm at home the gripper hides
+      what stands just beyond it (in a check the top 15 mm of the bottle
+      7 cm beyond the home TCP); move the TCP aside, e.g. (0.60, -0.02,
+      0.20), and segment in the next turn. Constants
+      `home_hidden_top_mm`, `home_hidden_beyond_cm`, `look_aside_tcp_m`;
+      test `test_look_aside_pose_is_named_and_inside_the_box`; the
+      sentence avoids "At home the" (`test_tool_agent_sentences_are_
+      replaced`); ruff clean, 51 passed
+- [x] Sonnet pilot 2, 2 trials, into `2026-12-21_capx_bottle_pilot2/`
+- [x] Pilot 2 result: 0/2 on both stages, a protective stop in both,
+      GIVE_UP after 8 and 7 calls ($0.26, $0.22; 72 and 81 s). The new
+      note worked: both trials moved the TCP to (0.60, -0.02, 0.20) first
+      and segmented from there. The centre was still wrong: trial 1 aimed
+      at the median of the side points (y -0.077, 13 mm toward the
+      camera), trial 2 computed the top-band midpoint -0.0656 (right) but
+      aimed at -0.058. All four pilot stops came at TCP z 0.079-0.080
+      (fingertips 0.099-0.100, the rim; the top band reads 0.0906, the
+      highest points 0.097): a finger lands on the rim whenever the aim is
+      off by more than about 4.7 mm along base y (49.4 mm open, 40 mm
+      neck). Bottle still in A each time; videos joined
+- [x] User decision after pilot 2: Opus pilot first (user 2026-12-21)
+- [x] Opus 5.5 pilot, 2 trials, current notes, into
+      `2026-12-21_capx_bottle_pilot_opus/`
+- [x] Opus pilot result: 2/2 on both stages, no protective stop, the
+      model opened the gripper itself both times. Trial 1 A->B: lift 80
+      mm, bottle 6.6 mm from the B reference, height +1.1 mm, 7 calls,
+      $0.49, 82 s; trial 2 B->A: lift 68 mm, 4.5 mm, -2.0 mm, 9 calls,
+      $0.71, 117 s. top_left read errors in trial 2, the reader recovered
+      (motion.mp4 1014 and 1376 frames); videos joined
+- [x] Mount B reference moved to (0.4880, -0.1617) from the TCP where the
+      closed fingers centred the bottle in B (-0.1612 grasp, -0.1623
+      place); the empty-face value -0.1554 was 6-7 mm toward +y; ruff
+      clean. The pilot trials pass under both references
+- [x] User decision: notes for the main series (current notes for both
+      models, or add the round-object note first)
+- [x] User decision 2026-12-21: current notes for both models; Opus 5.5
+      10 trials, then Sonnet 5.5 10 trials
+- [x] Opus 5.5 10 trials into `2026-12-21_capx_bottle_opus/`
+- [x] Sonnet 5.5 10 trials into `2026-12-21_capx_bottle_sonnet/` (started
+      only after the Opus run ends with the arm home and the bottle
+      seated)
+- [x] Opus series stopped after trial 2 (both PASS: A->B lift 105 mm,
+      4.2 mm, 11 calls, $0.80, 109 s; B->A lift 85 mm, 9.9 mm, 7 calls,
+      $0.46, 80 s): before trial 3 the bottle stood seated in A (photo)
+      but read 10.0 mm from A's reference. The loose mounts drift once a
+      bottle is lifted out (1 mm play): from the Opus pilot on, B's empty
+      face moved from y -0.154 to -0.162/-0.165 and the bottle top in A
+      from -0.064 to -0.055, the touching mounts now about 2 cm apart
+- [x] `where_is`: the nearest mount reference within 25 mm, seated by the
+      top height within 10 mm; checked offline on the trial 3 reading
+      (A), drifted B (B), on the rim, between the mounts, fallen (None);
+      ruff clean. The plan's 10 mm xy limit becomes 25 mm (stated in the
+      report); earlier results do not change
+- [x] User decision: re-fix the mounts, or continue with them loose
+- [x] User decision 2026-12-21: keep the mounts loose ("zero-shot") and
+      stop once a mount leaves the safe space
+- [x] `verify_capx_bottle.py`: each aside measurement moves the mount
+      references (seated bottle top for its mount, empty top face for the
+      other; with the bottle in B, A's face is hidden and keeps its last
+      reference), saved per series in `mounts.json` (`--mounts-from` seeds
+      the next series); a mount centre outside the TCP box stops the
+      series. Replayed offline on the 8 recorded Opus scenes: no false
+      stop, trial 3 reads A, a mount past y -0.25 stops; ruff clean
+- [x] Opus series resumed from trial 3 (8 trials); stopped after trial 4
+- [x] Opus trial 3 A->B PASS (lift 120 mm, 2.0 mm, 5 calls, $0.32, 77
+      s). Trial 4 B->A: pick PASS (lift 88 mm), place FAIL: the model put
+      the empty mount A's hole at y -0.078 (A at -0.061..-0.065), the
+      bottle met the funnel, protective stop, GIVE_UP (11 calls, $0.87,
+      130 s)
+- [x] Safety defect found in trial 4: after the stop the Hand-E read raw
+      45 (the 40 mm neck) without its object flag, so `clear_arm` lifted
+      the arm and went home, and the aside measurement moved it again,
+      with the bottle held by friction (seen in after_top_mid.jpg: the
+      bottle hangs from the gripper at home, about 9 cm above the mat).
+      The series stopped (bottle in no mount). User notified; arm left
+      still at home, gripper not opened
+- [x] Fix: raw position between 10 (open reads 3) and 200 (closed on
+      nothing) counts as holding, for the release rule and
+      `released_by_model`; ruff clean. Not yet run on the robot
+- [x] Operator holds the bottle, then the gripper is opened and the
+      bottle set back in a mount; Opus series resumes from trial 5
+- [x] 2026-12-22: operator slid the bottle out and set it in mount A;
+      the empty gripper read raw 45, opened to raw 3 at home. The
+      skipped trial05 measurement (taken with the bottle in the
+      gripper) moved to /workspace/Archive. Resumed with
+      `--series _opus --first 5 --trials 6`; output goes to
+      `docs/verification/2026-12-22_capx_bottle_opus/` (the folder is
+      dated by run day), starting from the default mount references
+- [x] First robot run of the holding check (raw 10..200 counts as
+      holding) during Opus trials 5-10: trial 5 (raw 46, at grasp
+      height) opened, lifted and went home; trial 8 (raw 39, flag off,
+      TCP z 0.088 over A's edge) set held_in_air, stopped the series
+      and moved nothing
+- [x] Merge the 12-21 (trials 1-4) and 12-22 (trials 5-10) Opus results:
+      Opus 10 trials, pick 6/10 (1, 2, 3, 4, 6, 8), place 4/10
+      (1, 2, 3, 6). Pick failures: 5 (aimed at the body), 7, 9, 10
+      (rim, B riding on A). Place failures: 4 and 8 (A's hole placed
+      2-2.6 cm toward B)
+- [x] Opus trials 5-8 (2026-12-22 folder): 5 A->B pick FAIL (aimed at
+      the 52-56 mm body below the neck, protective stop at TCP z
+      0.0465, gave up, $0.48); 6 A->B PASS (lift 122 mm, 7.0 mm off,
+      $0.31, 66 s); 7 B->A pick FAIL (protective stop at TCP z 0.079,
+      aim 2.4 mm off, bottle 3.5 mm high, $0.55); 8 B->A pick PASS
+      (72 mm), place FAIL (A's hole put at y -0.082, A at about
+      -0.056; same error as trial 4), bottle held in the air, $1.22.
+      Operator moved the bottle to B; empty gripper opened, arm lifted
+      straight up and sent home
+- [x] Opus trials 9-10 (`--first 9 --trials 2`): 9 B->A pick FAIL
+      (protective stop at TCP z 0.0795 above B, aim 0.7 mm from the
+      measured top centre, gave up, $0.34, 65 s); 10 B->A protective
+      stop at TCP z 0.0796 above B, aim 0.4 mm off, gave up, $0.50,
+      211 s). The fingertips stop at about z 0.0995, the rim top.
+      Trials 2 and 4 grasped in B with aims 5.8 mm and 0.8 mm from
+      the measured centre, so the aim alone does not explain it. The
+      RealSense frames show why: B slid from y -0.165 (trial 4) to
+      -0.137 and now covers the near half of A's hole (centres 81 mm
+      apart, mounts 90 mm wide), so B rides on A's edge and the bottle
+      in B leans
+- [x] Operator decides whether to reset the mounts (flat, touching)
+      before the Sonnet series; B currently overlaps A's edge. Decision:
+      keep the scene as it is (zero-shot test)
+- [x] Sonnet 5.5 10 trials into `2026-12-22_capx_bottle_sonnet/`
+      (`--series _sonnet --trials 10 --mounts-from
+      docs/verification/2026-12-22_capx_bottle_opus/mounts.json`),
+      bottle starts in B, B overlapping A's edge
+- [x] Sonnet trial 1 B->A: pick PASS (first Sonnet grasp in this task,
+      lift 60 mm), place FAIL: A's hole put at y -0.075 (A at about
+      -0.056), protective stop at TCP (0.481, -0.075, 0.084), bottle
+      held in the air (raw 39); holding check stopped the series and
+      moved nothing. 12 turns, $0.57, 172 s
+- [x] Operator takes the bottle and seats it; Sonnet resumes at trial 2
+      (bottle set in B; empty gripper opened, arm lifted straight up and
+      sent home)
+- [x] First resume at trial 2 skipped: the bottle (top z 0.0907,
+      seated) stood 35 mm from B's reference. An aside measurement
+      (`2026-12-22_capx_bottle_sonnet_reset/`) showed both mounts moved
+      about 33 mm toward -y (moved by the operator while seating the
+      bottle; orange top faces span y -0.223..-0.048,
+      175 mm, as before). Correction: B was not riding on A; the half
+      hidden hole of A is the slanted view, also seen in trial 2 on
+      12-21. References reseeded in the Sonnet mounts.json (A 0.472,
+      -0.093; B 0.470, -0.1708), old file and skipped trial02 moved to
+      /workspace/Archive
+- [x] Sonnet trials 2-10 (`--series _sonnet --first 2 --trials 9`)
+      - trial 2 B->A pick FAIL: protective stop at TCP (0.472, -0.171,
+        0.0794), gripper open, aim 0.6 mm from the measured top centre
+        (fourth rim stop in B at TCP z 0.079-0.080); 9 turns, $0.46,
+        131 s
+      - trial 3 B->A pick FAIL: same stop at TCP (0.473, -0.171,
+        0.0793), aim 0.4 mm off; 6 turns, $0.20, 69 s
+      - trial 4 B->A pick FAIL: same stop at TCP (0.473, -0.172,
+        0.0787); 10 turns, $0.41, 98 s
+      - trial 5 B->A pick FAIL: same stop at TCP (0.474, -0.170,
+        0.0795); 9 turns, $0.41, 154 s
+      - trial 6 B->A pick PASS (lift 100 mm), place FAIL: aimed A's
+        hole at y -0.076 (A about -0.093), protective stop at TCP
+        (0.474, -0.076, 0.076); Sonnet replied FINISH without checking
+        for the stop ("reported done"); bottle held in the air (raw
+        39), holding check stopped the series and moved nothing.
+        11 turns, $0.50, 160 s
+- [x] Operator takes the bottle and seats it; Sonnet resumes at trial 7
+      (bottle in B; empty gripper opened, arm lifted and sent home;
+      aside measurement `2026-12-22_capx_bottle_sonnet_reset2/`: top
+      faces y -0.224..-0.047, mounts unmoved, bottle 3.6 mm from B's
+      reference, so the references were kept)
+- [x] Sonnet trials 7-10 (`--series _sonnet --first 7 --trials 4`)
+      - trial 7 B->A ERRORED, not a model result: after turn 7 (still
+        measuring; the arm had only moved up 5 cm, gripper open) the
+        CLI lost the robot: "cannot open the RTDE control interface on
+        192.168.1.238 ... 30004" (connect timed out). Bottle still in
+        B; the script's home move and trial 8 ran normally after it.
+        7 turns, $0.53, 345 s. Counted as errored, not as a pick or
+        place failure
+      - trial 8 B->A pick FAIL (from the episode log
+        /tmp/ur7e_capx_bottle_logs/trial08_012838/): protective stop
+        above B with the gripper open (obs gripper=100), GIVE_UP. The
+        cleanup released the stop and lifted to z 0.15, then
+        `go_home` crashed: Hand-E answered 'STA ?' while reading STA
+        (GripperError E300). The script hung in its cleanup and was
+        stopped; no summary.json for trial 8. The gripper read normally
+        on the next try (raw 3); arm sent home along z 0.15
+- [x] Sonnet trials 9-11 (`--first 9 --trials 3`); trial 11 replaces
+      the errored trial 7 so that 10 trials have a model result
+      - trial 9 B->A PASS (first full Sonnet success): lift 95 mm,
+        seated in A 11.1 mm from A's reference (the reference from the
+        orange top-face edge was about 1 cm off; A's centre is nearer
+        y -0.082), no stop; 7 turns, $0.27, 94 s
+      - trial 10 A->B pick FAIL: protective stop above A at TCP
+        (0.4775, -0.0698, 0.0797), aim 12.9 mm toward +y of the
+        measured bottle (y -0.0827); 11 turns, $0.44, 114 s
+      - trial 11 A->B PASS: lift 100 mm, seated in B 5.1 mm from B's
+        reference, no stop; 8 turns, $0.30, 99 s
+      - Sonnet total over the 10 trials with a model result (1-6, 8-11;
+        7 errored on the RTDE connection): pick 4/10 (1, 6, 9, 11),
+        place 2/10 (9, 11). The script's own count (10, pick 4, place
+        2) includes the errored trial 7 and lacks trial 8, whose
+        summary was lost in the crash; the totals happen to match
+- [x] Post-series: build seen_realsense.mp4 per trial; review every
+      photo for people and screens and redact (redact_c3_evidence.py),
+      originals to /workspace/Archive; fill the README rows for the
+      12-22 Opus and Sonnet folders; commit the holding check (now run
+      on the robot); push and open the PR
+      - 20 seen_realsense.mp4 packed at 10 fps (frame counts match);
+        redact_c3_evidence.py extended to lift_frame.jpg and bare
+        top_*.jpg: 188 stills, 27 videos pixelated, 6508 step frames
+        archived (/workspace/Archive/LerobotUR7eAgent_bottle_evidence_2026-12-22,
+        645 MB); evidence 105 MB
+      - check_people_c3.py: 8294 hits, all objects (orange brackets,
+        cables, box, the arm in poses C3 never used, the mounts); the
+        RealSense videos show no people; no GPU host, key or email in
+        the evidence
+      - README rows corrected against results.json: the stops above B
+        had the TCP 0.4-2.7 mm (Opus) and within 1.6 mm (Sonnet) from
+        the measured top centre along y (issue comment said 2.4)
+      - Commits d563d4f (drift references, holding check), b6e01ae
+        (redaction); ruff clean, 51 package tests passed
+- [x] Branch pushed, PR #69 opened (commits 685bec3, bdc5bd8, d563d4f,
+      b6e01ae, 1df5217 and this ToDo record). Open, not fixed: a
+      Hand-E read error in the cleanup (`STA ?`) is unhandled and hung
+      the script (failed safe; Sonnet trial 8); the stop at TCP z
+      ~0.079 above B is unexplained
+- [ ] Merge PR #69 after the user's review
+- [x] User request 2026-12-22: look into the unexplained stop above B
+      (offline first, no robot). `claude_test/analyse_capx_bottle_grasps.py`
+      over all Task 32 trials, TCP y at the first descent's low point
+      minus the measured top centre (arm aside, before the trial):
+      - A: grasps -2.2..+0.7 mm; failures 6.6-12.9 mm off (and Opus 5,
+        the body grasp)
+      - B: all 7 rim stops -2.7..+0.6 mm; 6 of 7 grasps -3.6..-9.4 mm
+        (Opus 4 grasped at +0.8 mm, lower, at z 0.037)
+      - Sonnet 2-6, one untouched bottle in B: -0.7, -0.5, -1.7, +0.6
+        stop, -3.6 grasp
+      - fingertips stop at z ~0.088, 4-7 mm below the rim top
+      - the bottle can lean in its pocket (body 52-56 mm in a 57 mm,
+        25 mm deep pocket, 94 mm tall: top up to about +-9 mm); placed
+        bottles ended 0-9 mm toward +y of the release TCP
+      Finding: at B the rim stands about 4 mm or more toward -y (the
+      camera) of the measured top centre, and the clearance per side is
+      only about 3-4 mm, so aiming at the measured centre fails there.
+      Not yet separated: a lean toward -y of the bottle in B, or a
+      position-dependent bias of the top-band estimate (B is nearer the
+      camera). Needs a robot check to settle
+- [ ] Robot check (operator present, after the user agrees): with the
+      bottle seated in B and then in A, slow open-gripper descents at
+      y offsets 0, -2, -4, -6, -8 mm from the measured top centre, plus
+      a side photo of the lean
+      - User agreed 2026-12-22. `claude_test/probe_capx_bottle_rim.py`:
+        open gripper only, 10 mm/s, stop at the first force rise (2x
+        the open-air peak, at least 6 N), 2 mm steps out from a guess,
+        each side ends at its first contact (at most 3 in a row before
+        a clear one)
+      - Setups: (1) B as Sonnet trial 11 left it, guess -5; (2) B after
+        the operator stands the bottle straight; (3) A, straight
+        - lean-dependent if (1) and (2) differ, position-dependent if
+        (2) and (3) differ
+      - (1) done 2026-12-22, `2026-12-22_capx_bottle_rim_probe/b_as_left/`:
+        measured top centre (0.4756, -0.1686), top z 0.0908; open air
+        peak 0.83 N (threshold 6 N); contact at -3 mm (fingertips z
+        0.0925, 6.4 N) and -13 mm (0.0921, 6.35 N); clear at -5, -7,
+        -9, -11 mm. Window centre -8 mm from the measured top centre.
+        Bottle after (0.4756, -0.1683): the contacts did not move it
+      - (2) done: the user stood the bottle straight in B and moved the
+        mount slightly (the probe measures afresh). Measured top centre
+        (0.4709, -0.1707), top z 0.0831; contacts at -10, -8, -6, -4,
+        -2 and +8 mm (fingertips z ~0.0923), clear at 0..+6 mm: window
+        centre +3 mm. Bottle after (0.4713, -0.1707)
+      - Repeat measurement of the untouched straight bottle
+        (`claude_test/repeat_capx_bottle_measure.py`, 8 frames, arm
+        aside): centre range 0.5 x 0.9 mm, top z 0.0811 +- 0.6 mm,
+        while the fingers met the rim at 0.092: a bias per seating, not
+        frame noise
+      - Depth slice (`claude_test/plot_capx_bottle_depth_slice.py`,
+        `depth_slice_b_as_left_vs_b_straight.jpg`): the camera sees the
+        near outer wall and, through the mouth, the far wall; the rim
+        reads 0.097 (leaning) or ~0.08 m (straight), so the top band and
+        its centre move with the seating
+      - Finding: the stops above B come from the depth of the amber
+        glass mouth. The top-band centre was off by -8 to +3 mm with the
+        same mount, while the open fingers leave 3-5 mm a side. Not a
+        fixed offset, so a fixed correction in the notes would not fix
+        it
+      - (3) done 2026-12-22 03:10 (run by the issue #71 session, old
+        depth settings, `a_straight/`): measured top centre (0.4653,
+        -0.0736), top z 0.0862; contacts at +4 and -8 mm (fingertips z
+        ~0.092), clear at -6..+2 mm (a 4.7 N touch at -6): window
+        centre -2 mm. Bottle after (0.4659, -0.0752)
+      - Result over the three setups: window centre minus the measured
+        top centre = -8 mm (B, leaning), +3 mm (B, straight), -2 mm (A,
+        straight). The depth error of the glass mouth changes with the
+        seating and is largest in B; aiming at the measured centre
+        works in A, fails in B
+- [x] User request 2026-12-22: merge the README docs into main first
+      (Task 33 files; probe sentences updated with setups (2) and (3)),
+      then continue; the Task 34 code stays out of the merge
+      - (2) done 2026-12-22 after the operator said the bottle stood in B
+        (`b_straight/`, camera hardware-reset first, old settings):
+        measured top centre (0.4756, -0.1689), top z 0.0905; contact at
+        -3 mm (6.83 N) and -13 mm (6.25 N), clear at -5..-11 mm; window
+        centre -8 mm, the same as (1). The operator may not have moved
+        the bottle, so (1) vs (2) does not settle the lean question
+
+
+## Task 33 — Bottle task in the docs, README hero (2026-12-22, user request, issue #70)
+
+User requests: replace the README video (C3 cube GIF, Opus trial 7) with a
+successful Opus 5.5 bottle move; Task 32 (bottle between mounts) is in the
+docs only as rows of `docs/verification/README.md` and
+`claude_test/README.md`, missing from the root README, the CaP-X spec and
+the package README.
+
+- [x] User decision 2026-12-22: plan confirmed; goes into PR #69 (the
+      bottle task's own PR, trial 3 files live there), no separate branch
+
+- [x] Root README: Phase 4 row of the Results table, a new results
+      section after C3 (task, success stages, Opus and Sonnet tables:
+      pick 6/10 and place 4/10 vs 4/10 and 2/10, cost, time, calls;
+      failure classes: rim stops above B, A's hole placed 2-2.6 cm off,
+      body grasp; loose mounts, holding check, the rim-probe finding so
+      far), What we learned
+- [x] `docs/UR7e_CaPX_개발사양서.md`: track C item for the bottle (5.4),
+      run record, date line, open risks (7.2/7.3); every number checked
+      against results.json / summary.json
+- [x] `packages/inspect_robots_ur7e_capx/README.md`: the look-aside note
+      (`home_hidden_*`, `look_aside_tcp_m`)
+
+- [x] Pick the trial: Opus series trial 3 A->B (2026-12-21 folder; lift
+      120 mm, seated in B 2.0 mm from its reference, 5 calls, $0.32,
+      77 s), the cleanest of the six Opus passes (pilot 1-2, series 1,
+      2, 3, 6); look at its frames first
+- [x] `claude_test/make_bottle_readme_gif.py` after `make_c3_readme_gif.py`
+      (RealSense step frames from `seen_realsense.mp4`, LLM pauses cut,
+      caption, last still with the start outlined); no robot
+- [x] README: new hero GIF and caption with the honest series result
+      (Opus 10 trials: pick 6/10, place 4/10, loose mounts); the cube
+      GIF moves down into the C3 section instead of being dropped
+- [x] Look at every GIF frame (no people, screens); claude_test README
+      row; ruff
+- [x] Commit on `test/capx-bottle-mount`, push, update PR #69 (d279434)
+- [x] Done 2026-12-22: GIF 107 frames, 21.4 s, 2.9 MB, every frame
+      checked (arm, mounts, bottle only); README hero, Results row, new
+      "Bottle" section and a What-we-learned bullet; spec C4 row, C4
+      records, 3.5 note, 7.1-7.3 (backup in /workspace/Archive); package
+      README note; numbers checked against summary.json (one wrong
+      claim fixed before saving: Sonnet 6 missed A away from B, not
+      toward it); ruff clean on the script
+- [x] Commit held until the rim probe (Task 32) finishes: the README and
+      spec cite its result and the probe files are not committed yet (d279434)
+
+## Task 34 — RealSense depth settings and an Opus bottle re-run (2026-12-22, user request, issue #71)
+
+User request: apply all three no-cost D435i improvements and run the Opus
+bottle task to see whether it really improves. Camera: D435i, FW
+5.15.1.55, USB 3.2, pyrealsense2 2.56.5, auto-calibration supported;
+today depth runs at the color size (640x480), preset Custom, no filters.
+
+- [x] User decisions 2026-12-22: plan confirmed; Opus 2-trial pilot,
+      then 10 trials; write the on-chip calibration / tare to the camera
+      only if the health number improves (current table saved first);
+      finish the Task 32 rim probe setups (2) and (3) with the old
+      settings first, as the baseline
+
+- [x] `realsense.py`: separate depth profile (848x480 depth, color
+      unchanged at 640x480, aligned to color), visual preset option
+      (High Accuracy; Medium Density as fallback if the glass bottle
+      loses its top points), temporal filter in the read loop (no
+      persistence fill, so the moved arm leaves no ghost); after a
+      settle wait for enough new frames for the filter to converge.
+      Old behaviour kept selectable (`-E` parameters) for the A/B;
+      unit tests; ruff
+- [ ] On-chip calibration: save the current calibration table first
+      (restorable), run on-chip self-calibration (health check) and tare
+      against the ChArUco board facing the camera (PnP distance with the
+      263/266 print scale as ground truth); write to the camera only if
+      the health number improves. Note: the A2 bias -1.67 % used the old
+      board scale; recompute it with 37.57 mm squares first
+- [ ] Static before/after, no motion, same scene, both settings:
+      mat plane noise and fill rate, board depth vs PnP, bottle top
+      centre and its repeatability (20 reads), points on the neck;
+      at B against the rim-probe window centre (-8 mm from the old
+      measured centre, Task 32 robot check (1))
+- [ ] Opus 5.5 bottle series with the new settings,
+      `verify_capx_bottle.py` unchanged otherwise (same notes,
+      instruction, scoring, 30 calls / 900 s), into
+      `docs/verification/<date>_capx_bottle_opus_depth/`; compare with
+      the Opus series (pick 6/10, place 4/10)
+- [ ] Evidence redacted and checked, verification README rows, report;
+      new defaults only if the run shows an improvement; PR
+- [x] Code done 2026-12-22: `RealSenseCamera(depth_width, depth_height,
+      preset, temporal)` (defaults = old behaviour), `settings`,
+      `converge_frames` (5 with the filter), `wait_frames`; `ur7e_capx`
+      `-E realsense_depth_width/height/preset/temporal`, the observation
+      after a settle waits `converge_frames`; `verify_capx_bottle.py
+      --depth old|new --reset-camera` (CLI and own measurements alike,
+      `depth_profile` in summary.json); `tests/test_realsense.py` (6):
+      57 passed, ruff clean. Old files in /workspace/Archive
+- [x] Camera smoke test (no motion): both profiles 30 fps, 640x480
+      aligned; valid depth old 0.906, new 0.713 (High Accuracy drops
+      uncertain pixels). The preset reads back Custom even after High
+      Accuracy was set, so an 'old' run after a 'new' one starts with a
+      hardware reset (power-on state checked: preset 0, laser 150)
+- [x] A2 bias recomputed with the 37.57 mm squares: PnP z 0.3131 m vs
+      depth 0.311 m, -0.68 % (not -1.67 %); about 5 mm at 0.7 m
+- [x] `claude_test/compare_realsense_depth.py` (static A/B on one scene,
+      one move aside); ruff clean
+- [x] Static A/B on the bottle in B (probe window centre, true neck
+      centre about y -0.1769): `2026-12-22_capx_depth_compare/
+      b_straight_old_new/` and `b_profiles/` (20 reads per profile):
+      | profile | y err | top z | bottle fill | mat rms |
+      old 640 device preset   +7.4 mm 0.0910 0.99 1.96 mm
+      848 only                +5.3    0.0918 0.99 2.05
+      848 + temporal          +6.6    0.0917 0.99 1.39
+      848 + Default + temp.   +6.2    0.0917 0.99 1.39
+      High Accuracy 640       -1.8    0.0790 0.76 1.47
+      848 + HA + temporal     -3.2    0.0836 0.68 1.13
+      848 + Medium Density+t. +0.2    0.0900 0.95 1.28
+      The preset moves the centre (the default preset fills in glass
+      edges); High Accuracy drops the thin rim and reads the top 7-12 mm
+      low. Plan's fallback taken: "new" = 848x480 + Medium Density +
+      temporal (`verify_capx_bottle.py`); one scene so far
+- [ ] Operator: bottle to A; rim probe setup (3) with the old settings,
+      then the same profile A/B in A
+
