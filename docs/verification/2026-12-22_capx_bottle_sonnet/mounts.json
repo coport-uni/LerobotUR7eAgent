@@ -1,0 +1,406 @@
+{
+  "refs": {
+    "A": [
+      0.4742,
+      -0.0827
+    ],
+    "B": [
+      0.4755,
+      -0.1683
+    ]
+  },
+  "history": [
+    {
+      "trial": "trial01",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4787,
+          -0.1362
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial02",
+      "when": "before",
+      "occupied": null,
+      "refs": {
+        "A": [
+          0.4796,
+          -0.0558
+        ],
+        "B": [
+          0.4787,
+          -0.1362
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A",
+        "B"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "reset",
+      "when": "2026-12-22 after the operator seated the bottle in B",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.47,
+          -0.1708
+        ]
+      },
+      "note": "both mounts shifted about 33 mm toward -y; B from the bottle top centre, A from the far edge of the orange top faces (y -0.048) minus 45 mm; see 2026-12-22_capx_bottle_sonnet_reset/",
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial02",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4705,
+          -0.1704
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial02",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4713,
+          -0.171
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial03",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4713,
+          -0.171
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial03",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4709,
+          -0.1708
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial04",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4713,
+          -0.1708
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial04",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4713,
+          -0.1704
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial05",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4709,
+          -0.171
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial05",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4717,
+          -0.1719
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial06",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4717,
+          -0.1717
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial07",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4756,
+          -0.1685
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial07",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4756,
+          -0.1682
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial09",
+      "when": "before",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.472,
+          -0.093
+        ],
+        "B": [
+          0.4756,
+          -0.1681
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    },
+    {
+      "trial": "trial09",
+      "when": "after",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.474,
+          -0.0821
+        ],
+        "B": [
+          0.4762,
+          -0.1735
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial10",
+      "when": "before",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4742,
+          -0.0827
+        ],
+        "B": [
+          0.4764,
+          -0.1706
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial10",
+      "when": "after",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4748,
+          -0.0829
+        ],
+        "B": [
+          0.4769,
+          -0.1732
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial11",
+      "when": "before",
+      "occupied": "A",
+      "refs": {
+        "A": [
+          0.4742,
+          -0.0827
+        ],
+        "B": [
+          0.4763,
+          -0.1733
+        ]
+      },
+      "outside": [],
+      "face_not_found": [],
+      "stop": ""
+    },
+    {
+      "trial": "trial11",
+      "when": "after",
+      "occupied": "B",
+      "refs": {
+        "A": [
+          0.4742,
+          -0.0827
+        ],
+        "B": [
+          0.4755,
+          -0.1683
+        ]
+      },
+      "outside": [],
+      "face_not_found": [
+        "A"
+      ],
+      "stop": ""
+    }
+  ]
+}

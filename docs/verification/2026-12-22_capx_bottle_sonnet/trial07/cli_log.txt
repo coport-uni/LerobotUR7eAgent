@@ -1,0 +1,17 @@
+policy: ur7e_capx (--policy)
+embodiment: ur7e_capx (--embodiment)
+guardrails: clamp + delta-limit + ur7e-workspace
+[36moperator console:[0m Esc (or /stop [note]) ends the episode; /y /n /p [note] records a verdict; typed notes are saved to the log
+UR7e: clear the cell, keep the e-stop in reach, then press Enter to move home and start: 
+[K> connect: Connection timed out [system:110 at /usr/local/include/boost/asio/detail/reactive_socket_service.hpp:587 in function 'connect']
+[K[36mrun status:[0m [31merror[0m
+[36moutcome:[0m no reason recorded
+[36merror:[0m [31mEmbodimentFault: [E100] (rtde) cannot open the RTDE control interface on 192.168.1.238; check that the robot is in remote control and that External Control is running | response: 'Error: Could not connect to: 192.168.1.238 at 30004, verify the IP'[0m
+  [[31merror[0m] scene-0
+[36mscenes:[0m 1  trials: 1 (1 errored)
+[36mlog:[0m [2m/tmp/ur7e_capx_bottle_logs/trial07_012146/adhoc_a945a6fb.json[0m
+[2mhint: inspect it with: inspect-robots inspect /tmp/ur7e_capx_bottle_logs/trial07_012146/adhoc_a945a6fb.json[0m
+[2mhint: HTML viewer: inspect-robots view /tmp/ur7e_capx_bottle_logs/trial07_012146/adhoc_a945a6fb.json[0m
+[2mhint: agent conversation: inspect-robots inspect /tmp/ur7e_capx_bottle_logs/trial07_012146/adhoc_a945a6fb.json --transcript[0m
+[2mhint: render videos with: inspect-robots video /tmp/ur7e_capx_bottle_logs/trial07_012146/adhoc_a945a6fb.json[0m
+[2mhint: browse all logs: inspect-robots view /tmp/ur7e_capx_bottle_logs/trial07_012146[0m

@@ -1,0 +1,136 @@
+{
+  "before": {
+    "bottle": {
+      "found": true,
+      "score": 0.953,
+      "top_z_m": 0.0923,
+      "centre_m": [
+        0.4787,
+        -0.1362
+      ],
+      "extent_mm": [
+        41.7,
+        12.5
+      ],
+      "top_points": 596,
+      "profile": [
+        {
+          "z_m": 0.0093,
+          "width_mm": 37.4,
+          "points": 273
+        },
+        {
+          "z_m": 0.0143,
+          "width_mm": 48.7,
+          "points": 193
+        },
+        {
+          "z_m": 0.0193,
+          "width_mm": 53.8,
+          "points": 159
+        },
+        {
+          "z_m": 0.0243,
+          "width_mm": 55.6,
+          "points": 148
+        },
+        {
+          "z_m": 0.0293,
+          "width_mm": 52.2,
+          "points": 179
+        },
+        {
+          "z_m": 0.0343,
+          "width_mm": 51.9,
+          "points": 167
+        },
+        {
+          "z_m": 0.0393,
+          "width_mm": 51.2,
+          "points": 175
+        },
+        {
+          "z_m": 0.0443,
+          "width_mm": 49.9,
+          "points": 176
+        },
+        {
+          "z_m": 0.0493,
+          "width_mm": 52.1,
+          "points": 174
+        },
+        {
+          "z_m": 0.0543,
+          "width_mm": 52.8,
+          "points": 170
+        },
+        {
+          "z_m": 0.0593,
+          "width_mm": 51.9,
+          "points": 194
+        },
+        {
+          "z_m": 0.0643,
+          "width_mm": 49.8,
+          "points": 219
+        },
+        {
+          "z_m": 0.0693,
+          "width_mm": 45.4,
+          "points": 179
+        },
+        {
+          "z_m": 0.0743,
+          "width_mm": 41.9,
+          "points": 313
+        },
+        {
+          "z_m": 0.0793,
+          "width_mm": 38.7,
+          "points": 610
+        },
+        {
+          "z_m": 0.0843,
+          "width_mm": 42.3,
+          "points": 221
+        },
+        {
+          "z_m": 0.0893,
+          "width_mm": 41.7,
+          "points": 256
+        },
+        {
+          "z_m": 0.0943,
+          "width_mm": 32.0,
+          "points": 174
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "score": 0.918,
+        "top_z_m": 0.0339,
+        "centre_m": [
+          0.478,
+          -0.1169
+        ],
+        "extent_mm": [
+          73.7,
+          74.3
+        ],
+        "top_points": 588
+      }
+    ],
+    "aside_tcp_m": [
+      0.6,
+      -0.0201,
+      0.2
+    ]
+  },
+  "after": {
+    "bottle": {
+      "found": false
+    },
+    "not_measured": "the bottle is held above its release height; the operator takes it"
+  }
+}

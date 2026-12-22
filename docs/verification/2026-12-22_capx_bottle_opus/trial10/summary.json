@@ -1,0 +1,171 @@
+{
+  "trial": "trial10",
+  "instruction": "갈색 유리병을 지금 꽂혀 있는 주황색 마운트에서 집어, 비어 있는 주황색 마운트에 꽂아 넣은 뒤 그리퍼를 열고 팔을 5 cm 들어 올리고 끝내라.",
+  "model": "anthropic/claude-opus-5-5",
+  "source": "B",
+  "target": "A",
+  "bottle_before": {
+    "found": true,
+    "score": 0.949,
+    "top_z_m": 0.0916,
+    "centre_m": [
+      0.4792,
+      -0.1366
+    ],
+    "extent_mm": [
+      42.7,
+      13.1
+    ],
+    "top_points": 592
+  },
+  "bottle_after": {
+    "found": true,
+    "score": 0.957,
+    "top_z_m": 0.0908,
+    "centre_m": [
+      0.4787,
+      -0.136
+    ],
+    "extent_mm": [
+      41.7,
+      14.6
+    ],
+    "top_points": 596
+  },
+  "after_offsets": {
+    "A": {
+      "xy_mm": 80.2,
+      "dz_mm": 0.1
+    },
+    "B": {
+      "xy_mm": 0.8,
+      "dz_mm": 0.1
+    }
+  },
+  "mounts_before": {
+    "occupied": "B",
+    "refs": {
+      "A": [
+        0.4796,
+        -0.0558
+      ],
+      "B": [
+        0.4792,
+        -0.1366
+      ]
+    },
+    "outside": [],
+    "face_not_found": [
+      "A"
+    ],
+    "stop": ""
+  },
+  "mounts_after": {
+    "occupied": "B",
+    "refs": {
+      "A": [
+        0.4796,
+        -0.0558
+      ],
+      "B": [
+        0.4787,
+        -0.136
+      ]
+    },
+    "outside": [],
+    "face_not_found": [
+      "A"
+    ],
+    "stop": ""
+  },
+  "bottle_now_in": "B",
+  "lift": {
+    "grasp_low_z_m": 0.0691,
+    "grasp_low_t_s": 195.21,
+    "grasp_tcp_m": [
+      0.4809,
+      -0.1362,
+      0.0691
+    ],
+    "lift_m": 0.0105,
+    "place_low_t_s": null,
+    "place_tcp_m": null,
+    "frame_saved": true
+  },
+  "pick_ok": false,
+  "place_ok": false,
+  "released_by_model": true,
+  "outcome": "gave up",
+  "llm_turns": 7,
+  "usage": {
+    "input_tokens": 101332,
+    "llm_calls": 7,
+    "output_tokens": 4512,
+    "total_tokens": 105844
+  },
+  "cost_usd_estimate": 0.4956,
+  "guard_events": {
+    "approvals": 1,
+    "modified": [
+      {
+        "t": 213,
+        "guards": [
+          {
+            "after": [
+              -0.3132224574241157,
+              -97.68018254568139,
+              -116.316022,
+              -60.284687000000005,
+              89.97447125736066,
+              -180.2843357661913,
+              5.0
+            ],
+            "before": [
+              -0.3132224574241157,
+              -97.68018254568139,
+              -117.58975252461178,
+              -53.7762829938857,
+              89.97447125736066,
+              -180.2843357661913,
+              100.0
+            ],
+            "guard": "delta-limit"
+          }
+        ],
+        "detail": "delta_clamped"
+      }
+    ],
+    "errors": []
+  },
+  "policy_errors": [],
+  "model_failures": {
+    "turns": 7,
+    "tool_markup_turns": 0,
+    "text_before_stop_turns": 0
+  },
+  "cleanup": {
+    "stop": {
+      "safety_mode": 3,
+      "unlocked": "Protective stop releasing"
+    },
+    "tcp_after_run_m": [
+      0.4813,
+      -0.1362,
+      0.0796
+    ],
+    "gripper_raw": 3,
+    "object_detected": false,
+    "fingers_on_something": false,
+    "lifted": true
+  },
+  "seconds": 210.5,
+  "cli": {
+    "exit": 0,
+    "gate": true,
+    "verdict_asked": true,
+    "timed_out": false
+  },
+  "realsense_seen_frames": 215,
+  "motion_video_frames": 2301,
+  "safety_mode": 1
+}
