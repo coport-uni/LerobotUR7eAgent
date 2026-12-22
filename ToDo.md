@@ -1813,4 +1813,167 @@ user 2026-12-21; the items below wait for the user's confirmation.
       bottle seated in B and then in A, slow open-gripper descents at
       y offsets 0, -2, -4, -6, -8 mm from the measured top centre, plus
       a side photo of the lean
+      - User agreed 2026-12-22. `claude_test/probe_capx_bottle_rim.py`:
+        open gripper only, 10 mm/s, stop at the first force rise (2x
+        the open-air peak, at least 6 N), 2 mm steps out from a guess,
+        each side ends at its first contact (at most 3 in a row before
+        a clear one)
+      - Setups: (1) B as Sonnet trial 11 left it, guess -5; (2) B after
+        the operator stands the bottle straight; (3) A, straight
+        - lean-dependent if (1) and (2) differ, position-dependent if
+        (2) and (3) differ
+      - (1) done 2026-12-22, `2026-12-22_capx_bottle_rim_probe/b_as_left/`:
+        measured top centre (0.4756, -0.1686), top z 0.0908; open air
+        peak 0.83 N (threshold 6 N); contact at -3 mm (fingertips z
+        0.0925, 6.4 N) and -13 mm (0.0921, 6.35 N); clear at -5, -7,
+        -9, -11 mm. Window centre -8 mm from the measured top centre.
+        Bottle after (0.4756, -0.1683): the contacts did not move it
+      - (2) done: the user stood the bottle straight in B and moved the
+        mount slightly (the probe measures afresh). Measured top centre
+        (0.4709, -0.1707), top z 0.0831; contacts at -10, -8, -6, -4,
+        -2 and +8 mm (fingertips z ~0.0923), clear at 0..+6 mm: window
+        centre +3 mm. Bottle after (0.4713, -0.1707)
+      - Repeat measurement of the untouched straight bottle
+        (`claude_test/repeat_capx_bottle_measure.py`, 8 frames, arm
+        aside): centre range 0.5 x 0.9 mm, top z 0.0811 +- 0.6 mm,
+        while the fingers met the rim at 0.092: a bias per seating, not
+        frame noise
+      - Depth slice (`claude_test/plot_capx_bottle_depth_slice.py`,
+        `depth_slice_b_as_left_vs_b_straight.jpg`): the camera sees the
+        near outer wall and, through the mouth, the far wall; the rim
+        reads 0.097 (leaning) or ~0.08 m (straight), so the top band and
+        its centre move with the seating
+      - Finding: the stops above B come from the depth of the amber
+        glass mouth. The top-band centre was off by -8 to +3 mm with the
+        same mount, while the open fingers leave 3-5 mm a side. Not a
+        fixed offset, so a fixed correction in the notes would not fix
+        it
+      - (3) A, straight: waits for the operator to move the bottle
+      - (2) done 2026-12-22 after the operator said the bottle stood in B
+        (`b_straight/`, camera hardware-reset first, old settings):
+        measured top centre (0.4756, -0.1689), top z 0.0905; contact at
+        -3 mm (6.83 N) and -13 mm (6.25 N), clear at -5..-11 mm; window
+        centre -8 mm, the same as (1). The operator may not have moved
+        the bottle, so (1) vs (2) does not settle the lean question
+
+
+## Task 33 — Bottle task in the docs, README hero (2026-12-22, user request, issue #70)
+
+User requests: replace the README video (C3 cube GIF, Opus trial 7) with a
+successful Opus 5.5 bottle move; Task 32 (bottle between mounts) is in the
+docs only as rows of `docs/verification/README.md` and
+`claude_test/README.md`, missing from the root README, the CaP-X spec and
+the package README.
+
+- [x] User decision 2026-12-22: plan confirmed; goes into PR #69 (the
+      bottle task's own PR, trial 3 files live there), no separate branch
+
+- [x] Root README: Phase 4 row of the Results table, a new results
+      section after C3 (task, success stages, Opus and Sonnet tables:
+      pick 6/10 and place 4/10 vs 4/10 and 2/10, cost, time, calls;
+      failure classes: rim stops above B, A's hole placed 2-2.6 cm off,
+      body grasp; loose mounts, holding check, the rim-probe finding so
+      far), What we learned
+- [x] `docs/UR7e_CaPX_개발사양서.md`: track C item for the bottle (5.4),
+      run record, date line, open risks (7.2/7.3); every number checked
+      against results.json / summary.json
+- [x] `packages/inspect_robots_ur7e_capx/README.md`: the look-aside note
+      (`home_hidden_*`, `look_aside_tcp_m`)
+
+- [x] Pick the trial: Opus series trial 3 A->B (2026-12-21 folder; lift
+      120 mm, seated in B 2.0 mm from its reference, 5 calls, $0.32,
+      77 s), the cleanest of the six Opus passes (pilot 1-2, series 1,
+      2, 3, 6); look at its frames first
+- [x] `claude_test/make_bottle_readme_gif.py` after `make_c3_readme_gif.py`
+      (RealSense step frames from `seen_realsense.mp4`, LLM pauses cut,
+      caption, last still with the start outlined); no robot
+- [x] README: new hero GIF and caption with the honest series result
+      (Opus 10 trials: pick 6/10, place 4/10, loose mounts); the cube
+      GIF moves down into the C3 section instead of being dropped
+- [x] Look at every GIF frame (no people, screens); claude_test README
+      row; ruff
+- [ ] Commit on `test/capx-bottle-mount`, push, update PR #69
+- [x] Done 2026-12-22: GIF 107 frames, 21.4 s, 2.9 MB, every frame
+      checked (arm, mounts, bottle only); README hero, Results row, new
+      "Bottle" section and a What-we-learned bullet; spec C4 row, C4
+      records, 3.5 note, 7.1-7.3 (backup in /workspace/Archive); package
+      README note; numbers checked against summary.json (one wrong
+      claim fixed before saving: Sonnet 6 missed A away from B, not
+      toward it); ruff clean on the script
+- [ ] Commit held until the rim probe (Task 32) finishes: the README and
+      spec cite its result and the probe files are not committed yet
+
+## Task 34 — RealSense depth settings and an Opus bottle re-run (2026-12-22, user request, issue #71)
+
+User request: apply all three no-cost D435i improvements and run the Opus
+bottle task to see whether it really improves. Camera: D435i, FW
+5.15.1.55, USB 3.2, pyrealsense2 2.56.5, auto-calibration supported;
+today depth runs at the color size (640x480), preset Custom, no filters.
+
+- [x] User decisions 2026-12-22: plan confirmed; Opus 2-trial pilot,
+      then 10 trials; write the on-chip calibration / tare to the camera
+      only if the health number improves (current table saved first);
+      finish the Task 32 rim probe setups (2) and (3) with the old
+      settings first, as the baseline
+
+- [x] `realsense.py`: separate depth profile (848x480 depth, color
+      unchanged at 640x480, aligned to color), visual preset option
+      (High Accuracy; Medium Density as fallback if the glass bottle
+      loses its top points), temporal filter in the read loop (no
+      persistence fill, so the moved arm leaves no ghost); after a
+      settle wait for enough new frames for the filter to converge.
+      Old behaviour kept selectable (`-E` parameters) for the A/B;
+      unit tests; ruff
+- [ ] On-chip calibration: save the current calibration table first
+      (restorable), run on-chip self-calibration (health check) and tare
+      against the ChArUco board facing the camera (PnP distance with the
+      263/266 print scale as ground truth); write to the camera only if
+      the health number improves. Note: the A2 bias -1.67 % used the old
+      board scale; recompute it with 37.57 mm squares first
+- [ ] Static before/after, no motion, same scene, both settings:
+      mat plane noise and fill rate, board depth vs PnP, bottle top
+      centre and its repeatability (20 reads), points on the neck;
+      at B against the rim-probe window centre (-8 mm from the old
+      measured centre, Task 32 robot check (1))
+- [ ] Opus 5.5 bottle series with the new settings,
+      `verify_capx_bottle.py` unchanged otherwise (same notes,
+      instruction, scoring, 30 calls / 900 s), into
+      `docs/verification/<date>_capx_bottle_opus_depth/`; compare with
+      the Opus series (pick 6/10, place 4/10)
+- [ ] Evidence redacted and checked, verification README rows, report;
+      new defaults only if the run shows an improvement; PR
+- [x] Code done 2026-12-22: `RealSenseCamera(depth_width, depth_height,
+      preset, temporal)` (defaults = old behaviour), `settings`,
+      `converge_frames` (5 with the filter), `wait_frames`; `ur7e_capx`
+      `-E realsense_depth_width/height/preset/temporal`, the observation
+      after a settle waits `converge_frames`; `verify_capx_bottle.py
+      --depth old|new --reset-camera` (CLI and own measurements alike,
+      `depth_profile` in summary.json); `tests/test_realsense.py` (6):
+      57 passed, ruff clean. Old files in /workspace/Archive
+- [x] Camera smoke test (no motion): both profiles 30 fps, 640x480
+      aligned; valid depth old 0.906, new 0.713 (High Accuracy drops
+      uncertain pixels). The preset reads back Custom even after High
+      Accuracy was set, so an 'old' run after a 'new' one starts with a
+      hardware reset (power-on state checked: preset 0, laser 150)
+- [x] A2 bias recomputed with the 37.57 mm squares: PnP z 0.3131 m vs
+      depth 0.311 m, -0.68 % (not -1.67 %); about 5 mm at 0.7 m
+- [x] `claude_test/compare_realsense_depth.py` (static A/B on one scene,
+      one move aside); ruff clean
+- [x] Static A/B on the bottle in B (probe window centre, true neck
+      centre about y -0.1769): `2026-12-22_capx_depth_compare/
+      b_straight_old_new/` and `b_profiles/` (20 reads per profile):
+      | profile | y err | top z | bottle fill | mat rms |
+      old 640 device preset   +7.4 mm 0.0910 0.99 1.96 mm
+      848 only                +5.3    0.0918 0.99 2.05
+      848 + temporal          +6.6    0.0917 0.99 1.39
+      848 + Default + temp.   +6.2    0.0917 0.99 1.39
+      High Accuracy 640       -1.8    0.0790 0.76 1.47
+      848 + HA + temporal     -3.2    0.0836 0.68 1.13
+      848 + Medium Density+t. +0.2    0.0900 0.95 1.28
+      The preset moves the centre (the default preset fills in glass
+      edges); High Accuracy drops the thin rim and reads the top 7-12 mm
+      low. Plan's fallback taken: "new" = 848x480 + Medium Density +
+      temporal (`verify_capx_bottle.py`); one scene so far
+- [ ] Operator: bottle to A; rim probe setup (3) with the old settings,
+      then the same profile A/B in A
 
