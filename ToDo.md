@@ -1789,3 +1789,28 @@ user 2026-12-21; the items below wait for the user's confirmation.
       the script (failed safe; Sonnet trial 8); the stop at TCP z
       ~0.079 above B is unexplained
 - [ ] Merge PR #69 after the user's review
+- [x] User request 2026-12-22: look into the unexplained stop above B
+      (offline first, no robot). `claude_test/analyse_capx_bottle_grasps.py`
+      over all Task 32 trials, TCP y at the first descent's low point
+      minus the measured top centre (arm aside, before the trial):
+      - A: grasps -2.2..+0.7 mm; failures 6.6-12.9 mm off (and Opus 5,
+        the body grasp)
+      - B: all 7 rim stops -2.7..+0.6 mm; 6 of 7 grasps -3.6..-9.4 mm
+        (Opus 4 grasped at +0.8 mm, lower, at z 0.037)
+      - Sonnet 2-6, one untouched bottle in B: -0.7, -0.5, -1.7, +0.6
+        stop, -3.6 grasp
+      - fingertips stop at z ~0.088, 4-7 mm below the rim top
+      - the bottle can lean in its pocket (body 52-56 mm in a 57 mm,
+        25 mm deep pocket, 94 mm tall: top up to about +-9 mm); placed
+        bottles ended 0-9 mm toward +y of the release TCP
+      Finding: at B the rim stands about 4 mm or more toward -y (the
+      camera) of the measured top centre, and the clearance per side is
+      only about 3-4 mm, so aiming at the measured centre fails there.
+      Not yet separated: a lean toward -y of the bottle in B, or a
+      position-dependent bias of the top-band estimate (B is nearer the
+      camera). Needs a robot check to settle
+- [ ] Robot check (operator present, after the user agrees): with the
+      bottle seated in B and then in A, slow open-gripper descents at
+      y offsets 0, -2, -4, -6, -8 mm from the measured top centre, plus
+      a side photo of the lean
+
