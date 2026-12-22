@@ -1904,7 +1904,7 @@ the package README.
       GIF moves down into the C3 section instead of being dropped
 - [x] Look at every GIF frame (no people, screens); claude_test README
       row; ruff
-- [ ] Commit on `test/capx-bottle-mount`, push, update PR #69
+- [x] Commit on `test/capx-bottle-mount`, push, update PR #69 (d279434)
 - [x] Done 2026-12-22: GIF 107 frames, 21.4 s, 2.9 MB, every frame
       checked (arm, mounts, bottle only); README hero, Results row, new
       "Bottle" section and a What-we-learned bullet; spec C4 row, C4
@@ -1912,8 +1912,8 @@ the package README.
       README note; numbers checked against summary.json (one wrong
       claim fixed before saving: Sonnet 6 missed A away from B, not
       toward it); ruff clean on the script
-- [ ] Commit held until the rim probe (Task 32) finishes: the README and
-      spec cite its result and the probe files are not committed yet
+- [x] Commit held until the rim probe (Task 32) finishes: the README and
+      spec cite its result and the probe files are not committed yet (d279434)
 
 ## Task 34 — RealSense depth settings and an Opus bottle re-run (2026-12-22, user request, issue #71)
 
