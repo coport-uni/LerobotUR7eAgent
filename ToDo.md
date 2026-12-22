@@ -1848,7 +1848,19 @@ user 2026-12-21; the items below wait for the user's confirmation.
         same mount, while the open fingers leave 3-5 mm a side. Not a
         fixed offset, so a fixed correction in the notes would not fix
         it
-      - (3) A, straight: waits for the operator to move the bottle
+      - (3) done 2026-12-22 03:10 (run by the issue #71 session, old
+        depth settings, `a_straight/`): measured top centre (0.4653,
+        -0.0736), top z 0.0862; contacts at +4 and -8 mm (fingertips z
+        ~0.092), clear at -6..+2 mm (a 4.7 N touch at -6): window
+        centre -2 mm. Bottle after (0.4659, -0.0752)
+      - Result over the three setups: window centre minus the measured
+        top centre = -8 mm (B, leaning), +3 mm (B, straight), -2 mm (A,
+        straight). The depth error of the glass mouth changes with the
+        seating and is largest in B; aiming at the measured centre
+        works in A, fails in B
+- [x] User request 2026-12-22: merge the README docs into main first
+      (Task 33 files; probe sentences updated with setups (2) and (3)),
+      then continue; the Task 34 code stays out of the merge
       - (2) done 2026-12-22 after the operator said the bottle stood in B
         (`b_straight/`, camera hardware-reset first, old settings):
         measured top centre (0.4756, -0.1689), top z 0.0905; contact at

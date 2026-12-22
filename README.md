@@ -7,15 +7,17 @@ support is added as **plugin packages**; LeRobot itself is installed
 unmodified from PyPI. An LLM agent (Inspect Robots) drives the same
 robot class through a workspace-checked embodiment.
 
-![Claude Opus 5.5 writes Python that picks the orange cube, lifts it 5 cm and sets it down 30 mm away](docs/verification/2026-12-18_capx_C3_pick/trial07/c3_opus_trial07.gif)
+![Claude Opus 5.5 writes Python that lifts the brown glass bottle out of one orange mount and seats it in the empty one](docs/verification/2026-12-21_capx_bottle_opus/trial03/bottle_opus_trial03.gif)
 
-*CaP-X spec C3 on the real robot: Claude Opus 5.5, through the Inspect
-Robots `capx` policy and the `ur7e_capx` embodiment, finds the cube in
-the RealSense image, writes the Python that picks it up, lifts it 5 cm
-and sets it down 30 mm further along base +y (measured: 28.8 mm, 4 LLM
-calls, 52 s; LLM pauses cut). With the final model notes Opus 5.5 and
-Sonnet 5.5 each did this 10 times out of 10
-([results](#c3-pick-the-cube-and-move-it-30-mm)).*
+*CaP-X on the real robot: Claude Opus 5.5, through the Inspect Robots
+`capx` policy and the `ur7e_capx` embodiment, finds a brown glass bottle
+and two loose 3D-printed mounts in the RealSense image, writes the
+Python that takes the bottle by its 40 mm neck (the Hand-E opens 49 mm),
+lifts it out of its mount and seats it in the empty one (measured:
+lifted 120 mm, seated 2.0 mm from the mount centre, 5 LLM calls, 77 s;
+LLM pauses cut). The instruction gives only the goal. This is the best
+of the series: Opus 5.5 moved the bottle in 4 of 10 trials, Sonnet 5.5
+in 2 of 10 ([results](#bottle-move-the-glass-bottle-between-mounts)).*
 
 ---
 
@@ -255,6 +257,7 @@ under [Verification status](#verification-status).
 | | B10 | 2026-12-17 re-run PASS: all 14 moves have a `note` (B09 not re-run). 2026-12-01 with B09: FAIL, all 328 moves noted but 3 of 265 `take_pic` calls not |
 | 3. Integration | C01-C04 | 4 of 4 PASS: replay then agent with no reconnect error, a second process refused at start, the same stop at a shared limit, the same observation on both paths |
 | 4. CaP-X (2026-12-10 to 12-18) | A1-A6, B1-B4, C1-C3 | Robot side A1-A6 PASS: IK round trip 0.000 mm, RealSense depth within 1.7 % of the board, 49 mm moves seen as 48.8-51.0 mm by the depth camera with out-of-box targets refused before motion, model notes checked against the code. Perception B2-B4 PASS: SAM3 masks, Contact-GraspNet grasps all on the printed cylinder (78) and cube (12), reinstall and restart. C1 PASS on Opus 5.5: 12/12 within 0.58 mm, no guard event (Sonnet 5.5: 31 of 36 over three series, every failure on the model or API side with no motion). C2 PASS: hand-eye residual 0.87 mm mean, position check 4.0 mm mean (bound 5 mm). C3 recorded (no target rate set): 7/10 in the first series, then 10/10 on Opus 5.5, 10/10 on Sonnet 5.5 and 1/10 on Haiku 5.5 (table below). Evidence: `docs/verification/2026-12-1*_capx_*` |
+| | Bottle (2026-12-21/22) | Recorded (no target rate set): move a glass bottle between two loose mounts, goal-only instruction. Opus 5.5 pick 6/10, place 4/10; Sonnet 5.5 pick 4/10, place 2/10 (table below). Evidence: `docs/verification/2026-12-2*_capx_bottle_*` |
 
 ### B09: pick the lamp and move it 30 mm
 
@@ -284,6 +287,12 @@ All trials, stages and costs:
 alternating base +y / -y. Success = lifted and held for 2 s or more, and
 set down 30 +/- 10 mm the instructed way. The first series changed the
 model notes on the way; the later series used the final notes throughout.
+
+![Claude Opus 5.5 writes Python that picks the orange cube, lifts it 5 cm and sets it down 30 mm away](docs/verification/2026-12-18_capx_C3_pick/trial07/c3_opus_trial07.gif)
+
+*Opus 5.5, final notes, trial 7: the cube found in the RealSense image,
+picked, lifted 5 cm and set down 30 mm further along base +y (measured:
+28.8 mm, 4 LLM calls, 52 s; LLM pauses cut).*
 
 | Series | Success | Time per trial | API cost per trial (total) | LLM calls | Cube moved, mean (range) | Arm moved |
 |---|---|---|---|---|---|---|
@@ -331,6 +340,65 @@ model notes on the way; the later series used the final notes throughout.
 - B09 above is not a like-for-like baseline: another object (the lamp),
   ceiling cameras without depth, and move tools instead of code.
 
+### Bottle: move the glass bottle between mounts
+
+2026-12-21/22, `capx` policy, a 100 mL brown glass reagent bottle
+(body 52-56 mm, neck 36-41 mm, about 94 mm tall without its lid) in one
+of two 3D-printed mounts (90 x 90 x 29 mm, 57 mm pocket 25 mm deep,
+[`docs/objects/`](docs/objects/)); the other mount is empty. The
+instruction states only the goal (pick the bottle from its mount, seat
+it in the empty one, open, lift 5 cm); the pocket geometry is not given.
+Trials alternate A->B and B->A, 30 LLM calls and 900 s each. Pick = the
+TCP rose 40 mm or more with the bottle out of its mount; place = the
+bottle seated in the other mount (top within 25 mm of its centre and
+within 10 mm of the seated height). The mounts are loose and drift a
+few mm per trial ("zero-shot" scene, user decision); each trial's
+measurement with the arm aside updates the mount references.
+
+| Series | Pick | Place | Time per trial, mean (range) | API cost per trial (total) | LLM calls | Successes |
+|---|---|---|---|---|---|---|
+| Opus 5.5 | **6 / 10** | **4 / 10** | 134 s (65-355) | $0.58 ($5.84) | 8.0 | 66-109 s, $0.31-0.80 |
+| Sonnet 5.5 | 4 / 10 | 2 / 10 | 122 s (69-172), 9 trials | $0.39 ($3.55), 9 trials | 9.2 | 94-99 s, $0.27-0.30 |
+
+Pilots before the series (not counted): Sonnet 5.5 0/4, Opus 5.5 2/2.
+Sonnet trial 7 lost the robot connection (RTDE) and was replaced by an
+11th trial; trial 8 has no summary (the cleanup hung on a Hand-E read),
+so its time and cost are left out.
+
+- **Most failures were a finger on the rim of the mount B bottle.**
+  The fingers close along base y with about 4.7 mm to spare on each
+  side of the neck. Over the two series, eight trials (Opus 7, 9, 10;
+  Sonnet 2-5, 8) stopped on the way down above B with the TCP within
+  2.7 mm of the measured top centre. Six of the seven grasps in B
+  had aimed 3.6-9.4 mm toward the camera of that point. Slow
+  open-gripper probes in B found the clear window centred 8 mm toward
+  the camera of the measured centre for the bottle as the series left
+  it, and 3 mm away from the camera once it was stood straight; eight
+  measurements of the untouched bottle varied by under 1 mm. The depth
+  of the amber glass mouth reads too high or too low depending on how
+  the bottle stands, so the error of the top-centre estimate changes
+  with the seating (-8 to +3 mm here) and is larger than the 3-5 mm the
+  fingers leave a side. It is not a fixed offset. In A, farther from
+  the camera, the window sat 2 mm toward the camera of the measured
+  centre, which is why aiming at the measurement worked there
+  (issue #68).
+- **Placing in A missed by about 2 cm**: Opus 4 and 8 and Sonnet 1 and
+  6 put the hole of the empty mount A 1.7-2.6 cm off along y (three of
+  them toward B) and stopped with the bottle held. With the bottle in B,
+  the near half of A's hole is hidden in the slanted view.
+- **The gripper hides what stands just beyond it at home.** In the first
+  Sonnet pilot the fingers covered the neck and the model aimed at the
+  body. The `ur7e_capx` notes now say to move the TCP aside and look
+  again; both trials of the next pilot did so first.
+- **A bottle held in the air is never let go.** After a stop the
+  scripts check the Hand-E position (not just its object flag, which
+  read off on a 40 mm neck held by friction) and leave the arm where it
+  is; the operator takes the bottle.
+- Opus 5.5 placed the bottle twice as often as Sonnet 5.5 (4 vs 2 of
+  10). Both did far worse than on the C3 cube (10/10), with about the
+  same room per side (about 4.7 mm with the Hand-E open 49 mm on a 40
+  mm cube or neck).
+
 ### What we learned
 
 - **More calls bought closeness, not success.** At 80 calls Sonnet got
@@ -347,6 +415,11 @@ model notes on the way; the later series used the final notes throughout.
   knocked it over.
 - **The oblique ceiling cameras mislead position estimates**: the lamp
   located by hovering over it was 6 cm off its real place (parallax).
+- **A few millimetres of camera error decide a narrow grasp.** With
+  4.7 mm of room per side, the same aiming method that moved the cube
+  10/10 moved the bottle at most 4/10; the rim stops in B came with the
+  TCP on the measured centre, so the measurement, not the model's
+  arithmetic, is the next thing to check.
 - **Only one process may drive the robot.** A second RTDE control
   client would cut the first off mid-motion, so the follower takes a
   lock in `connect()` and a second `lerobot-*` tool or agent run fails
