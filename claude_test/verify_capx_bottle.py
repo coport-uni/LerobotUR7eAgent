@@ -95,6 +95,13 @@ seated_z_tolerance_m = 0.010
 lift_min_m = 0.040
 low_band_m = c3.low_band_m
 release_above_grasp_m = 0.020
+# Opus series trial 4 (2026-12-21): after a protective stop the Hand-E
+# read raw 45 (about 41 mm, the neck) without its object flag, and the
+# cleanup lifted the arm and went home with the bottle held by friction.
+# A finger position between open and closed on nothing now counts as
+# holding. Open reads raw 3; the 40 mm neck about 45-51 of 255.
+gripper_open_raw_max = 10
+gripper_empty_closed_raw_min = 200
 instruction = (
     "갈색 유리병을 지금 꽂혀 있는 주황색 마운트에서 집어, "
     "비어 있는 주황색 마운트에 꽂아 넣은 뒤 그리퍼를 열고 "
@@ -237,19 +244,20 @@ def move_tcp(xyz):
 aside_tcp_m = (0.60, -0.02, 0.20)
 
 
-def where_is(bottle):
+def where_is(bottle, refs=None):
     """The mount the bottle is seated in, or None.
 
     The mount is the nearest reference within the xy tolerance; seated
     means the top within the height tolerance of the seated height.
     """
+    refs = refs or mount_centres_m
     if not bottle.get("found"):
         return None
     xy = np.array(bottle["centre_m"])
     name, off = min(
         (
             (name, float(np.linalg.norm(xy - np.array(centre))))
-            for name, centre in mount_centres_m.items()
+            for name, centre in refs.items()
         ),
         key=lambda item: item[1],
     )
@@ -257,8 +265,9 @@ def where_is(bottle):
     return name if off <= seated_xy_tolerance_m and seated else None
 
 
-def offsets(bottle):
+def offsets(bottle, refs=None):
     """Bottle top offsets from each mount centre and the seated height."""
+    refs = refs or mount_centres_m
     if not bottle.get("found"):
         return None
     xy = np.array(bottle["centre_m"])
@@ -267,8 +276,74 @@ def offsets(bottle):
             "xy_mm": round(float(np.linalg.norm(xy - np.array(c))) * 1000, 1),
             "dz_mm": round((bottle["top_z_m"] - seated_top_z_m) * 1000, 1),
         }
-        for name, c in mount_centres_m.items()
+        for name, c in refs.items()
     }
+
+
+# User decision 2026-12-21: the mounts stay loose ("zero-shot") and the
+# series stops once a mount leaves the safe space. Each aside measurement
+# moves the references to where the mounts read now (the seated bottle's
+# top centre for its mount, the empty mount's top face for the other),
+# and a mount centre outside the TCP box stops the series. An empty
+# mount whose face is not found keeps its last reference: with the
+# bottle in B, nearer the camera, A's face lies behind it. A square face is 80-95 x 80-100 mm across (86-91 mm
+# read so far); masks of both mounts together read about 150 mm in y.
+face_extent_mm = ((80.0, 95.0), (80.0, 100.0))
+
+
+def empty_face(scene, centre):
+    """Top-face centre of the empty mount nearest ``centre``, or None."""
+    best = None
+    for mount in scene.get("mounts", []):
+        (x_low, x_high), (y_low, y_high) = face_extent_mm
+        width, depth = mount["extent_mm"]
+        if not (x_low <= width <= x_high and y_low <= depth <= y_high):
+            continue
+        off = float(np.linalg.norm(np.array(mount["centre_m"]) - centre))
+        if off <= seated_xy_tolerance_m and (best is None or off < best[1]):
+            best = (mount["centre_m"], off)
+    return None if best is None else best[0]
+
+
+def update_refs(refs, scene):
+    """Move the mount references to this scene; report what is unsafe."""
+    occupied = where_is(scene["bottle"], refs)
+    note = {"occupied": occupied}
+    if occupied:
+        refs[occupied] = tuple(scene["bottle"]["centre_m"])
+    missing = []
+    for name in refs:
+        if name == occupied:
+            continue
+        face = empty_face(scene, np.array(refs[name]))
+        if face is None:
+            missing.append(name)
+        else:
+            refs[name] = tuple(face)
+    note["refs"] = {name: list(centre) for name, centre in refs.items()}
+    note["outside"] = [
+        name for name, (x, y) in refs.items() if not c3.c1_box_ok(x, y)
+    ]
+    note["face_not_found"] = missing
+    stop = []
+    if note["outside"]:
+        stop.append(f"mount {', '.join(note['outside'])} left the TCP box")
+    note["stop"] = "; ".join(stop)
+    return note
+
+
+def load_refs(out_root, seed):
+    """References saved by this series, else ``seed``, else the constants."""
+    for path in (out_root / "mounts.json", seed):
+        if path and Path(path).exists():
+            saved = json.loads(Path(path).read_text())
+            return (
+                {k: tuple(v) for k, v in saved["refs"].items()},
+                saved.get("history", [])
+                if path == out_root / "mounts.json"
+                else [],
+            )
+    return dict(mount_centres_m), []
 
 
 def measure_aside(sam3, out_dir, label):
@@ -363,7 +438,12 @@ def clear_arm(grasp_low_z):
         note["tcp_after_run_m"] = [round(v, 4) for v in tcp[:3]]
         note["gripper_raw"] = driver.gripper_position()
         note["object_detected"] = bool(driver.gripper_object_detected())
-        if note["object_detected"]:
+        note["fingers_on_something"] = (
+            gripper_open_raw_max
+            < note["gripper_raw"]
+            < gripper_empty_closed_raw_min
+        )
+        if note["object_detected"] or note["fingers_on_something"]:
             low_enough = (
                 grasp_low_z is not None
                 and tcp[2] <= grasp_low_z + release_above_grasp_m
@@ -390,7 +470,7 @@ def clear_arm(grasp_low_z):
     return note
 
 
-def one_trial(cams, sam3, out_root, number):
+def one_trial(cams, sam3, out_root, number, refs, history):
     name = f"trial{number:02d}"
     out_dir = out_root / name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -398,7 +478,17 @@ def one_trial(cams, sam3, out_root, number):
     print(f"\n--- {name}: {instruction}")
     c1.go_home()
     before = measure_aside(sam3, out_dir, "before")
-    source = where_is(before["bottle"])
+    source = where_is(before["bottle"], refs)
+    mounts_before = update_refs(refs, before)
+    history.append({"trial": name, "when": "before", **mounts_before})
+    print(f"  mounts before: {mounts_before}")
+    if mounts_before["stop"]:
+        return {
+            "trial": name,
+            "skipped": mounts_before["stop"],
+            "before": before,
+            "mounts": mounts_before,
+        }
     print(
         f"  bottle before: {before['bottle'].get('centre_m')} top {before['bottle'].get('top_z_m')} in {source}"
     )
@@ -441,7 +531,16 @@ def one_trial(cams, sam3, out_root, number):
             "not_measured": cleanup["stop_series"],
         }
     )
-    now_in = where_is(after["bottle"])
+    now_in = where_is(after["bottle"], refs)
+    placed_offsets = offsets(after["bottle"], refs)
+    mounts_after = (
+        update_refs(refs, after) if after["bottle"].get("found") else None
+    )
+    if mounts_after:
+        history.append({"trial": name, "when": "after", **mounts_after})
+        print(f"  mounts after: {mounts_after}")
+        if mounts_after["stop"]:
+            cleanup.setdefault("stop_series", mounts_after["stop"])
     print(
         f"  bottle after: {after['bottle'].get('centre_m')} top {after['bottle'].get('top_z_m')} in {now_in}"
     )
@@ -495,13 +594,16 @@ def one_trial(cams, sam3, out_root, number):
         "bottle_after": {
             k: v for k, v in after["bottle"].items() if k != "profile"
         },
-        "after_offsets": offsets(after["bottle"]),
+        "after_offsets": placed_offsets,
+        "mounts_before": mounts_before,
+        "mounts_after": mounts_after,
         "bottle_now_in": now_in,
         "lift": lift,
         "pick_ok": pick_ok,
         "place_ok": place_ok,
         "released_by_model": "object_detected" in cleanup
-        and not cleanup["object_detected"],
+        and not cleanup["object_detected"]
+        and not cleanup["fingers_on_something"],
         "outcome": outcome[-1] if outcome else None,
         "llm_turns": turns,
         "usage": usage,
@@ -535,7 +637,7 @@ def one_trial(cams, sam3, out_root, number):
     return summary
 
 
-def run_series(sam3, series, first, trials):
+def run_series(sam3, series, first, trials, seed=None):
     out_root = (
         repo_dir / "docs" / "verification" / f"{today}_capx_bottle{series}"
     )
@@ -546,9 +648,20 @@ def run_series(sam3, series, first, trials):
     results = (
         json.loads(results_path.read_text()) if results_path.exists() else []
     )
+    refs, history = load_refs(out_root, seed)
+    print(f"mount references at the start: {refs}")
     try:
         for number in range(first, first + trials):
-            summary = one_trial(cams, sam3, out_root, number)
+            summary = one_trial(cams, sam3, out_root, number, refs, history)
+            (out_root / "mounts.json").write_text(
+                json.dumps(
+                    {
+                        "refs": {k: list(v) for k, v in refs.items()},
+                        "history": history,
+                    },
+                    indent=2,
+                )
+            )
             results = [r for r in results if r["trial"] != summary["trial"]] + [
                 summary
             ]
@@ -587,6 +700,11 @@ def main():
     )
     parser.add_argument("--trials", type=int, default=10)
     parser.add_argument("--first", type=int, default=1)
+    parser.add_argument(
+        "--mounts-from",
+        default=None,
+        help="mounts.json of an earlier series to start the references from",
+    )
     args = parser.parse_args()
     sam3 = make_sam3()
     if args.measure:
@@ -600,7 +718,9 @@ def main():
         return True
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY is not set (load .env)")
-    return run_series(sam3, args.series, args.first, args.trials)
+    return run_series(
+        sam3, args.series, args.first, args.trials, args.mounts_from
+    )
 
 
 if __name__ == "__main__":
